@@ -17,6 +17,7 @@ import {
   WidthType,
 } from "docx";
 import type { ResearchMemo } from "./types";
+import { replaceChartBlocksWithTables } from "./chart-spec";
 
 const DOC_FONT = "Cambria";
 const PDF_SERIF = "times";
@@ -354,7 +355,8 @@ export function generateMemoPdf(memo: ResearchMemo): ArrayBuffer {
   doc.line(margin, y, pageWidth - margin, y);
   y += 24;
 
-  const lines = memo.markdown.split("\n").map(cleanPdfLine);
+  // Exports cannot draw Vega charts, so each chart becomes its titled data table.
+  const lines = replaceChartBlocksWithTables(memo.markdown).split("\n").map(cleanPdfLine);
   for (let i = 0; i < lines.length; i++) {
     const rawLine = lines[i];
     const trimmed = rawLine.trim();
@@ -508,7 +510,7 @@ export async function generateMemoDocx(memo: ResearchMemo): Promise<ArrayBuffer>
     border: { bottom: { style: BorderStyle.SINGLE, size: 1, color: "C7D2DE", space: 8 } },
   }));
 
-  const lines = memo.markdown.split("\n");
+  const lines = replaceChartBlocksWithTables(memo.markdown).split("\n");
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const trimmed = line.trim();

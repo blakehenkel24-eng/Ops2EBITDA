@@ -1,0 +1,99 @@
+/* Atlas IQ chart cards: model-written Vega-Lite charts in reports and chat. Brand tokens only. */
+.atlas-chart-card {
+  margin: 1.5rem 0;
+  padding: 14px 16px 10px;
+  background: #fff;
+  border: 1px solid color-mix(in oklch, var(--color-line) 55%, transparent);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px oklch(31% .038 248 / .06);
+  font-family: var(--font-geist);
+}
+.atlas-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: 8px;
+  padding-right: 34px; /* room for the export menu */
+}
+.atlas-chart-title { font-size: 14px; font-weight: 600; color: var(--color-ink); line-height: 1.4; }
+.atlas-chart-body { position: relative; width: 100%; min-height: 220px; }
+.atlas-chart-body[hidden] { display: none; }
+.atlas-chart-skeleton {
+  display: grid;
+  place-items: center;
+  height: 240px;
+  border-radius: 8px;
+  background: var(--color-bone);
+  color: var(--color-stone);
+  font-size: 12px;
+}
+.atlas-chart-card--pending .atlas-chart-skeleton { height: 200px; }
+.atlas-chart-error {
+  margin: 4px 0 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--color-bone);
+  color: var(--color-stone);
+  font-size: 13px;
+}
+.atlas-chart-foot { display: flex; justify-content: flex-end; margin-top: 4px; }
+.atlas-chart-foot button {
+  border: 0;
+  background: transparent;
+  color: var(--color-stone);
+  font-size: 11px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.atlas-chart-foot button:hover { background: var(--color-bone); color: var(--color-ink); }
+.atlas-chart-data { margin-top: 6px; max-height: 260px; overflow: auto; }
+.atlas-chart-data table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.atlas-chart-data th {
+  position: sticky;
+  top: 0;
+  background: var(--color-bone);
+  color: var(--color-stone);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .05em;
+  text-align: left;
+}
+.atlas-chart-data :is(td, th) { padding: 6px 10px; border-bottom: 1px solid var(--color-line); }
+
+/* vega-embed export menu: the round "…" button in the card corner. */
+.atlas-chart-card .vega-embed { width: 100%; }
+/* The menu lives in the card header, so the chart can use the full width. */
+.atlas-chart-card .vega-embed.has-actions { padding-right: 0; }
+.atlas-chart-card .vega-embed .vega-actions-wrapper,
+.atlas-chart-card .vega-embed details { z-index: 2; }
+.atlas-chart-card .vega-embed summary {
+  top: -38px;
+  right: -4px;
+  border: 1px solid color-mix(in oklch, var(--color-line) 70%, transparent);
+  box-shadow: none;
+  color: var(--color-stone);
+  background: #fff;
+}
+.atlas-chart-card .vega-embed summary:hover { color: var(--color-ink); border-color: var(--color-line); }
+.atlas-chart-card .vega-embed .vega-actions {
+  top: -4px;
+  border-color: var(--color-line);
+  box-shadow: 0 8px 25px oklch(31% .038 248 / .12);
+  font-family: var(--font-geist);
+}
+.atlas-chart-card .vega-embed .vega-actions a { color: var(--color-ink); font-family: var(--font-geist); }
+.atlas-chart-card .vega-embed .vega-actions a:hover { background: var(--color-accent-soft); color: var(--color-ink); }
+
+/* Vega tooltip, branded. */
+#vg-tooltip-element.vg-tooltip {
+  font-family: var(--font-geist);
+  font-size: 12px;
+  color: var(--color-ink);
+  background: #fff;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  box-shadow: 0 8px 25px oklch(31% .038 248 / .12);
+}
+#vg-tooltip-element.vg-tooltip td.key { color: var(--color-stone); }

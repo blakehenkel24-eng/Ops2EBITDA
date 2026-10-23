@@ -6,6 +6,7 @@ import type { ResearchSource } from "@/lib/atlas/types";
 import { downloadAtlasExport } from "@/lib/atlas/export-client";
 import { AtlasMemoCard } from "./AtlasMemoCard";
 import { AtlasCommandBar } from "./AtlasCommandBar";
+import { AtlasChart, AtlasChartPending } from "./AtlasChart";
 
 /** Sources for the message being rendered, so inline [n] markers can link to them. */
 const SourcesContext = createContext<ResearchSource[]>([]);
@@ -224,6 +225,41 @@ function MarkdownContent({ content }: { content: string }) {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const trimmed = line.trim();
+
+    // Fenced block: ```vega-lite renders a chart; any other language renders as code.
+    if (trimmed.startsWith("```")) {
+      flushList();
+      const lang = trimmed.slice(3).trim().toLowerCase();
+      const body: string[] = [];
+      let closed = false;
+      for (i += 1; i < lines.length; i++) {
+        if (lines[i].trim() === "```") {
+          closed = true;
+          break;
+        }
+        body.push(lines[i]);
+      }
+      if (lang === "vega-lite" || lang === "vegalite") {
+        elements.push(
+          closed ? (
+            <AtlasChart
+              key={key++}
+              source={body.join("\n")}
+              renderTitle={(title) => <InlineMarkdown text={title} />}
+            />
+          ) : (
+            <AtlasChartPending key={key++} />
+          )
+        );
+      } else {
+        elements.push(
+          <pre key={key++} className="my-4 overflow-x-auto rounded-lg bg-[oklch(95%_0.006_240)] px-4 py-3 text-[13px] text-ink/80">
+            <code>{body.join("\n")}</code>
+          </pre>
+        );
+      }
+      continue;
+    }
 
     // Table: header row + separator + data rows
     if (

@@ -219,8 +219,34 @@ export function getReportTitle(mode: "market" | "company", query: string): strin
 export function getSystemPrompt(mode: "market" | "company" | "chat"): string {
   if (mode === "market") return MARKET_SYSTEM_PROMPT;
   if (mode === "company") return COMPANY_SYSTEM_PROMPT;
-  return CHAT_SYSTEM_PROMPT;
+  return `${CHAT_SYSTEM_PROMPT}\n\n${CHAT_CHART_RULES}`;
 }
+
+const FENCE = "```";
+
+const CHART_SPEC_RULES = [
+  `Write each chart as a fenced code block that opens with ${FENCE}vega-lite and holds one complete Vega-Lite v6 JSON spec, then closes with ${FENCE}.`,
+  `- Include "$schema": "https://vega.github.io/schema/vega-lite/v6.json", a short "title", and "height" between 240 and 320. The app sets the width.`,
+  `- Data goes inline as "data": {"values": [...]}, one row per point, at most 60 rows. Never use "url". Values are JSON numbers, never strings like "$1.2B" or "15%"; put units in the axis title, e.g. "Market size ($bn)" or "EBITDA margin (%)".`,
+  `- Every field used in "encoding" must exist in every row. For several series use one row per point with a "series" field, or a "fold" transform.`,
+  `- Years and dates: "type": "temporal" for real dates, "ordinal" for labels like "2024E" or "FY25", listed in time order. Categories: "nominal", sorted by value for bar charts.`,
+  `- For a low-to-high range (margin bands, multiple ranges), use a bar with "x" and "x2" (or "y" and "y2") on the low and high fields.`,
+  `- Add "tooltip" encodings. Do not set colors, fonts, backgrounds, or "config"; the app applies the house style.`,
+].join("\n");
+
+/** Charts in research memos: only sourced figures, and only when a picture beats a sentence. */
+export const REPORT_CHART_RULES = `Charts:
+- Include 1 or 2 charts in your sections. Good candidates: market size over time, segment or end-market mix, margin or valuation-multiple ranges across companies or deal sizes, deal counts by year. A chart needs at least 3 comparable, sourced figures on one scale; if no set of figures qualifies, write no chart rather than a weak one.
+- Prefer turning a table of sourced figures you are already writing into a chart, and keep the table only if it carries extra columns the chart cannot show.
+- Every value must come from the source digest, copied exactly, and the chart title must end with the citation markers of its sources, e.g. "US pest control revenue by segment ($bn) [3][7]". Never estimate, interpolate, or fill gaps; chart only the points you have.
+- Place the chart directly after the paragraph that discusses it, and still state the key numbers in the text.
+${CHART_SPEC_RULES}`;
+
+/** Chat has no source digest, so charts are limited to figures the user or deal context supplied. */
+export const CHAT_CHART_RULES = `Charts:
+- When the user asks for a chart, or the answer compares 3 or more figures on a common scale that came from the user, uploaded deal documents, or the deal context, show them as a chart.
+- Use only figures supplied in this conversation or deal context, copied exactly. To explain a concept with made-up numbers, start the title with "Illustrative:" and say in the text that the numbers are hypothetical. If the figures are not available, do not chart; say what is missing.
+${CHART_SPEC_RULES}`;
 
 const CITATION_RULES = `Citation rules:
 - Every source in the digest has a number like [3]. After each sourced fact, figure, or claim, cite the supporting source number in square brackets, e.g. "Margins run 12-18% [3]" or "[3][7]" for several sources. Put the marker before the period.
@@ -284,6 +310,8 @@ Write ONLY the remaining sections listed below. Supply the evidence, data, and t
   }
 
   const lengthBudget = part ? PART_LENGTH_BUDGET[part.kind] : REPORT_LENGTH_BUDGET;
+  // The judgment pass writes verdicts; charts belong with the evidence.
+  const chartRules = part?.kind === "judgment" ? "" : `\n\n${REPORT_CHART_RULES}`;
   const needsBenchmarks =
     mode === "market" && sections.includes("Industry Metrics, KPIs, and Valuation Context");
 
@@ -299,7 +327,7 @@ ${numbersRule}
 - Use bullets and compact tables where they improve scanability.
 - Mention source strength and gaps. Current live source count: ${sourceCount}.
 
-${CITATION_RULES}
+${CITATION_RULES}${chartRules}
 
 ${lengthBudget}
 
