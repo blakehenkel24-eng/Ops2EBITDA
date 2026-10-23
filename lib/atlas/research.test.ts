@@ -92,3 +92,25 @@ test("gatherSources honors deep research search and EDGAR limits", async () => {
   }
   expect(sources.length).toBeGreaterThan(20);
 });
+
+test("Tavily raw page content replaces the short search summary", async () => {
+  const raw = "Pest control margins average 14 percent. ".repeat(40);
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+      if (input.toString().includes("api.tavily.com")) {
+        const body = JSON.parse(String(init?.body));
+        expect(body.include_raw_content).toBeTruthy();
+        return Response.json({
+          results: [{ title: "Margins", url: "https://example.com/m", content: "short", raw_content: raw }],
+        });
+      }
+      return Response.json({ hits: { hits: [] } });
+    })
+  );
+
+  const sources = await gatherSources(["pest control market size"], "key", "market");
+
+  expect(sources[0].snippet.length).toBeGreaterThan(600);
+  expect(sources[0].snippet).toContain("margins average 14 percent");
+});

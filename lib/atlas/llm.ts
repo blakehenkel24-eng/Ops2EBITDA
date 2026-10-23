@@ -5,6 +5,8 @@ type AtlasChatMessage = {
   content: string;
 };
 
+export type AtlasReasoningEffort = "off" | "minimal" | "low" | "medium" | "high";
+
 type AtlasTextOptions = {
   system: string;
   messages: AtlasChatMessage[];
@@ -12,7 +14,13 @@ type AtlasTextOptions = {
   maxOutputTokens: number;
   model?: string;
   signal?: AbortSignal;
+  jsonMode?: boolean;
+  /** How much the model may think before answering. Falls back to OPENROUTER_REASONING_EFFORT, then provider default. */
+  reasoningEffort?: AtlasReasoningEffort;
 };
+
+export const TRUNCATION_NOTICE =
+  "\n\n*This response hit the model's output limit and was cut off. Re-run it, or raise ATLAS_REPORT_MAX_TOKENS.*";
 
 const MIN_RETRY_TOKENS = 128;
 const RETRY_TOKEN_BUFFER = 80;
@@ -43,6 +51,7 @@ export async function generateAtlasText({
   maxOutputTokens,
   model,
   signal,
+  reasoningEffort,
 }: AtlasTextOptions) {
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) {
@@ -61,6 +70,7 @@ export async function generateAtlasText({
       maxOutputTokens: requestedTokens,
       model,
       signal,
+      reasoningEffort,
     });
 
     if (response.ok) {
@@ -162,6 +172,7 @@ async function requestOpenRouterText({
   maxOutputTokens,
   model,
   signal,
+  reasoningEffort,
 }: AtlasTextOptions & { apiKey: string }) {
   const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
@@ -170,7 +181,7 @@ async function requestOpenRouterText({
       "Content-Type": "application/json",
     },
     body: JSON.stringify(
-      buildOpenRouterRequest({ system, messages, temperature, maxOutputTokens, model })
+      buildOpenRouterRequest({ system, messages, temperature, maxOutputTokens, model, reasoningEffort })
     ),
     signal,
   });
@@ -185,6 +196,15 @@ async function requestOpenRouterText({
   return { response, body };
 }
 
+const REASONING_EFFORTS = ["off", "minimal", "low", "medium", "high"];
+
+/** Maps an effort level to OpenRouter's `reasoning` request field; undefined leaves the model default. */
+export function toReasoningParam(effort?: string) {
+  const level = effort || process.env.OPENROUTER_REASONING_EFFORT;
+  if (!level || !REASONING_EFFORTS.includes(level)) return undefined;
+  return level === "off" ? { enabled: false } : { effort: level };
+}
+
 function buildOpenRouterRequest({
   system,
   messages,
@@ -192,7 +212,10 @@ function buildOpenRouterRequest({
   maxOutputTokens,
   model,
   stream,
+  jsonMode,
+  reasoningEffort,
 }: AtlasTextOptions & { stream?: boolean }) {
+  const reasoning = toReasoningParam(reasoningEffort);
   return {
     model: model || process.env.OPENROUTER_MODEL || "deepseek/deepseek-chat",
     messages: [
@@ -206,6 +229,8 @@ function buildOpenRouterRequest({
     ],
     temperature,
     max_tokens: maxOutputTokens,
+    ...(reasoning ? { reasoning } : {}),
+    ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
     ...(stream ? { stream: true } : {}),
   };
 }
@@ -264,7 +289,7 @@ function* parseOpenRouterEvent(event: string) {
   if (!data || data === "[DONE]") return;
 
   let body: {
-    choices?: { delta?: { content?: unknown; reasoning?: unknown } }[];
+    choices?: { delta?: { content?: unknown; reasoning?: unknown }; finish_reason?: string | null }[];
     error?: { message?: string };
   };
   try {
@@ -279,6 +304,11 @@ function* parseOpenRouterEvent(event: string) {
 
   const content = extractTextContent(body.choices?.[0]?.delta?.content);
   if (content) yield content;
+
+  // Reasoning models spend part of max_tokens thinking, so long memos can be cut off mid-section.
+  if (body.choices?.[0]?.finish_reason === "length") {
+    yield TRUNCATION_NOTICE;
+  }
 }
 
 function getRetryTokenLimit(providerMessage: string, requestedTokens: number) {

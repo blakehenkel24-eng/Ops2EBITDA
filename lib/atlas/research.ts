@@ -70,6 +70,8 @@ interface TavilyResult {
   title: string;
   url: string;
   content: string;
+  raw_content?: string | null;
+  published_date?: string;
   score?: number;
 }
 
@@ -77,11 +79,17 @@ interface TavilyResponse {
   results?: TavilyResult[];
 }
 
+const RAW_CONTENT_MAX_CHARS = 20000;
+const NEWS_QUERY_PATTERN = /acquisition|M&A|press release|news|sponsor|private equity|funding/i;
+
 export async function searchTavily(
   query: string,
   apiKey: string,
   limit = 8
 ): Promise<ResearchSource[]> {
+  // Deal and news queries want fresh results; everything else is general web.
+  const topic = NEWS_QUERY_PATTERN.test(query) ? "news" : "general";
+
   let data: TavilyResponse;
   try {
     const res = await fetch("https://api.tavily.com/search", {
@@ -96,7 +104,10 @@ export async function searchTavily(
         max_results: limit,
         search_depth: "advanced",
         include_answer: false,
-        include_raw_content: false,
+        // Full page text from Tavily avoids a second fetch (and most scraper blocks).
+        include_raw_content: "markdown",
+        topic,
+        ...(topic === "news" ? { days: 365 } : {}),
       }),
     });
     if (!res.ok) return [];
@@ -110,11 +121,17 @@ export async function searchTavily(
     url: r.url ?? "",
     type: "tavily" as const,
     signal: "tavily",
-    snippet: r.content ?? "",
+    snippet: pickTavilyText(r),
     query,
     rank: 0,
     score: 0,
   }));
+}
+
+function pickTavilyText(result: TavilyResult): string {
+  const summary = result.content ?? "";
+  const raw = (result.raw_content ?? "").replace(/\s+/g, " ").trim();
+  return raw.length > summary.length ? raw.slice(0, RAW_CONTENT_MAX_CHARS) : summary;
 }
 
 // ─── Page Text Fetcher ────────────────────────────────────────────────────────
@@ -173,7 +190,8 @@ export async function fetchPageText(url: string): Promise<string> {
     text = $("body").text().replace(/\s+/g, " ").trim();
   }
 
-  return text.slice(0, 8000);
+  // Keep more than the digest needs; selectRelevantExcerpt picks the useful passages.
+  return text.slice(0, 20000);
 }
 
 // ─── SEC EDGAR Full-Text Search ──────────────────────────────────────────────

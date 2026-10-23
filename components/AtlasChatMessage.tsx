@@ -1,11 +1,14 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { createContext, useContext, useState, useCallback } from "react";
 import { Check, Copy, FileText, FileDown } from "lucide-react";
 import type { ResearchSource } from "@/lib/atlas/types";
 import { downloadAtlasExport } from "@/lib/atlas/export-client";
 import { AtlasMemoCard } from "./AtlasMemoCard";
 import { AtlasCommandBar } from "./AtlasCommandBar";
+
+/** Sources for the message being rendered, so inline [n] markers can link to them. */
+const SourcesContext = createContext<ResearchSource[]>([]);
 
 interface AtlasChatMessageProps {
   role: "user" | "assistant";
@@ -78,10 +81,16 @@ export function AtlasChatMessage({
           ) : (
             <div className="relative rounded-2xl rounded-tl-sm bg-[oklch(99.5%_0.002_240)] px-5 py-4 shadow-[0_1px_3px_oklch(31%_0.038_248_/_0.07)]">
               <div className="text-[15px] leading-7 text-ink/90 font-geist">
-                <MarkdownContent content={visibleContent} />
+                <SourcesContext.Provider value={sources ?? []}>
+                  <MarkdownContent content={visibleContent} />
+                </SourcesContext.Provider>
                 {isStreaming && <StreamingCursor />}
               </div>
             </div>
+          )}
+
+          {!memo && !isStreaming && !isHidden && sources && sources.length > 0 && (
+            <SourceList sources={sources} />
           )}
 
           {/* Hover action bar below the card */}
@@ -106,6 +115,37 @@ export function AtlasChatMessage({
         </div>
       </div>
     </div>
+  );
+}
+
+/** Collapsible list of the sources a report was built from */
+function SourceList({ sources }: { sources: ResearchSource[] }) {
+  return (
+    <details className="atlas-source-list mt-3 pl-1 font-geist text-[13px] text-stone">
+      <summary className="cursor-pointer select-none font-medium">
+        Sources ({sources.length})
+      </summary>
+      <ol className="mt-2 space-y-1">
+        {sources.map((source) => (
+          <li key={`${source.rank}-${source.url || source.title}`} className="flex gap-2">
+            <span className="shrink-0 tabular-nums text-stone/60">[{source.rank}]</span>
+            {source.url ? (
+              <a
+                href={source.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-w-0 truncate hover:text-accent"
+                title={source.url}
+              >
+                {source.title}
+              </a>
+            ) : (
+              <span className="min-w-0 truncate">{source.title}</span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </details>
   );
 }
 
@@ -393,7 +433,52 @@ function ExportButton({
   );
 }
 
-/** Handles inline **bold**, *italic*, and `code` */
+/** Turns [3] or [3, 5] markers into superscript links when they match a known source rank. */
+function CitedText({ text }: { text: string }) {
+  const sources = useContext(SourcesContext);
+  if (sources.length === 0) return <>{text}</>;
+
+  const parts = text.split(/(\[\d+(?:\s*[,;]\s*\d+)*\])/g);
+  return (
+    <>
+      {parts.map((part, i) => {
+        const match = part.match(/^\[(\d+(?:\s*[,;]\s*\d+)*)\]$/);
+        if (!match) return part;
+
+        const ranks = match[1].split(/\s*[,;]\s*/).map(Number);
+        const cited = ranks.map((rank) => sources.find((s) => s.rank === rank));
+        if (cited.some((source) => !source)) return part;
+
+        return (
+          <sup key={i} className="atlas-citation ml-0.5 text-[10.5px] font-medium">
+            [
+            {cited.map((source, j) => (
+              <span key={source!.rank}>
+                {j > 0 && ", "}
+                {source!.url ? (
+                  <a
+                    href={source!.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={source!.title}
+                    className="text-accent hover:underline"
+                  >
+                    {source!.rank}
+                  </a>
+                ) : (
+                  source!.rank
+                )}
+              </span>
+            ))}
+            ]
+          </sup>
+        );
+      })}
+    </>
+  );
+}
+
+/** Handles inline **bold**, *italic*, and `code`, plus [n] source citations */
 function InlineMarkdown({ text }: { text: string }) {
   const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g);
   return (
@@ -402,12 +487,12 @@ function InlineMarkdown({ text }: { text: string }) {
         if (part.startsWith("**") && part.endsWith("**")) {
           return (
             <strong key={i} className="font-semibold text-ink">
-              {part.slice(2, -2)}
+              <CitedText text={part.slice(2, -2)} />
             </strong>
           );
         }
         if (part.startsWith("*") && part.endsWith("*") && !part.startsWith("**")) {
-          return <em key={i} className="italic">{part.slice(1, -1)}</em>;
+          return <em key={i} className="italic"><CitedText text={part.slice(1, -1)} /></em>;
         }
         if (part.startsWith("`") && part.endsWith("`")) {
           return (
@@ -416,7 +501,7 @@ function InlineMarkdown({ text }: { text: string }) {
             </code>
           );
         }
-        return <span key={i}>{part}</span>;
+        return <span key={i}><CitedText text={part} /></span>;
       })}
     </>
   );

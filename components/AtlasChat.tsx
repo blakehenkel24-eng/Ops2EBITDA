@@ -17,6 +17,7 @@ import {
 import { ArrowUp, Landmark, Building2, History, MessageSquare, MessageSquarePlus, PanelLeftClose, Trash2, Layers, FileText } from "lucide-react";
 import { DealWorkspacePanel } from "./DealWorkspacePanel";
 import type { UIMessage } from "@ai-sdk/react";
+import type { ResearchSource } from "@/lib/atlas/types";
 
 function getMessageText(parts: UIMessagePart<UIDataTypes, UITools>[]): string {
   const raw = parts
@@ -33,6 +34,7 @@ export interface ProgressStage {
 }
 
 const PROGRESS_PREFIX = "§§P";
+const SOURCES_PREFIX = "§§S";
 const HISTORY_STORAGE_KEY = "atlas-iq-chat-history";
 
 interface AtlasChatSession {
@@ -106,6 +108,7 @@ export function AtlasChat({ fullPage = false }: { fullPage?: boolean }) {
   const [researchMode, setResearchMode] = useState<string>("chat");
   const [activeForm, setActiveForm] = useState<"market" | "company" | null>(null);
   const [progressStages, setProgressStages] = useState<ProgressStage[]>([]);
+  const [pendingSources, setPendingSources] = useState<ResearchSource[] | null>(null);
   const [input, setInput] = useState("");
   const [historyOpen, setHistoryOpen] = useState(false);
   const [activeModule, setActiveModule] = useState<"chat" | "document-studio">("chat");
@@ -160,7 +163,13 @@ export function AtlasChat({ fullPage = false }: { fullPage?: boolean }) {
             const line = buffer.slice(0, nlIdx);
             buffer = buffer.slice(nlIdx + 1);
 
-            if (line.startsWith(PROGRESS_PREFIX)) {
+            if (line.startsWith(SOURCES_PREFIX)) {
+              try {
+                setPendingSources(JSON.parse(line.slice(SOURCES_PREFIX.length)));
+              } catch {
+                // malformed sources line
+              }
+            } else if (line.startsWith(PROGRESS_PREFIX)) {
               try {
                 const data = JSON.parse(line.slice(PROGRESS_PREFIX.length));
                 updateProgressStage({ id: data.stage, label: data.label, status: data.status });
@@ -254,6 +263,23 @@ export function AtlasChat({ fullPage = false }: { fullPage?: boolean }) {
   }, [activeSessionId, fullPage, messages]);
 
   const isReport = researchMode === "market" || researchMode === "company";
+
+  // Attach the sources streamed for a report to its assistant message so they persist in history.
+  useEffect(() => {
+    const sources = pendingSources;
+    if (isLoading || !sources) return;
+    const timer = window.setTimeout(() => {
+      setPendingSources(null);
+      setMessages((current) => {
+        const idx = current.map((m) => m.role).lastIndexOf("assistant");
+        if (idx < 0) return current;
+        const next = [...current];
+        next[idx] = { ...next[idx], metadata: { ...(next[idx].metadata as object | undefined), sources } };
+        return next;
+      });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [isLoading, pendingSources, setMessages]);
 
   // When loading ends: for reports, trigger reveal animation then clear
   const wasLoadingRef = useRef(false);
@@ -631,6 +657,7 @@ export function AtlasChat({ fullPage = false }: { fullPage?: boolean }) {
                   key={message.id}
                   role={message.role as "user" | "assistant"}
                   content={getMessageText(message.parts)}
+                  sources={(message.metadata as { sources?: ResearchSource[] } | undefined)?.sources}
                   onCommand={
                     message.role === "assistant" && idx === lastAssistantIdx && !isLoading
                       ? handleCommand

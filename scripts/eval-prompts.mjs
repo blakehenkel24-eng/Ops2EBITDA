@@ -32,7 +32,19 @@ try {
 // ── Config ───────────────────────────────────────────────────────────────────
 
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
-const MODEL = process.env.OPENROUTER_MODEL || "deepseek/deepseek-chat";
+const CLI = Object.fromEntries(
+  process.argv
+    .slice(2)
+    .filter((a) => a.startsWith("--") && a.includes("="))
+    .map((a) => a.slice(2).split(/=(.*)/s).slice(0, 2))
+);
+const MODEL = CLI.model || process.env.OPENROUTER_MODEL || "deepseek/deepseek-chat";
+// --reasoning=default|minimal|low|medium|high|off|max:<reasoning token cap>
+const REASONING = CLI.reasoning || "default";
+// --length="Target 3,000 to 4,500 words." appended to report prompts
+const LENGTH_HINT = CLI.length || "";
+const MAX_TOKENS_OVERRIDE = CLI["max-tokens"] ? Number(CLI["max-tokens"]) : null;
+const TAG = CLI.tag || "";
 
 if (!OPENROUTER_API_KEY) {
   console.error("OPENROUTER_API_KEY not set. Add to .env.local");
@@ -59,6 +71,7 @@ function extractPrompt(varName) {
 }
 
 const CHAT_SYSTEM = extractPrompt("CHAT_SYSTEM_PROMPT");
+const REPORT_LENGTH_BUDGET = extractPrompt("REPORT_LENGTH_BUDGET");
 const MARKET_SYSTEM = extractPrompt("MARKET_SYSTEM_PROMPT");
 const COMPANY_SYSTEM = extractPrompt("COMPANY_SYSTEM_PROMPT");
 
@@ -241,6 +254,14 @@ Quality bar:
 - Use bullets and compact tables where they improve scanability.
 - Mention source strength and gaps. Current live source count: ${3}.
 
+Citation rules:
+- Every source in the digest has a number like [3]. After each sourced fact, figure, or claim, cite the supporting source number in square brackets, e.g. "Margins run 12-18% [3]" or "[3][7]" for several sources. Put the marker before the period.
+- Only cite numbers that exist in the digest. Never invent a number, and never cite a source for something it does not say.
+- Do not cite hypotheses or your own inferences. Label them "(hypothesis)" or "(inference)" instead.
+- In Source Notes, summarize source quality and gaps by number (e.g. "[1], [4]: trade association data, strong"). Do not repeat URLs; the interface lists them.
+
+${REPORT_LENGTH_BUDGET}
+
 Required sections (use these exact headings):
 # ${testCase.message} - PE Market Research Memo
 ## Executive Read
@@ -284,6 +305,14 @@ Quality bar:
 - Use bullets and compact tables where they improve scanability.
 - Mention source strength and gaps. Current live source count: ${3}.
 
+Citation rules:
+- Every source in the digest has a number like [3]. After each sourced fact, figure, or claim, cite the supporting source number in square brackets, e.g. "Margins run 12-18% [3]" or "[3][7]" for several sources. Put the marker before the period.
+- Only cite numbers that exist in the digest. Never invent a number, and never cite a source for something it does not say.
+- Do not cite hypotheses or your own inferences. Label them "(hypothesis)" or "(inference)" instead.
+- In Source Notes, summarize source quality and gaps by number (e.g. "[1], [4]: trade association data, strong"). Do not repeat URLs; the interface lists them.
+
+${REPORT_LENGTH_BUDGET}
+
 Required sections (use these exact headings):
 # ${testCase.message} - Private Company Research Memo
 ## Executive Read
@@ -308,6 +337,10 @@ ${testCase.sourceDigest}`;
   return testCase.message;
 }
 
+function withLengthHint(mode, message) {
+  return LENGTH_HINT && mode !== "chat" ? `${message}\n\nLength: ${LENGTH_HINT}` : message;
+}
+
 // ── API Call ──────────────────────────────────────────────────────────────────
 
 async function callModel(systemPrompt, userMessage, maxTokens = 8000) {
@@ -326,7 +359,14 @@ async function callModel(systemPrompt, userMessage, maxTokens = 8000) {
         { role: "user", content: userMessage },
       ],
       temperature: 0.2,
-      max_tokens: maxTokens,
+      max_tokens: MAX_TOKENS_OVERRIDE || maxTokens,
+      ...(REASONING === "off"
+        ? { reasoning: { enabled: false } }
+        : REASONING.startsWith("max:")
+          ? { reasoning: { max_tokens: Number(REASONING.slice(4)) } }
+          : REASONING !== "default"
+            ? { reasoning: { effort: REASONING } }
+            : {}),
     }),
   });
 
@@ -336,7 +376,13 @@ async function callModel(systemPrompt, userMessage, maxTokens = 8000) {
   }
 
   const data = await res.json();
-  return data.choices?.[0]?.message?.content || "";
+  return {
+    text: data.choices?.[0]?.message?.content || "",
+    finish: data.choices?.[0]?.finish_reason || "?",
+    completionTokens: data.usage?.completion_tokens ?? 0,
+    reasoningTokens: data.usage?.completion_tokens_details?.reasoning_tokens ?? 0,
+    cost: data.usage?.cost ?? 0,
+  };
 }
 
 // ── Scoring ──────────────────────────────────────────────────────────────────
@@ -816,6 +862,20 @@ function scoreOutput(output, testCase, mode) {
 
 // ── Runner ───────────────────────────────────────────────────────────────────
 
+function reportMetrics(output, mode) {
+  if (mode === "chat") return null;
+  const markers = output.match(/\[\d+(?:\s*[,;]\s*\d+)*\]/g) || [];
+  const nums = new Set(markers.flatMap((m) => m.slice(1, -1).split(/\s*[,;]\s*/).map(Number)));
+  return {
+    sections: (output.match(/^## /gm) || []).length,
+    hasSourceNotes: /^## Source Notes/m.test(output),
+    tables: (output.match(/^\|\s*-{3,}/gm) || []).length,
+    citations: markers.length,
+    distinctCited: nums.size,
+    invalid: [...nums].filter((n) => n > 3).length,
+  };
+}
+
 async function runTestCase(mode, testCase) {
   const systemPrompt =
     mode === "market"
@@ -824,13 +884,14 @@ async function runTestCase(mode, testCase) {
         ? COMPANY_SYSTEM
         : CHAT_SYSTEM;
 
-  const userMessage = buildReportUserMessage(mode, testCase);
-  const maxTokens = mode === "chat" ? 8000 : 16000;
+  const userMessage = withLengthHint(mode, buildReportUserMessage(mode, testCase));
+  const maxTokens = mode === "chat" ? 8000 : 24000;
 
   console.log(`  Running: ${testCase.name}...`);
 
   const startTime = Date.now();
-  const output = await callModel(systemPrompt, userMessage, maxTokens);
+  const call = await callModel(systemPrompt, userMessage, maxTokens);
+  const output = call.text;
   const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
 
   console.log(
@@ -846,6 +907,11 @@ async function runTestCase(mode, testCase) {
     mode,
     complexity: testCase.complexity,
     elapsed: parseFloat(elapsed),
+    finish: call.finish,
+    metrics: reportMetrics(output, mode),
+    completionTokens: call.completionTokens,
+    reasoningTokens: call.reasoningTokens,
+    cost: call.cost,
     output,
   };
 }
@@ -876,6 +942,7 @@ function generateReport(allResults) {
 
   lines.push(`# AtlasIQ Prompt Evaluation Report`);
   lines.push(`Model: ${MODEL}`);
+  lines.push(`Reasoning: ${REASONING}${LENGTH_HINT ? ` | Length hint: ${LENGTH_HINT}` : ""}${TAG ? ` | Tag: ${TAG}` : ""}`);
   lines.push(`Date: ${timestamp}`);
   lines.push(``);
 
@@ -883,15 +950,15 @@ function generateReport(allResults) {
   lines.push(`## Summary`);
   lines.push(``);
   lines.push(
-    `| Case | Mode | Grade | Total | Depth | PE Auth | Structure | Accuracy | Words | Time |`
+    `| Case | Mode | Grade | Total | Depth | PE Auth | Structure | Accuracy | Words | Time | Out tok | Reasoning tok | Finish | Cost |`
   );
   lines.push(
-    `|------|------|-------|-------|-------|---------|-----------|----------|-------|------|`
+    `|------|------|-------|-------|-------|---------|-----------|----------|-------|------|---------|---------------|--------|------|`
   );
 
   for (const r of allResults) {
     lines.push(
-      `| ${r.name} | ${r.mode} | **${r.grade}** | ${r.total.toFixed(1)} | ${r.scores.depth.toFixed(1)}/30 | ${r.scores.peAuthenticity.toFixed(1)}/25 | ${r.scores.structure.toFixed(1)}/25 | ${r.scores.accuracyDiscipline.toFixed(1)}/20 | ${r.wordCount} | ${r.elapsed}s |`
+      `| ${r.name} | ${r.mode} | **${r.grade}** | ${r.total.toFixed(1)} | ${r.scores.depth.toFixed(1)}/30 | ${r.scores.peAuthenticity.toFixed(1)}/25 | ${r.scores.structure.toFixed(1)}/25 | ${r.scores.accuracyDiscipline.toFixed(1)}/20 | ${r.wordCount} | ${r.elapsed}s | ${r.completionTokens} | ${r.reasoningTokens} | ${r.finish} | $${(r.cost || 0).toFixed(4)} |`
     );
   }
 
@@ -909,6 +976,13 @@ function generateReport(allResults) {
   lines.push(``);
 
   // Detailed findings
+  lines.push(`## Report structure`);
+  lines.push(``);
+  for (const r of allResults.filter((x) => x.metrics)) {
+    const m = r.metrics;
+    lines.push(`- ${r.name}: ${m.sections} sections, Source Notes ${m.hasSourceNotes ? "yes" : "MISSING"}, ${m.tables} tables, ${m.citations} citation markers (${m.distinctCited} distinct, ${m.invalid} invalid)`);
+  }
+  lines.push(``);
   lines.push(`## Detailed Findings`);
   lines.push(``);
 
@@ -955,7 +1029,7 @@ async function main() {
     modeArg === "all" ? ["chat", "market", "company"] : [modeArg];
 
   console.log(`AtlasIQ Prompt Eval`);
-  console.log(`Model: ${MODEL}`);
+  console.log(`Model: ${MODEL} | reasoning: ${REASONING}${LENGTH_HINT ? ` | length: ${LENGTH_HINT}` : ""}`);
   console.log(`Modes: ${modes.join(", ")}`);
 
   const allResults = [];
@@ -985,14 +1059,14 @@ async function main() {
   const outputDir = resolve(PROJECT_ROOT, "output");
   mkdirSync(outputDir, { recursive: true });
 
-  const filename = `eval-${modeArg}-${Date.now()}.md`;
+  const filename = `eval-${modeArg}${TAG ? `-${TAG}` : ""}-${Date.now()}.md`;
   const outputPath = resolve(outputDir, filename);
   writeFileSync(outputPath, report);
 
   console.log(`\n═══ RESULTS ═══`);
   for (const r of allResults) {
     console.log(
-      `  ${r.grade} ${r.total.toFixed(1)}/100 — ${r.name} (${r.wordCount}w, ${r.elapsed}s)`
+      `  ${r.grade} ${r.total.toFixed(1)}/100 — ${r.name} (${r.wordCount}w, ${r.elapsed}s, ${r.completionTokens}tok/${r.reasoningTokens}reason, ${r.finish}, $${(r.cost || 0).toFixed(4)})`
     );
     if (r.findings.length > 0) {
       for (const f of r.findings) {

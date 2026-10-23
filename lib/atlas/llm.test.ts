@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { generateAtlasText, streamAtlasText } from "./llm";
+import { generateAtlasText, streamAtlasText, toReasoningParam } from "./llm";
 
 const atlasOptions = {
   system: "System prompt",
@@ -249,4 +249,46 @@ test("streamAtlasText retries below the available token budget", async () => {
   expect(chunks).toEqual(["Recovered"]);
   const [, retryInit] = fetchMock.mock.calls[1] as unknown as [string, RequestInit];
   expect(JSON.parse(retryInit.body as string).max_tokens).toBe(800);
+});
+
+test("streamAtlasText flags a response cut off by the output limit", async () => {
+  process.env.OPENROUTER_API_KEY = "test-key";
+  const events = [
+    { choices: [{ delta: { content: "Partial memo" }, finish_reason: null }] },
+    { choices: [{ delta: {}, finish_reason: "length" }] },
+  ];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () =>
+      new Response(events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join("") + "data: [DONE]\n\n", {
+        headers: { "Content-Type": "text/event-stream" },
+      })
+    )
+  );
+
+  let text = "";
+  for await (const chunk of streamAtlasText({
+    system: "s",
+    messages: [{ role: "user", content: "hi" }],
+    temperature: 0,
+    maxOutputTokens: 100,
+  })) {
+    text += chunk;
+  }
+
+  expect(text).toContain("Partial memo");
+  expect(text).toContain("cut off");
+});
+
+test("toReasoningParam maps effort levels and ignores unknown values", () => {
+  delete process.env.OPENROUTER_REASONING_EFFORT;
+  expect(toReasoningParam("low")).toEqual({ effort: "low" });
+  expect(toReasoningParam("off")).toEqual({ enabled: false });
+  expect(toReasoningParam("bogus")).toBeUndefined();
+  expect(toReasoningParam()).toBeUndefined();
+
+  process.env.OPENROUTER_REASONING_EFFORT = "minimal";
+  expect(toReasoningParam()).toEqual({ effort: "minimal" });
+  expect(toReasoningParam("high")).toEqual({ effort: "high" });
+  delete process.env.OPENROUTER_REASONING_EFFORT;
 });

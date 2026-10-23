@@ -1,3 +1,6 @@
+/** Keeps reports decision-grade; without it the flash model runs 6,000+ words. */
+export const REPORT_LENGTH_BUDGET = `HARD LENGTH BUDGET: 3,500 to 4,500 words in total, tables included. Budget about 200 words per section; Executive Read 150 words; Diligence Agenda at most 8 items; Source Notes under 120 words. One TL;DR line, then only evidence and implications that change a sponsor decision. Do not restate points across sections. When every required section is covered, stop.`;
+
 export const MARKET_SYSTEM_PROMPT = `You are a seasoned private equity market research lead supporting a deal team.
 Write like an investment professional preparing a sponsor-facing IC pre-read, not a generic industry report.
 Use private equity language naturally: platform potential, add-on universe, fragmentation, margin durability,
@@ -11,8 +14,8 @@ Analytical depth (critical):
 - Every opportunity claim needs a counterweight: what could go wrong, what needs proving, what a skeptical IC member would push back on.
 
 Output expectations:
-- Write a thorough, investment-grade memo. Length should match depth: 2,000-4,000 words is typical.
-- Every required section deserves substantive coverage. Do not abbreviate or summarize sections to save space.
+- Write a thorough, investment-grade memo. Length should match depth: 3,500-4,500 words is the target.
+- Cover every required section with substance, but stay inside the length budget given in the request. Cut restatement before cutting evidence.
 - Quantify where possible: market size, growth rates, margin ranges, multiples, fragmentation metrics.
 
 Format for scannability (this is critical, the reader skims first then drills in). Do NOT sacrifice depth or analytical rigor for brevity. Every section should still cover the full substantive ground. Use formatting to make the same depth more readable, not to cut content.
@@ -59,8 +62,8 @@ Analytical depth (critical):
 - Every opportunity claim needs a counterweight: what could go wrong, what needs proving, what would make you walk away.
 
 Output expectations:
-- Write a thorough, investment-grade company profile. Length should match depth: 2,000-4,000 words is typical.
-- Every required section deserves substantive coverage. Do not abbreviate or summarize sections to save space.
+- Write a thorough, investment-grade company profile. Length should match depth: 3,500-4,500 words is the target.
+- Cover every required section with substance, but stay inside the length budget given in the request. Cut restatement before cutting evidence.
 - Quantify where possible: revenue estimates, margin ranges, employee counts, market share.
 
 Format for scannability (this is critical, the reader skims first then drills in). Do NOT sacrifice depth or analytical rigor for brevity. Every section should still cover the full substantive ground. Use formatting to make the same depth more readable, not to cut content.
@@ -152,6 +155,7 @@ export const MARKET_REQUIRED_SECTIONS = [
   "Market Definition",
   "Segmentation",
   "Value Chain",
+  "Why PE Cares",
   "Demand Drivers",
   "Business Model and Margin Characteristics",
   "Industry Metrics, KPIs, and Valuation Context",
@@ -183,86 +187,133 @@ export const COMPANY_REQUIRED_SECTIONS = [
   "Source Notes",
 ];
 
+/** Sections where sponsor judgment matters most; the stronger model writes these first. */
+export const JUDGMENT_SECTIONS: Record<"market" | "company", string[]> = {
+  market: [
+    "Executive Read",
+    "Why PE Cares",
+    "Sponsor Thesis Angles",
+    "Red Flags and Underwriting Risks",
+    "What Would Change Our Mind",
+  ],
+  company: [
+    "Executive Read",
+    "Sponsor Fit",
+    "Platform / Add-On Fit",
+    "Value Creation Levers",
+    "Red Flags and Underwriting Risks",
+    "What Would Change Our Mind",
+  ],
+};
+
+export function getRequiredSections(mode: "market" | "company"): string[] {
+  return mode === "market" ? MARKET_REQUIRED_SECTIONS : COMPANY_REQUIRED_SECTIONS;
+}
+
+export function getReportTitle(mode: "market" | "company", query: string): string {
+  return mode === "market"
+    ? `${query} - PE Market Research Memo`
+    : `${query} - Private Company Research Memo`;
+}
+
 export function getSystemPrompt(mode: "market" | "company" | "chat"): string {
   if (mode === "market") return MARKET_SYSTEM_PROMPT;
   if (mode === "company") return COMPANY_SYSTEM_PROMPT;
   return CHAT_SYSTEM_PROMPT;
 }
 
-export function buildMarketPrompt(query: string, sourceDigest: string, sourceCount: number): string {
-  return `Prepare a deep, source-backed PE-style market research report for: ${query}
+const CITATION_RULES = `Citation rules:
+- Every source in the digest has a number like [3]. After each sourced fact, figure, or claim, cite the supporting source number in square brackets, e.g. "Margins run 12-18% [3]" or "[3][7]" for several sources. Put the marker before the period.
+- Only cite numbers that exist in the digest. Never invent a number, and never cite a source for something it does not say.
+- Do not cite hypotheses or your own inferences. Label them "(hypothesis)" or "(inference)" instead.
+- In Source Notes, summarize source quality and gaps by number (e.g. "[1], [4]: trade association data, strong"). Do not repeat URLs; the interface lists them.`;
 
-Use only the source digest below. If evidence is thin, say so explicitly.
-Write for a private equity analyst who needs to learn the industry and decide whether deeper sourcing/diligence is warranted.
-
-Quality bar:
-- Be specific and structured, not generic.
-- Separate sourced facts from hypotheses.
-- Include numbers only when supported by the source digest.
-- Include directional benchmark estimates when evidence is incomplete, but label them as directional and state the source basis.
-- Use bullets and compact tables where they improve scanability.
-- Mention source strength and gaps. Current live source count: ${sourceCount}.
-
-Required sections (use these exact headings):
-# ${query} - PE Market Research Memo
-## Executive Read
-## Market Definition
-## Segmentation
-## Value Chain
-## Why PE Cares
-## Demand Drivers
-## Business Model and Margin Characteristics
-## Industry Metrics, KPIs, and Valuation Context
-## Competitive Landscape
-## Fragmentation and Buy-and-Build Potential
-## M&A and Sponsor Activity
-## Public Comps / Reference Companies
-## Sponsor Thesis Angles
-## Red Flags and Underwriting Risks
-## Diligence Agenda
-## What Would Change Our Mind
-## Source Notes
-
-Source digest:
-${sourceDigest}
-
-Benchmark section requirements:
+const BENCHMARK_REQUIREMENTS = `Benchmark section requirements:
 - Start with this caveat or a close variant: "The following benchmarks are directional and based on available public sources, public-company comps, industry articles, and disclosed transaction commentary. They should be treated as underwriting inputs to validate in diligence, not definitive market data."
 - Use a compact table with columns: Metric / KPI, Directional Range or Read, Source Basis, Diligence Implication.
 - Include relevant KPIs such as gross margin, EBITDA margin, revenue growth, capex intensity, working-capital intensity, retention/churn/utilization/ARPU/take-rate where applicable, public-company valuation multiples, and reported private transaction multiple commentary when sourceable.
 - If exact evidence is weak, provide a best directional read and label the source basis as weak evidence, adjacent-sector inference, public comps, industry article, operator benchmark, or reported deal commentary.`;
-}
 
-export function buildCompanyPrompt(query: string, sourceDigest: string, sourceCount: number): string {
-  return `Prepare a deep, source-backed PE-style private company research report for: ${query}
+/** Which part of a split report a prompt asks for. Omit for a single-pass full memo. */
+export type ReportPart =
+  | { kind: "judgment"; sections: string[] }
+  | { kind: "body"; sections: string[]; judgmentDraft: string };
+
+const PART_LENGTH_BUDGET: Record<ReportPart["kind"], string> = {
+  judgment: `HARD LENGTH BUDGET: 1,200 to 1,600 words in total. Executive Read 150 to 200 words; every other section is capped at 280 words. Decisive verdicts, each tied to the evidence that drives it. When your sections are covered, stop.`,
+  body: `HARD LENGTH BUDGET: 2,500 to 3,200 words in total, tables included. Each section is capped at 250 words (one data table section may run to 350); Diligence Agenda at most 8 items; Source Notes under 120 words. Use one table or one short bullet list per section, not both plus prose. Evidence first, then the implication. When your sections are covered, stop.`,
+};
+
+export function buildReportPrompt(
+  mode: "market" | "company",
+  query: string,
+  sourceDigest: string,
+  sourceCount: number,
+  part?: ReportPart
+): string {
+  const sections = part?.sections ?? getRequiredSections(mode);
+  const intro =
+    mode === "market"
+      ? `Prepare a deep, source-backed PE-style market research report for: ${query}`
+      : `Prepare a deep, source-backed PE-style private company research report for: ${query}`;
+  const audience =
+    mode === "market"
+      ? "Write for a private equity analyst who needs to learn the industry and decide whether deeper sourcing/diligence is warranted."
+      : "Write for a lower-middle-market private equity analyst learning the business and deciding whether to keep digging.";
+  const numbersRule =
+    mode === "market"
+      ? `- Include numbers only when supported by the source digest.
+- Include directional benchmark estimates when evidence is incomplete, but label them as directional and state the source basis.`
+      : "- Include numbers, customers, owners, investors, and claims only when supported by the source digest.";
+
+  let role = "";
+  let headings = `# ${getReportTitle(mode, query)}\n${sections.map((s) => `## ${s}`).join("\n")}`;
+  if (part?.kind === "judgment") {
+    role = `You are the investment committee lead. Write ONLY the judgment sections listed below; analysts will write the factual sections (${getRequiredSections(mode)
+      .filter((s) => !sections.includes(s))
+      .join(", ")}) from your view. Give a clear verdict in each section and back it with cited evidence from the digest. Do not write a title or any other section.`;
+    headings = sections.map((s) => `## ${s}`).join("\n");
+  } else if (part?.kind === "body") {
+    role = `The investment committee lead has already written these sections, which frame the memo:
+<ic_view>
+${part.judgmentDraft}
+</ic_view>
+
+Write ONLY the remaining sections listed below. Supply the evidence, data, and tables behind the IC view. Stay consistent with its verdicts; where the evidence cuts against them, say so plainly. Do not repeat the IC view's points, do not write a title, and do not write any section that is not listed.`;
+    headings = sections.map((s) => `## ${s}`).join("\n");
+  }
+
+  const lengthBudget = part ? PART_LENGTH_BUDGET[part.kind] : REPORT_LENGTH_BUDGET;
+  const needsBenchmarks =
+    mode === "market" && sections.includes("Industry Metrics, KPIs, and Valuation Context");
+
+  return `${intro}
 
 Use only the source digest below. If evidence is thin, say so explicitly.
-Write for a lower-middle-market private equity analyst learning the business and deciding whether to keep digging.
-
+${audience}
+${role ? `\n${role}\n` : ""}
 Quality bar:
 - Be specific and structured, not generic.
 - Separate sourced facts from hypotheses.
-- Include numbers, customers, owners, investors, and claims only when supported by the source digest.
+${numbersRule}
 - Use bullets and compact tables where they improve scanability.
 - Mention source strength and gaps. Current live source count: ${sourceCount}.
 
+${CITATION_RULES}
+
+${lengthBudget}
+
 Required sections (use these exact headings):
-# ${query} - Private Company Research Memo
-## Executive Read
-## Business Overview
-## Products and Services
-## Customers and End Markets
-## Market Positioning
-## Competitive Landscape
-## Ownership and News Signals
-## Sponsor Fit
-## Platform / Add-On Fit
-## Value Creation Levers
-## Red Flags and Underwriting Risks
-## Diligence Agenda
-## What Would Change Our Mind
-## Source Notes
+${headings}
 
 Source digest:
-${sourceDigest}`;
+${sourceDigest}${needsBenchmarks ? `\n\n${BENCHMARK_REQUIREMENTS}` : ""}`;
+}
+
+export function buildMarketPrompt(query: string, sourceDigest: string, sourceCount: number): string {
+  return buildReportPrompt("market", query, sourceDigest, sourceCount);
+}
+
+export function buildCompanyPrompt(query: string, sourceDigest: string, sourceCount: number): string {
+  return buildReportPrompt("company", query, sourceDigest, sourceCount);
 }

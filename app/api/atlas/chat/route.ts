@@ -1,4 +1,5 @@
 import { streamAtlasText } from "@/lib/atlas/llm";
+import { getReportReasoning, writeSplitReport } from "@/lib/atlas/report-writer";
 import { createAtlasTextStreamResponse } from "@/lib/atlas/text-stream";
 import {
   getSystemPrompt,
@@ -10,17 +11,18 @@ import { searchOperatingLibrary, buildLibraryContext } from "@/lib/atlas/library
 import { buildDealContext } from "@/lib/atlas/deal";
 import {
   gatherSources,
-  getMarketQueries,
-  getCompanyQueries,
   fetchPageText,
   searchEdgarCompany,
 } from "@/lib/atlas/research";
 import { rankSources, buildSourceDigest } from "@/lib/atlas/scoring";
+import { planQueries } from "@/lib/atlas/query-planner";
 
 export const maxDuration = 300;
 
 // Progress event prefix. The client strips these before displaying text.
 const PROGRESS_PREFIX = "§§P";
+// Sources line (JSON array), emitted once before the memo text.
+const SOURCES_PREFIX = "§§S";
 
 const DEFAULT_SEARCH_RESULTS_PER_QUERY = 8;
 const DEFAULT_MAX_ENRICHED_SOURCES = 40;
@@ -45,6 +47,9 @@ function parseMode(text: string): { mode: string; clean: string } {
 }
 
 export async function POST(req: Request) {
+  // maxDuration is 300s; leave headroom to report a timeout cleanly.
+  const deadlineMs = Date.now() + (maxDuration - 15) * 1000;
+
   const { messages: rawMessages, mode: bodyMode = "chat", dealId = null } = await req.json();
 
   const messages = rawMessages.map(
@@ -95,10 +100,11 @@ export async function POST(req: Request) {
         try {
           // 1. Search queries
           emit("search_plan", "Building search plan", "active");
-          const queries =
-            mode === "market"
-              ? getMarketQueries(cleanQuery)
-              : getCompanyQueries(cleanQuery);
+          const { queries } = await planQueries(
+            mode as "market" | "company",
+            cleanQuery,
+            req.signal
+          );
           emit("search_plan", `${queries.length} targeted queries`, "done");
 
           // 2. Gather sources (web + SEC EDGAR)
@@ -137,10 +143,12 @@ export async function POST(req: Request) {
           const rawSources = [...webSources, ...edgarCompanySources];
           emit("source_gathering", `${rawSources.length} source candidates found`, "done");
 
-          // 3. Enrich source content
+          // 3. Pre-rank on search snippets so page fetches go to the best candidates,
+          // not whichever queries happened to come first.
           emit("page_extraction", "Extracting source content", "active");
+          const candidates = rankSources(rawSources).slice(0, maxEnrichedSources);
           const enriched = await Promise.all(
-            rawSources.slice(0, maxEnrichedSources).map(async (source) => {
+            candidates.map(async (source) => {
               if (source.snippet.length < 600 && source.url) {
                 const pageText = await fetchPageText(source.url);
                 if (pageText.length > source.snippet.length) {
@@ -165,6 +173,16 @@ export async function POST(req: Request) {
           const sourceCount = ranked.filter((s) => s.type !== "placeholder").length;
           emit("source_ranking", `${sourceCount} sources ranked`, "done");
 
+          // Send the sources the memo is built from so the UI can link them.
+          const digestLimit = getMaxOutputTokens("ATLAS_DIGEST_SOURCE_LIMIT", DEFAULT_DIGEST_SOURCE_LIMIT);
+          const citedSources = ranked
+            .filter((s) => s.type !== "placeholder")
+            .slice(0, digestLimit)
+            .map(({ title, url, type, signal, rank, score }) => ({ title, url, type, signal, rank, score }));
+          controller.enqueue(
+            encoder.encode(`${SOURCES_PREFIX}${JSON.stringify(citedSources)}\n`)
+          );
+
           // 5. Operating library
           emit("operating_library", "Checking operating library", "active");
           const libraryChunks = await searchOperatingLibrary(cleanQuery, 8);
@@ -186,21 +204,54 @@ export async function POST(req: Request) {
 
           // 6. Synthesis
           emit("synthesis", "Writing source-backed memo", "active");
-          const reportPrompt =
-            mode === "market"
-              ? buildMarketPrompt(cleanQuery, fullDigest, sourceCount)
-              : buildCompanyPrompt(cleanQuery, fullDigest, sourceCount);
+          const reportModel = process.env.OPENROUTER_REPORT_MODEL || "deepseek/deepseek-v4-pro";
+          const judgmentModel = process.env.OPENROUTER_JUDGMENT_MODEL;
+          const maxOutputTokens = getMaxOutputTokens("ATLAS_REPORT_MAX_TOKENS", 24000);
+          // Stop before the platform kills the request so the user sees a message, not a blank memo.
+          const signal = AbortSignal.any([
+            req.signal,
+            AbortSignal.timeout(Math.max(10_000, deadlineMs - Date.now())),
+          ]);
 
-          messages[messages.length - 1].content = reportPrompt;
-
-          const result = streamAtlasText({
-            system: systemPrompt,
-            messages,
-            temperature: 0.3,
-            maxOutputTokens: getMaxOutputTokens("ATLAS_REPORT_MAX_TOKENS", 16000),
-            model: process.env.OPENROUTER_REPORT_MODEL || "deepseek/deepseek-v4-pro",
-            signal: req.signal,
-          });
+          let result: Iterable<string> | AsyncIterable<string>;
+          if (judgmentModel) {
+            // Split mode: the judgment model writes the IC view, the report model writes the evidence.
+            const memo = await writeSplitReport({
+              mode: mode as "market" | "company",
+              query: cleanQuery,
+              sourceDigest: fullDigest,
+              sourceCount,
+              system: systemPrompt,
+              messages,
+              judgmentModel,
+              bodyModel: reportModel,
+              maxOutputTokens,
+              signal,
+              onStage: (part, status) => {
+                if (status !== "active") return;
+                emit(
+                  "synthesis",
+                  part === "judgment" ? "Forming the investment view" : "Writing the evidence sections",
+                  "active"
+                );
+              },
+            });
+            result = [memo];
+          } else {
+            messages[messages.length - 1].content =
+              mode === "market"
+                ? buildMarketPrompt(cleanQuery, fullDigest, sourceCount)
+                : buildCompanyPrompt(cleanQuery, fullDigest, sourceCount);
+            result = streamAtlasText({
+              system: systemPrompt,
+              messages,
+              temperature: 0.3,
+              maxOutputTokens,
+              model: reportModel,
+              reasoningEffort: getReportReasoning(reportModel),
+              signal,
+            });
+          }
 
           let wroteText = false;
 
@@ -221,7 +272,12 @@ export async function POST(req: Request) {
             );
           }
         } catch (err) {
-          const msg = err instanceof Error ? err.message : "Unknown error";
+          const timedOut = err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
+          const msg = timedOut
+            ? "the report ran out of time before finishing. Re-run it, or set OPENROUTER_REPORT_MODEL to a faster model."
+            : err instanceof Error
+              ? err.message
+              : "Unknown error";
           controller.enqueue(encoder.encode(`\n\nResearch pipeline error: ${msg}`));
         } finally {
           controller.close();
