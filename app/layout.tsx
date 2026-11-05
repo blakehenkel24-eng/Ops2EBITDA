@@ -3,6 +3,7 @@ import { AppShell } from "@/components/AppShell";
 import { AtlasSidebar } from "@/components/AtlasSidebar";
 import { siteDescription, siteName, siteUrl } from "@/lib/seo";
 import "./globals.css";
+import "./atlas-chat.css";
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,

@@ -107,7 +107,7 @@ export function MermaidDiagram({
             aria-live="polite"
             className="flex h-72 items-center justify-center font-mono-label text-stone"
           >
-            Rendering diagram...
+            Rendering diagram…
           </div>
         )}
       </div>

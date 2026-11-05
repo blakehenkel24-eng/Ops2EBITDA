@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -24,6 +24,7 @@ import { aiNavLinks } from '@/lib/aiForPE';
 
 export function ClientNav() {
   const pathname = usePathname();
+  const mobileMenuButton = useRef<HTMLButtonElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [knowledgeMenuOpen, setKnowledgeMenuOpen] = useState(false);
   const [aiMenuOpen, setAiMenuOpen] = useState(false);
@@ -61,7 +62,14 @@ export function ClientNav() {
 
   return (
     <>
-      <nav className="hidden md:flex items-center gap-3">
+      <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-3" onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          setKnowledgeMenuOpen(false);
+          setAiMenuOpen(false);
+          const disclosure = (event.target as HTMLElement).closest('.relative')?.querySelector('button');
+          disclosure?.focus();
+        }
+      }}>
         <div className="relative">
           <button
             type="button"
@@ -75,14 +83,15 @@ export function ClientNav() {
                 : 'text-stone hover:text-ink'
             }`}
             aria-expanded={knowledgeMenuOpen}
-            aria-haspopup="menu"
+            aria-controls="knowledge-navigation"
           >
             <BookOpen size={14} strokeWidth={1.7} aria-hidden="true" />
             Knowledge Base
             <ChevronDown size={13} strokeWidth={1.8} aria-hidden="true" />
           </button>
           <div
-            className={`absolute left-0 top-full z-50 mt-2 w-56 border border-line/80 bg-paper p-2 shadow-[0_20px_50px_oklch(31%_0.038_248_/_0.14)] transition-all duration-150 ${
+            id="knowledge-navigation"
+            className={`absolute left-0 top-full z-50 mt-2 w-56 border border-line/80 bg-paper p-2 shadow-[0_20px_50px_oklch(31%_0.038_248_/_0.14)] transition-[opacity,visibility] duration-150 ${
               knowledgeMenuOpen
                 ? 'visible opacity-100'
                 : 'invisible opacity-0'
@@ -123,14 +132,15 @@ export function ClientNav() {
                 : 'text-stone hover:text-ink'
             }`}
             aria-expanded={aiMenuOpen}
-            aria-haspopup="menu"
+            aria-controls="ai-navigation"
           >
             <BrainCircuit size={14} strokeWidth={1.7} aria-hidden="true" />
             AI for PE Professionals
             <ChevronDown size={13} strokeWidth={1.8} aria-hidden="true" />
           </button>
           <div
-            className={`absolute left-0 top-full z-50 mt-2 w-72 border border-line/80 bg-paper p-2 shadow-[0_20px_50px_oklch(31%_0.038_248_/_0.14)] transition-all duration-150 ${
+            id="ai-navigation"
+            className={`absolute left-0 top-full z-50 mt-2 w-72 border border-line/80 bg-paper p-2 shadow-[0_20px_50px_oklch(31%_0.038_248_/_0.14)] transition-[opacity,visibility] duration-150 ${
               aiMenuOpen ? 'visible opacity-100' : 'invisible opacity-0'
             }`}
           >
@@ -186,12 +196,24 @@ export function ClientNav() {
           Get the Toolkit
         </Link>
       </nav>
-      
-      <div className="md:hidden flex items-center">
-        <button 
+
+      <div className="lg:hidden flex items-center gap-2">
+        <Link
+          href="/atlas-iq/chat"
+          onClick={() => setMobileMenuOpen(false)}
+          className={`atlas-nav-flagship font-mono-label flex items-center gap-1.5 px-2 py-2 whitespace-nowrap ${atlasActive ? 'is-active' : ''}`}
+          aria-current={atlasActive ? 'page' : undefined}
+        >
+          <Sparkles size={14} strokeWidth={1.7} aria-hidden="true" />
+          Atlas IQ
+        </Link>
+        <button
+          ref={mobileMenuButton}
+          type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           className="p-2 text-stone hover:text-ink transition-colors"
-          aria-label="Toggle mobile menu"
+          aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
+          aria-controls="mobile-navigation"
           aria-expanded={mobileMenuOpen}
         >
           {mobileMenuOpen ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
@@ -199,7 +221,17 @@ export function ClientNav() {
       </div>
 
       {mobileMenuOpen && (
-        <div className="absolute top-16 left-0 right-0 bg-paper border-b border-line/80 shadow-lg md:hidden p-4 flex flex-col gap-1 z-40">
+        <nav
+          id="mobile-navigation"
+          aria-label="Mobile navigation"
+          className="absolute top-16 left-0 right-0 max-h-[calc(100dvh-4rem)] overflow-y-auto bg-paper border-b border-line/80 shadow-lg lg:hidden p-4 flex flex-col gap-1 z-40"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              setMobileMenuOpen(false);
+              mobileMenuButton.current?.focus();
+            }
+          }}
+        >
           <Link
             href="/"
             onClick={() => setMobileMenuOpen(false)}
@@ -299,7 +331,7 @@ export function ClientNav() {
               {link.label}
             </Link>
           ))}
-        </div>
+        </nav>
       )}
     </>
   );

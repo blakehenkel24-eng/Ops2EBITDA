@@ -2,10 +2,10 @@
 .atlas-chart-card {
   margin: 1.5rem 0;
   padding: 14px 16px 10px;
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid color-mix(in oklch, var(--color-line) 55%, transparent);
   border-radius: 12px;
-  box-shadow: 0 1px 3px oklch(31% .038 248 / .06);
+  box-shadow: 0 1px 3px color-mix(in oklch, var(--color-panel-shadow) 6%, transparent);
   font-family: var(--font-geist);
 }
 .atlas-chart-head {
@@ -74,13 +74,13 @@
   border: 1px solid color-mix(in oklch, var(--color-line) 70%, transparent);
   box-shadow: none;
   color: var(--color-stone);
-  background: #fff;
+  background: var(--color-surface);
 }
 .atlas-chart-card .vega-embed summary:hover { color: var(--color-ink); border-color: var(--color-line); }
 .atlas-chart-card .vega-embed .vega-actions {
   top: -4px;
   border-color: var(--color-line);
-  box-shadow: 0 8px 25px oklch(31% .038 248 / .12);
+  box-shadow: 0 8px 25px color-mix(in oklch, var(--color-panel-shadow) 12%, transparent);
   font-family: var(--font-geist);
 }
 .atlas-chart-card .vega-embed .vega-actions a { color: var(--color-ink); font-family: var(--font-geist); }
@@ -91,9 +91,9 @@
   font-family: var(--font-geist);
   font-size: 12px;
   color: var(--color-ink);
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid var(--color-line);
   border-radius: 8px;
-  box-shadow: 0 8px 25px oklch(31% .038 248 / .12);
+  box-shadow: 0 8px 25px color-mix(in oklch, var(--color-panel-shadow) 12%, transparent);
 }
 #vg-tooltip-element.vg-tooltip td.key { color: var(--color-stone); }

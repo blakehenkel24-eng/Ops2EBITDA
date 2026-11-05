@@ -7,7 +7,7 @@ import {
   buildCompanyPrompt,
   ATLAS_COMMANDS,
 } from "@/lib/atlas/prompts";
-import { searchOperatingLibrary, buildLibraryContext } from "@/lib/atlas/library";
+import { searchOperatingLibrary, buildLibraryContext, buildReportLibraryQuery } from "@/lib/atlas/library";
 import { buildDealContext } from "@/lib/atlas/deal";
 import {
   gatherSources,
@@ -50,7 +50,16 @@ export async function POST(req: Request) {
   // maxDuration is 300s; leave headroom to report a timeout cleanly.
   const deadlineMs = Date.now() + (maxDuration - 15) * 1000;
 
-  const { messages: rawMessages, mode: bodyMode = "chat", dealId = null } = await req.json();
+  let body: { messages?: unknown; mode?: string; dealId?: string | null };
+  try {
+    body = await req.json();
+  } catch {
+    return Response.json({ error: "Request body must be valid JSON." }, { status: 400 });
+  }
+  const { messages: rawMessages, mode: bodyMode = "chat", dealId = null } = body;
+  if (!Array.isArray(rawMessages)) {
+    return Response.json({ error: "messages must be an array." }, { status: 400 });
+  }
 
   const messages = rawMessages.map(
     (m: { role: string; content?: string; parts?: { type: string; text: string }[] }) => ({
@@ -185,7 +194,10 @@ export async function POST(req: Request) {
 
           // 5. Operating library
           emit("operating_library", "Checking operating library", "active");
-          const libraryChunks = await searchOperatingLibrary(cleanQuery, 8);
+          const libraryChunks = await searchOperatingLibrary(
+            buildReportLibraryQuery(mode as "market" | "company", cleanQuery),
+            8
+          );
           const libraryContext = buildLibraryContext(libraryChunks);
           let fullDigest = sourceDigest;
           if (libraryContext) {

@@ -27,3 +27,9 @@ Structured like a digital binder or dossier.
 ## Interaction
 
 Interactions should feel like tactile, institutional utility: visible focus states, sharp active tabs (with subtle inset shadows or borders), accessible loading states, and purposeful hover treatments. Avoid decorative motion or glassmorphism.
+
+## Atlas IQ full-page research chat
+
+Atlas IQ shares the website's navy and slate color tokens and Cambria typography. The user confirmed that Atlas branding takes priority over the Quantcept reference. Keep the reference-inspired open answer layout, rounded composer, copyable tables, and compact research progress while inheriting brand tokens from `app/globals.css` rather than defining a separate palette.
+
+The shared site header stays visible in chat, with access to the knowledge base and Atlas IQ on desktop and mobile. Document Studio is deferred: keep its unfinished implementation out of current navigation and chat rendering until it is explicitly reintroduced.

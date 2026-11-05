@@ -4,12 +4,25 @@ import { useState } from "react";
 import { Landmark, Building2, ArrowRight, X, ChevronDown } from "lucide-react";
 
 interface AtlasWelcomeProps {
+  minimal?: boolean;
   onStartResearch: (mode: string, query: string) => void;
   onSuggestion: (text: string) => void;
 }
 
-export function AtlasWelcome({ onStartResearch }: AtlasWelcomeProps) {
+export function AtlasWelcome({ onStartResearch, minimal = false }: AtlasWelcomeProps) {
   const [expanded, setExpanded] = useState<"market" | "company" | null>(null);
+
+  if (minimal) {
+    return (
+      <div className="atlas-welcome-stage atlas-welcome-stage--minimal">
+        <div className="atlas-welcome-stage__inner">
+          <p className="atlas-desk-eyebrow">YOUR PRIVATE EQUITY RESEARCH DESK</p>
+          <h1 className="atlas-welcome__heading">Good questions.<br className="atlas-mobile-break" /> <span className="atlas-welcome__accent">Better conviction.</span></h1>
+          <p className="atlas-welcome__sub">Research a market, understand a business, pressure-test your thesis.</p>
+        </div>
+      </div>
+    );
+  }
 
   if (expanded === "market") {
     return (
@@ -53,7 +66,7 @@ export function AtlasWelcome({ onStartResearch }: AtlasWelcomeProps) {
           </svg>
         </div>
         <h1 className="atlas-welcome__heading">
-          What can Atlas <em>evaluate</em>?
+          What can Atlas <span className="atlas-welcome__accent">evaluate</span>?
         </h1>
         <p className="atlas-welcome__sub">
           Research markets, profile targets, pressure-test theses.
@@ -118,7 +131,7 @@ function FormInput({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      className="w-full rounded-lg bg-[oklch(98%_0.004_240)] border border-line/40 px-3 py-2 text-sm text-ink placeholder:text-stone/30 focus:outline-none focus:border-accent/40 focus:ring-2 focus:ring-accent/8 transition-all font-geist"
+      className="w-full rounded-lg bg-[oklch(98%_0.004_240)] border border-line/40 px-3 py-2 text-sm text-ink placeholder:text-stone/30 focus:outline-none focus:border-accent/40 focus:ring-2 focus:ring-accent/8 transition-colors font-geist"
     />
   );
 }
@@ -137,7 +150,7 @@ function FormSelect({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full appearance-none rounded-lg bg-[oklch(98%_0.004_240)] border border-line/40 px-3 py-2 pr-8 text-sm text-ink focus:outline-none focus:border-accent/40 focus:ring-2 focus:ring-accent/8 transition-all font-geist cursor-pointer"
+        className="w-full appearance-none rounded-lg bg-[oklch(98%_0.004_240)] border border-line/40 px-3 py-2 pr-8 text-sm text-ink focus:outline-none focus:border-accent/40 focus:ring-2 focus:ring-accent/8 transition-colors font-geist cursor-pointer"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -169,7 +182,7 @@ function FormTextarea({
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
       rows={2}
-      className="w-full resize-none rounded-lg bg-[oklch(98%_0.004_240)] border border-line/40 px-3 py-2 text-sm text-ink placeholder:text-stone/30 focus:outline-none focus:border-accent/40 focus:ring-2 focus:ring-accent/8 transition-all font-geist leading-relaxed"
+      className="w-full resize-none rounded-lg bg-[oklch(98%_0.004_240)] border border-line/40 px-3 py-2 text-sm text-ink placeholder:text-stone/30 focus:outline-none focus:border-accent/40 focus:ring-2 focus:ring-accent/8 transition-colors font-geist leading-relaxed"
     />
   );
 }
@@ -423,7 +436,7 @@ export function AtlasReportButtons({
       <button
         type="button"
         onClick={() => setExpanded("market")}
-        className="flex items-center gap-1.5 rounded-full border border-line/40 px-3 py-1.5 text-xs font-geist text-stone/60 hover:border-accent/30 hover:text-accent hover:bg-accent/4 transition-all"
+        className="flex items-center gap-1.5 rounded-full border border-line/40 px-3 py-1.5 text-xs font-geist text-stone/60 hover:border-accent/30 hover:text-accent hover:bg-accent/4 transition-colors"
       >
         <Landmark size={11} strokeWidth={1.5} />
         Market Report
@@ -431,7 +444,7 @@ export function AtlasReportButtons({
       <button
         type="button"
         onClick={() => setExpanded("company")}
-        className="flex items-center gap-1.5 rounded-full border border-line/40 px-3 py-1.5 text-xs font-geist text-stone/60 hover:border-accent/30 hover:text-accent hover:bg-accent/4 transition-all"
+        className="flex items-center gap-1.5 rounded-full border border-line/40 px-3 py-1.5 text-xs font-geist text-stone/60 hover:border-accent/30 hover:text-accent hover:bg-accent/4 transition-colors"
       >
         <Building2 size={11} strokeWidth={1.5} />
         Company Report

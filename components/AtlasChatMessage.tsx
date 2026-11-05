@@ -38,8 +38,8 @@ export function AtlasChatMessage({
 }: AtlasChatMessageProps) {
   if (role === "user") {
     return (
-      <div className="flex justify-end mb-6">
-        <div className="max-w-[75%] bg-[oklch(34%_0.105_252)] text-[oklch(97%_0.004_240)] px-4 py-3 rounded-2xl rounded-br-md text-[15px] leading-relaxed font-geist shadow-[0_2px_8px_oklch(34%_0.105_252_/_0.25)]">
+      <div className="atlas-user-message flex justify-end mb-6">
+        <div className="atlas-user-bubble max-w-[85%] px-4 py-3 rounded-2xl text-[15px] leading-relaxed font-geist">
           {content}
         </div>
       </div>
@@ -47,10 +47,10 @@ export function AtlasChatMessage({
   }
 
   const wrapperClass = isHidden
-    ? "mb-6 group/msg atlas-report-hidden"
+    ? "atlas-assistant-message mb-6 group/msg atlas-report-hidden"
     : isRevealing
-      ? "mb-6 group/msg atlas-report-reveal"
-      : "mb-6 group/msg";
+      ? "atlas-assistant-message mb-6 group/msg atlas-report-reveal"
+      : "atlas-assistant-message mb-6 group/msg";
   const visibleContent =
     !isStreaming && !isHidden && content.trim().length === 0
       ? "Atlas IQ did not return any visible text. Check the model setting and try again."
@@ -58,62 +58,50 @@ export function AtlasChatMessage({
 
   return (
     <div className={wrapperClass}>
-      <div className="flex gap-3">
-        {/* AI icon */}
-        <div className="atlas-ai-icon mt-1 shrink-0">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 2L2 7l10 5 10-5-10-5z" />
-            <path d="M2 17l10 5 10-5" />
-            <path d="M2 12l10 5 10-5" />
-          </svg>
-        </div>
-
-        {/* Message body */}
-        <div className="min-w-0 flex-1">
-          {memo && sources ? (
-            <AtlasMemoCard
-              mode={memo.mode}
-              query={memo.query}
-              content={content}
-              sources={sources}
-              confidence={memo.confidence}
-              createdAt={memo.createdAt}
-            />
-          ) : (
-            <div className="relative rounded-2xl rounded-tl-sm bg-[oklch(99.5%_0.002_240)] px-5 py-4 shadow-[0_1px_3px_oklch(31%_0.038_248_/_0.07)]">
-              <div className="text-[15px] leading-7 text-ink/90 font-geist">
-                <SourcesContext.Provider value={sources ?? []}>
-                  <MarkdownContent content={visibleContent} />
-                </SourcesContext.Provider>
-                {isStreaming && <StreamingCursor />}
-              </div>
+      <div className="atlas-response-body min-w-0">
+        {memo && sources ? (
+          <AtlasMemoCard
+            mode={memo.mode}
+            query={memo.query}
+            content={content}
+            sources={sources}
+            confidence={memo.confidence}
+            createdAt={memo.createdAt}
+          />
+        ) : (
+          <div className="relative">
+            <div className="atlas-prose text-[15.5px] leading-[1.72] text-ink/90 font-geist">
+              <SourcesContext.Provider value={sources ?? []}>
+                <MarkdownContent content={visibleContent} />
+              </SourcesContext.Provider>
+              {isStreaming && <StreamingCursor />}
             </div>
-          )}
+          </div>
+        )}
 
-          {!memo && !isStreaming && !isHidden && sources && sources.length > 0 && (
-            <SourceList sources={sources} />
-          )}
+        {!memo && !isStreaming && !isHidden && sources && sources.length > 0 && (
+          <SourceList sources={sources} />
+        )}
 
-          {/* Hover action bar below the card */}
-          {!isStreaming && !isHidden && visibleContent.length > 20 && (
-            <div className="atlas-msg-actions mt-1 flex items-center gap-0.5 pl-1">
-              <CopyButton text={visibleContent} />
-              {reportMode && reportQuery && (
-                <>
-                  <ExportButton format="pdf" content={visibleContent} mode={reportMode} query={reportQuery} />
-                  <ExportButton format="docx" content={visibleContent} mode={reportMode} query={reportQuery} />
-                </>
-              )}
-            </div>
-          )}
+        {/* Response actions */}
+        {!isStreaming && !isHidden && visibleContent.length > 20 && (
+          <div className="atlas-msg-actions mt-1 flex items-center gap-0.5 pl-1">
+            <CopyButton text={visibleContent} />
+            {reportMode && reportQuery && (
+              <>
+                <ExportButton format="pdf" content={visibleContent} mode={reportMode} query={reportQuery} />
+                <ExportButton format="docx" content={visibleContent} mode={reportMode} query={reportQuery} />
+              </>
+            )}
+          </div>
+        )}
 
-          {/* Command bar */}
-          {onCommand && !isStreaming && !isHidden && (
-            <div className="mt-2.5 pl-1">
-              <AtlasCommandBar onCommand={onCommand} compact />
-            </div>
-          )}
-        </div>
+        {/* Command bar */}
+        {onCommand && !isStreaming && !isHidden && (
+          <div className="mt-2.5 pl-1">
+            <AtlasCommandBar onCommand={onCommand} compact />
+          </div>
+        )}
       </div>
     </div>
   );
@@ -159,30 +147,51 @@ function StreamingCursor() {
   );
 }
 
-/** Copy button */
-function CopyButton({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false);
+/** Clipboard actions report both success and browser permission failures. */
+function CopyButton({ text, table = false }: { text: string; table?: boolean }) {
+  const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
+  const [copying, setCopying] = useState(false);
+  const label = table ? "Copy table" : "Copy response";
 
   const handleCopy = async () => {
-    await navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+    setCopying(true);
+    setStatus("idle");
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus("copied");
+    } catch {
+      setStatus("error");
+    } finally {
+      setCopying(false);
+    }
   };
 
   return (
-    <button
-      type="button"
-      onClick={handleCopy}
-      className="flex items-center gap-1 rounded-md px-1.5 py-1 text-stone/40 hover:text-stone/70 hover:bg-stone/6 transition-all"
-      title="Copy response"
-    >
-      {copied ? (
-        <Check size={13} strokeWidth={2} className="text-accent/70" />
-      ) : (
-        <Copy size={13} strokeWidth={1.5} />
-      )}
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={handleCopy}
+        disabled={copying}
+        className="flex items-center gap-1.5 rounded-md px-2 py-1 text-stone/60 hover:text-stone hover:bg-stone/6 transition-colors disabled:opacity-40"
+        title={label}
+        aria-label={label}
+      >
+        {status === "copied" ? <Check size={13} strokeWidth={2} /> : <Copy size={13} strokeWidth={1.5} />}
+        {table && <span className="text-xs">{copying ? "Copying…" : status === "copied" ? "Copied" : label}</span>}
+      </button>
+      <span role="status" aria-live="polite" className={status === "error" ? "text-xs text-stone" : "sr-only"}>
+        {status === "copied" ? `${table ? "Table" : "Response"} copied to clipboard.` : status === "error" ? "Could not copy. Check clipboard permissions and try again." : ""}
+      </span>
+    </>
   );
+}
+
+/** Preserve cell boundaries when pasting into a spreadsheet. */
+function tableAsTsv(headers: string[], rows: string[][]): string {
+  return [headers, ...rows].map((row) => row.map((cell) => {
+    const plain = cell.replace(/\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`/g, (_match, bold, italic, code) => bold ?? italic ?? code);
+    return /[\t\n\r"]/.test(plain) ? `"${plain.replace(/"/g, '""')}"` : plain;
+  }).join("\t")).join("\n");
 }
 
 /** Parse a pipe-delimited markdown table row into trimmed cells */
@@ -277,38 +286,44 @@ function MarkdownContent({ content }: { content: string }) {
       }
       i--; // Outer loop will increment
       elements.push(
-        <div key={key++} className="my-4 -mx-1 overflow-x-auto">
-          <table className="w-full border-collapse text-[13px] font-geist">
-            <thead>
-              <tr className="border-b border-line/40">
-                {headers.map((h, j) => (
-                  <th
-                    key={j}
-                    className="text-left font-semibold text-stone/70 uppercase text-[11px] px-3 py-2"
-                  >
-                    <InlineMarkdown text={h} />
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row, ri) => (
-                <tr
-                  key={ri}
-                  className="border-b border-line/15 last:border-b-0 hover:bg-accent/3 transition-colors"
-                >
-                  {row.map((cell, ci) => (
-                    <td
-                      key={ci}
-                      className="px-3 py-2.5 align-top text-ink/85 leading-relaxed"
+        <div key={key++} className="atlas-table-wrap my-5">
+          <div className="atlas-table-toolbar flex items-center justify-end gap-2 mb-1">
+            <CopyButton text={tableAsTsv(headers, rows)} table />
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-[13.5px] font-geist">
+              <thead>
+                <tr className="border-b border-line/40">
+                  {headers.map((h, j) => (
+                    <th
+                      key={j}
+                      scope="col"
+                      className="text-left font-semibold text-stone/70 text-[13.5px] px-3 py-2"
                     >
-                      <InlineMarkdown text={cell} />
-                    </td>
+                      <InlineMarkdown text={h} />
+                    </th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {rows.map((row, ri) => (
+                  <tr
+                    key={ri}
+                    className="border-b border-line/15 last:border-b-0 hover:bg-accent/3 transition-colors"
+                  >
+                    {row.map((cell, ci) => (
+                      <td
+                        key={ci}
+                        className="px-3 py-2.5 align-top text-ink/85 leading-relaxed"
+                      >
+                        <InlineMarkdown text={cell} />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       );
       continue;
@@ -348,7 +363,7 @@ function MarkdownContent({ content }: { content: string }) {
     if (trimmed.startsWith("### ")) {
       flushList();
       elements.push(
-        <h4 key={key++} className="font-newsreader text-[16px] text-ink font-medium mt-6 mb-2">
+        <h4 key={key++} className="font-geist text-[16px] text-ink font-medium mt-6 mb-2">
           {trimmed.replace("### ", "")}
         </h4>
       );
@@ -357,7 +372,7 @@ function MarkdownContent({ content }: { content: string }) {
     if (trimmed.startsWith("## ")) {
       flushList();
       elements.push(
-        <h3 key={key++} className="font-newsreader text-[20px] text-ink font-semibold mt-8 mb-3 pb-1.5 border-b border-line/30">
+        <h3 key={key++} className="font-geist text-[20px] text-ink font-semibold mt-8 mb-3 pb-1.5 border-b border-line/30">
           {trimmed.replace("## ", "")}
         </h3>
       );
@@ -366,7 +381,7 @@ function MarkdownContent({ content }: { content: string }) {
     if (trimmed.startsWith("# ")) {
       flushList();
       elements.push(
-        <h2 key={key++} className="font-newsreader text-[24px] text-ink font-semibold mt-2 mb-4 leading-tight">
+        <h2 key={key++} className="font-geist text-[24px] text-ink font-semibold mt-2 mb-4 leading-tight">
           {trimmed.replace("# ", "")}
         </h2>
       );
@@ -412,7 +427,7 @@ function MarkdownContent({ content }: { content: string }) {
     // Paragraph
     flushList();
     elements.push(
-      <p key={key++} className="mb-2.5 max-w-[72ch] leading-relaxed">
+      <p key={key++} className="mb-3 leading-[inherit]">
         <InlineMarkdown text={trimmed} />
       </p>
     );
@@ -460,8 +475,9 @@ function ExportButton({
       type="button"
       onClick={handleExport}
       disabled={exporting}
-      className="flex items-center gap-1 rounded-md px-1.5 py-1 text-stone/40 hover:text-stone/70 hover:bg-stone/6 transition-all disabled:opacity-40"
+      className="flex items-center gap-1 rounded-md px-1.5 py-1 text-stone/40 hover:text-stone/70 hover:bg-stone/6 transition-colors disabled:opacity-40"
       title={`Export as ${label}`}
+      aria-label={`Export response as ${label}`}
     >
       <Icon size={13} strokeWidth={1.5} />
       <span className="text-[10px] font-geist font-medium">{label}</span>

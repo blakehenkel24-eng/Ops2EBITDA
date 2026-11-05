@@ -53,7 +53,7 @@ export default function AIGuardrailsPage() {
           <div>
             <p className="font-mono-label text-accent">Admin procedure</p>
             <h2 className="mt-3 font-newsreader text-3xl text-ink">
-              Major enterprise AI providers already have robust retention and
+              Major enterprise AI providers already have retention and
               privacy controls in place.
             </h2>
           </div>

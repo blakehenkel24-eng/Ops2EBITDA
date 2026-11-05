@@ -5,7 +5,6 @@ import {
   AlertCircle,
   ArrowLeft,
   Check,
-  ChevronRight,
   FileCheck2,
   FileText,
   LoaderCircle,
@@ -14,17 +13,12 @@ import {
   UploadCloud,
   X,
 } from "lucide-react";
-import {
-  reviewIsComplete,
-  SAMPLE_FRAMEWORKS,
-  type DocumentInspection,
-  type FindingDecision,
-  type SampleFramework,
-  validateDocxFile,
-} from "@/lib/atlas/document-studio";
+import { validateDocxFile } from "@/lib/atlas/document-studio";
+import { DocumentStudioSetup, readStudioFramework, STUDIO_FRAMEWORK_KEY, type StudioFramework } from "./DocumentStudioSetup";
+import { DocumentKnowledgeChat } from "./DocumentKnowledgeChat";
 
 type IntakeState = "idle" | "drag-valid" | "drag-invalid" | "ready" | "processing" | "success" | "error";
-const steps = ["Select framework", "Add NDA", "Review findings", "Legal review"];
+const steps = ["Add NDA", "Apply house framework", "Download Word"];
 
 function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -33,29 +27,24 @@ function formatBytes(bytes: number) {
 }
 
 export function DocumentStudio({ onBack }: { onBack: () => void }) {
-  const [frameworkId, setFrameworkId] = useState<SampleFramework["id"] | null>(null);
+  const [framework, setFramework] = useState<StudioFramework | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [intakeState, setIntakeState] = useState<IntakeState>("idle");
   const [error, setError] = useState<string | null>(null);
-  const [inspection, setInspection] = useState<DocumentInspection | null>(null);
-  const [decisions, setDecisions] = useState<Record<string, FindingDecision>>({});
+  const [downloadReady, setDownloadReady] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const dropRef = useRef<HTMLDivElement>(null);
   const dragDepth = useRef(0);
 
-  useEffect(() => { headingRef.current?.focus(); }, []);
+  useEffect(() => {
+    headingRef.current?.focus();
+    const timer = window.setTimeout(() => setFramework(readStudioFramework()), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const resetResults = () => {
-    setInspection(null);
-    setDecisions({});
-  };
-
-  const chooseFramework = (id: SampleFramework["id"]) => {
-    if (intakeState === "processing") return;
-    setFrameworkId(id);
-    setError(null);
-    resetResults();
+    setDownloadReady(false);
   };
 
   const chooseFile = (nextFile: File | undefined) => {
@@ -82,22 +71,31 @@ export function DocumentStudio({ onBack }: { onBack: () => void }) {
     requestAnimationFrame(() => dropRef.current?.focus());
   };
 
-  const inspect = async () => {
-    if (!file || !frameworkId) return;
+  const createRedline = async () => {
+    if (!file || !framework) return;
     setError(null);
     setIntakeState("processing");
     resetResults();
     try {
       const form = new FormData();
       form.append("file", file);
-      form.append("frameworkId", frameworkId);
-      const response = await fetch("/api/atlas/document-studio/inspect", { method: "POST", body: form });
-      const payload = await response.json() as { inspection?: DocumentInspection; error?: string };
-      if (!response.ok || !payload.inspection) throw new Error(payload.error || "Atlas could not inspect this document");
-      setInspection(payload.inspection);
+      form.append("framework", JSON.stringify(framework));
+      const response = await fetch("/api/atlas/document-studio/redline", { method: "POST", body: form });
+      if (!response.ok) {
+        const payload = await response.json().catch(() => ({})) as { error?: string };
+        throw new Error(payload.error || "Atlas could not redline this document");
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = file.name.replace(/\.docx$/i, "-Atlas-redline.docx");
+      link.click();
+      URL.revokeObjectURL(url);
+      setDownloadReady(true);
       setIntakeState("success");
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Atlas could not inspect this document");
+      setError(caught instanceof Error ? caught.message : "Atlas could not redline this document");
       setIntakeState("error");
     }
   };
@@ -133,9 +131,7 @@ export function DocumentStudio({ onBack }: { onBack: () => void }) {
     chooseFile(event.dataTransfer.files[0]);
   };
 
-  const stepIndex = inspection ? 2 : file ? 1 : 0;
-  const selectedFramework = SAMPLE_FRAMEWORKS.find((framework) => framework.id === frameworkId);
-  const reviewComplete = inspection ? reviewIsComplete(inspection.findings, decisions) : false;
+  const stepIndex = downloadReady ? 2 : file ? 1 : 0;
 
   return (
     <main className="document-studio" aria-labelledby="document-studio-title">
@@ -149,7 +145,7 @@ export function DocumentStudio({ onBack }: { onBack: () => void }) {
           <div className="document-studio__mark"><FileText size={22} /></div>
           <p className="document-studio__eyebrow">Atlas IQ · Document Studio</p>
           <h1 id="document-studio-title" ref={headingRef} tabIndex={-1}>Review an inbound NDA</h1>
-          <p>Apply a framework to the actual Word document, review grounded clause findings, and prepare the next legal-review step.</p>
+          <p>Upload an inbound NDA. Atlas applies your house framework automatically, then prepares a Word redline with explanatory comments.</p>
           <div className="document-studio__notice"><ShieldCheck size={16} /> Files are processed in memory for this preview and are not saved to the document library. Legal review remains required.</div>
         </header>
 
@@ -157,24 +153,12 @@ export function DocumentStudio({ onBack }: { onBack: () => void }) {
           {steps.map((step, index) => <li key={step} className={index <= stepIndex ? "is-current" : ""}><span>{index + 1}</span>{step}</li>)}
         </ol>
 
-        <section className="document-studio__section" aria-labelledby="framework-heading">
-          <div className="document-studio__section-heading">
-            <div><p className="document-studio__eyebrow">Step 1</p><h2 id="framework-heading">Select review framework</h2></div>
-            <span>Sample policy</span>
-          </div>
-          <div className="document-studio__frameworks">
-            {SAMPLE_FRAMEWORKS.map((framework) => (
-              <button key={framework.id} type="button" className={`document-studio__framework ${frameworkId === framework.id ? "is-selected" : ""}`} onClick={() => chooseFramework(framework.id)} aria-pressed={frameworkId === framework.id} disabled={intakeState === "processing"}>
-                <FileText size={17} /><span><strong>{framework.name}</strong><small>{framework.description}</small></span><ChevronRight size={16} />
-              </button>
-            ))}
-          </div>
-        </section>
+        {!framework ? <DocumentStudioSetup onReady={setFramework} /> : <div className="studio-active-framework"><div><Check size={15} /><span><strong>{framework.name}</strong><small>Active, version {framework.version}, {framework.rules.length} rules</small></span></div><button type="button" onClick={() => { localStorage.removeItem(STUDIO_FRAMEWORK_KEY); setFramework(null); removeFile(); }}>Rebuild</button></div>}
 
-        {frameworkId && (
+        {framework && (
           <section className="document-studio__section" aria-labelledby="upload-heading">
             <div className="document-studio__section-heading">
-              <div><p className="document-studio__eyebrow">Step 2</p><h2 id="upload-heading">Add inbound NDA</h2></div>
+              <div><p className="document-studio__eyebrow">Auto-redline</p><h2 id="upload-heading">Add inbound NDA</h2></div>
               <span>15 MB max</span>
             </div>
             <input id="document-studio-file" ref={inputRef} className="sr-only" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={(event) => chooseFile(event.target.files?.[0])} />
@@ -202,7 +186,7 @@ export function DocumentStudio({ onBack }: { onBack: () => void }) {
               {file ? (
                 <div className="document-file-row">
                   <div className="document-file-row__icon">{intakeState === "processing" ? <LoaderCircle size={22} /> : <FileCheck2 size={22} />}</div>
-                  <div className="document-file-row__copy"><strong>{file.name}</strong><small>{formatBytes(file.size)} · {intakeState === "processing" ? "Inspecting document…" : intakeState === "success" ? "Inspection complete" : "Ready to inspect"}</small></div>
+                  <div className="document-file-row__copy"><strong>{file.name}</strong><small>{formatBytes(file.size)} · {intakeState === "processing" ? "Applying framework…" : intakeState === "success" ? "Redline complete" : "Ready to redline"}</small></div>
                   {intakeState !== "processing" && <button type="button" className="document-file-row__remove" onClick={(event) => { event.stopPropagation(); removeFile(); }} aria-label={`Remove ${file.name}`}><X size={16} /></button>}
                 </div>
               ) : (
@@ -217,44 +201,15 @@ export function DocumentStudio({ onBack }: { onBack: () => void }) {
             </div>
             <div id="document-dropzone-status" className="document-dropzone__status" aria-live="polite">
               {error && <span role="alert"><AlertCircle size={14} /> {error}</span>}
-              {intakeState === "success" && inspection && <span><Check size={14} /> Read {inspection.paragraphCount} paragraphs and found {inspection.findings.length} items to review.</span>}
+              {intakeState === "success" && downloadReady && <span><Check size={14} /> Word redline downloaded with tracked changes and explanatory comments.</span>}
             </div>
             {file && intakeState === "ready" && (
-              <button type="button" className="document-studio__primary document-studio__analyze" onClick={inspect}><FileText size={16} /> Inspect NDA</button>
+              <button type="button" className="document-studio__primary document-studio__analyze" onClick={createRedline}><FileText size={16} /> Create Word redline</button>
             )}
-            {file && intakeState === "error" && <button type="button" className="document-studio__text-button" onClick={inspect}><RotateCcw size={14} /> Try inspection again</button>}
+            {file && intakeState === "error" && <button type="button" className="document-studio__text-button" onClick={createRedline}><RotateCcw size={14} /> Try redline again</button>}
           </section>
         )}
-
-        {inspection && (
-          <section className="document-studio__section" aria-labelledby="findings-heading">
-            <div className="document-studio__section-heading">
-              <div><p className="document-studio__eyebrow">Step 3</p><h2 id="findings-heading">Review grounded findings</h2></div>
-              <span>{Object.keys(decisions).length} of {inspection.findings.length} decided</span>
-            </div>
-            {inspection.findings.length === 0 ? (
-              <div className="document-studio__empty-review"><Check size={18} /><div><strong>No sample-policy matches found</strong><p>Atlas read the document successfully. A production framework will include broader clause coverage.</p></div></div>
-            ) : (
-              <div className="document-studio__changes">
-                {inspection.findings.map((finding) => (
-                  <article key={finding.id} className="document-studio__change">
-                    <div><h3>{finding.clause}</h3><span>{finding.severity}</span></div>
-                    <blockquote>{finding.sourceText}</blockquote>
-                    <p>{finding.recommendation}</p>
-                    <small>{finding.reason} · Rule {finding.frameworkRule} · Source {finding.sourceId}</small>
-                    <div className="document-studio__decisions" aria-label={`Decision for ${finding.clause}`}>
-                      {(["accepted", "rejected", "escalated"] as const).map((decision) => (
-                        <button key={decision} type="button" className={decisions[finding.id] === decision ? "is-selected" : ""} onClick={() => setDecisions((current) => ({ ...current, [finding.id]: decision }))} aria-pressed={decisions[finding.id] === decision}>{decision === "accepted" ? "Accept" : decision === "rejected" ? "Reject" : "Escalate"}</button>
-                      ))}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-            <div className="document-studio__review-note"><ShieldCheck size={17} /> Findings come from actual document text under the {selectedFramework?.name}. Native tracked-changes export remains locked until Word fidelity validation is complete.</div>
-            {inspection.findings.length > 0 && <button type="button" className="document-studio__primary document-studio__generate" disabled={!reviewComplete}>{reviewComplete ? "Ready for tracked-change renderer" : `Decide ${inspection.findings.length - Object.keys(decisions).length} remaining item${inspection.findings.length - Object.keys(decisions).length === 1 ? "" : "s"}`}</button>}
-          </section>
-        )}
+        {framework && <DocumentKnowledgeChat framework={framework} />}
       </div>
     </main>
   );

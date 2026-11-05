@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useChat } from "@ai-sdk/react";
 import { TextStreamChatTransport, isTextUIPart, UIMessagePart, UIDataTypes, UITools } from "ai";
 import { useRef, useEffect, useState, useCallback, useMemo } from "react";
@@ -7,14 +8,13 @@ import { AtlasChatMessage } from "./AtlasChatMessage";
 import { AtlasResearchProgress } from "./AtlasResearchProgress";
 import { AtlasWelcome } from "./AtlasWelcome";
 import { AtlasResearchForm } from "./AtlasResearchForm";
-import { DocumentStudio } from "./DocumentStudio";
 import { ATLAS_COMMANDS } from "@/lib/atlas/prompts";
 import {
   downloadAtlasExport,
   getExportCommandFormat,
   getLastAssistantExportTarget,
 } from "@/lib/atlas/export-client";
-import { ArrowUp, Landmark, Building2, History, MessageSquare, MessageSquarePlus, PanelLeftClose, Trash2, Layers, FileText } from "lucide-react";
+import { ArrowUp, Landmark, Building2, History, MessageSquare, MessageSquarePlus, PanelLeftClose, Trash2, Layers } from "lucide-react";
 import { DealWorkspacePanel } from "./DealWorkspacePanel";
 import type { UIMessage } from "@ai-sdk/react";
 import type { ResearchSource } from "@/lib/atlas/types";
@@ -111,7 +111,6 @@ export function AtlasChat({ fullPage = false }: { fullPage?: boolean }) {
   const [pendingSources, setPendingSources] = useState<ResearchSource[] | null>(null);
   const [input, setInput] = useState("");
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [activeModule, setActiveModule] = useState<"chat" | "document-studio">("chat");
   const [activeDealId, setActiveDealId] = useState<string | null>(null);
   const [dealPanelOpen, setDealPanelOpen] = useState(false);
   const [sessions, setSessions] = useState<AtlasChatSession[]>([]);
@@ -124,7 +123,6 @@ export function AtlasChat({ fullPage = false }: { fullPage?: boolean }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const slashMenuRef = useRef<HTMLDivElement>(null);
-  const documentStudioButtonRef = useRef<HTMLButtonElement>(null);
 
   const updateProgressStage = useCallback((stage: ProgressStage) => {
     setProgressStages((prev) => {
@@ -370,12 +368,23 @@ export function AtlasChat({ fullPage = false }: { fullPage?: boolean }) {
     [sendMessage]
   );
 
-  const handleStartResearch = useCallback(
+  // Each market or company report gets its own chat, so it never inherits an earlier thread.
+  const sendResearch = useCallback(
     (mode: string, query: string) => {
+      if (messages.length > 0) {
+        setMessages([]);
+        setProgressStages([]);
+        setActiveSessionId(createSessionId());
+      }
       setResearchMode(mode);
       sendMessage({ text: `[mode:${mode}] ${query}` });
     },
-    [sendMessage]
+    [messages.length, sendMessage, setMessages]
+  );
+
+  const handleStartResearch = useCallback(
+    (mode: string, query: string) => sendResearch(mode, query),
+    [sendResearch]
   );
 
   const handleExportLastAssistant = useCallback(
@@ -494,11 +503,10 @@ export function AtlasChat({ fullPage = false }: { fullPage?: boolean }) {
   const handleResearchFormSubmit = useCallback(
     (query: string) => {
       if (!activeForm) return;
-      setResearchMode(activeForm);
-      sendMessage({ text: `[mode:${activeForm}] ${query}` });
+      sendResearch(activeForm, query);
       setActiveForm(null);
     },
-    [activeForm, sendMessage]
+    [activeForm, sendResearch]
   );
 
   const handleSuggestion = useCallback(
@@ -508,6 +516,11 @@ export function AtlasChat({ fullPage = false }: { fullPage?: boolean }) {
     [sendMessage]
   );
 
+  // On narrow screens the history panel covers the chat, so close it once a choice is made.
+  const closeHistoryOnMobile = useCallback(() => {
+    if (window.matchMedia("(max-width: 899px)").matches) setHistoryOpen(false);
+  }, []);
+
   const handleNewChat = useCallback(() => {
     setMessages([]);
     setProgressStages([]);
@@ -516,19 +529,6 @@ export function AtlasChat({ fullPage = false }: { fullPage?: boolean }) {
     setInput("");
     setActiveSessionId(createSessionId());
   }, [setMessages]);
-
-  const handleSelectModule = useCallback((module: "chat" | "document-studio") => {
-    setActiveModule(module);
-    if (module === "document-studio" && window.matchMedia("(max-width: 899px)").matches) {
-      setHistoryOpen(false);
-    }
-  }, []);
-
-  const handleStudioBack = useCallback(() => {
-    setActiveModule("chat");
-    setHistoryOpen(true);
-    window.setTimeout(() => documentStudioButtonRef.current?.focus(), 0);
-  }, []);
 
   const handleSelectSession = useCallback(
     (session: AtlasChatSession) => {
@@ -558,10 +558,10 @@ export function AtlasChat({ fullPage = false }: { fullPage?: boolean }) {
   );
 
   const rootClass = fullPage
-    ? `atlas-chat-viewport ${historyOpen ? "is-history-open" : ""}`
+    ? `atlas-chat-viewport atlas-research-surface ${historyOpen ? "is-history-open" : ""}`
     : "flex h-full flex-col";
   const shellClass = fullPage
-    ? "atlas-chat-document"
+    ? `atlas-chat-document ${!hasMessages && !isLoading ? "is-empty" : ""} ${activeForm ? "has-research-form" : ""}`
     : "flex h-full flex-col";
   const scrollClass = fullPage
     ? "atlas-chat-scroll"
@@ -574,7 +574,7 @@ export function AtlasChat({ fullPage = false }: { fullPage?: boolean }) {
     <div className={rootClass}>
       {fullPage && (
         <>
-          {activeModule === "chat" && !historyOpen && (
+          {!historyOpen && (
             <button
               type="button"
               onClick={() => setHistoryOpen(true)}
@@ -587,18 +587,26 @@ export function AtlasChat({ fullPage = false }: { fullPage?: boolean }) {
           )}
           <AtlasChatHistoryPanel
             open={historyOpen}
-            activeModule={activeModule}
             sessions={sessions}
             activeSessionId={activeSessionId}
             isLoading={isLoading}
             onClose={() => setHistoryOpen(false)}
-            onNewChat={handleNewChat}
-            onSelectSession={handleSelectSession}
+            onNewChat={() => {
+              handleNewChat();
+              closeHistoryOnMobile();
+            }}
+            onSelectSession={(session) => {
+              handleSelectSession(session);
+              closeHistoryOnMobile();
+            }}
             onDeleteSession={handleDeleteSession}
-            onSelectModule={handleSelectModule}
-            documentStudioButtonRef={documentStudioButtonRef}
+            activeForm={activeForm}
+            onSelectResearch={(mode) => {
+              setActiveForm(mode);
+              closeHistoryOnMobile();
+            }}
           />
-          {activeModule === "chat" && !dealPanelOpen && (
+          {!dealPanelOpen && (
             <button
               type="button"
               onClick={() => setDealPanelOpen(true)}
@@ -617,21 +625,27 @@ export function AtlasChat({ fullPage = false }: { fullPage?: boolean }) {
           />
         </>
       )}
-      {fullPage && activeModule === "document-studio" ? (
-        <DocumentStudio onBack={handleStudioBack} />
-      ) : (
       <section className={shellClass}>
+        {fullPage && (
+          <header className="atlas-chat-topbar">
+            <span>{activeForm === "market" ? "Market Research" : activeForm === "company" ? "Company Research" : hasMessages ? sessionTitleFromMessages(messages) : "Research chat"}</span>
+            <button type="button" onClick={handleNewChat} disabled={isLoading} aria-label="Start a new chat">
+              <MessageSquarePlus size={17} strokeWidth={1.6} />
+            </button>
+          </header>
+        )}
         <div ref={scrollRef} className={scrollClass}>
           {/* Welcome state, vertically centered and filling the scroll area */}
           {!hasMessages && !isLoading && (
             <AtlasWelcome
+              minimal={fullPage}
               onStartResearch={handleStartResearch}
               onSuggestion={handleSuggestion}
             />
           )}
 
           {/* Message thread */}
-          <div className="mx-auto max-w-4xl">
+          <div className="atlas-thread mx-auto max-w-4xl">
             {messages.map((message, idx) => {
               const isLastMessage = message.id === messages[messages.length - 1]?.id;
               const isStreamingMsg = isLoading && isLastMessage;
@@ -717,30 +731,6 @@ export function AtlasChat({ fullPage = false }: { fullPage?: boolean }) {
             )}
 
             <div className="mx-auto w-full max-w-[48rem]">
-              {/* Research mode buttons */}
-              <div className="mb-2 flex gap-1.5">
-                {(
-                  [
-                    { mode: "market", label: "Market Research", icon: Landmark },
-                    { mode: "company", label: "Company Research", icon: Building2 },
-                  ] as const
-                ).map(({ mode, label, icon: Icon }) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() => setActiveForm(activeForm === mode ? null : mode)}
-                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-geist transition-all duration-150 ${
-                      activeForm === mode
-                        ? "bg-accent text-[oklch(97%_0.004_240)] shadow-[0_1px_4px_oklch(34%_0.105_252_/_0.3)]"
-                        : "text-stone/55 border border-line/35 hover:text-ink hover:border-line/60 bg-transparent"
-                    }`}
-                  >
-                    <Icon size={11} strokeWidth={1.7} />
-                    {label}
-                  </button>
-                ))}
-              </div>
-
               {/* Research form appears above input when a mode is active */}
               {activeForm && (
                 <AtlasResearchForm
@@ -751,45 +741,83 @@ export function AtlasChat({ fullPage = false }: { fullPage?: boolean }) {
               )}
             </div>
 
-            {/* Input area */}
+            {/* Input and its compact research toolbar share one surface. */}
             <div className="atlas-input-wrap">
-              <div className="flex items-end gap-0">
-                <textarea
-                  ref={textareaRef}
-                  value={input}
-                  onChange={(e) => handleInputChange(e.target.value)}
-                  onInput={(e) => handleInputChange(e.currentTarget.value)}
-                  onKeyDown={handleKeyDown}
-                  placeholder={hasMessages ? "Ask a follow-up..." : "Ask about a deal or thesis..."}
-                  rows={1}
-                  className="w-full resize-none bg-transparent px-5 py-3.5 text-[15px] leading-relaxed text-ink placeholder:text-stone/40 font-geist focus:outline-none"
-                />
+              <textarea
+                ref={textareaRef}
+                value={input}
+                onChange={(e) => handleInputChange(e.target.value)}
+                onInput={(e) => handleInputChange(e.currentTarget.value)}
+                onKeyDown={handleKeyDown}
+                placeholder={hasMessages ? "Ask a follow-up..." : "Ask about a market, company, or investment thesis..."}
+                aria-label="Message Atlas IQ"
+                rows={1}
+                className="atlas-composer-textarea"
+              />
+              <div className="atlas-composer-toolbar">
+                <span className="atlas-composer-identity"><span /> Atlas IQ</span>
+              {/* Embedded chat has no sidebar; retain its research shortcuts. */}
+              {!fullPage && <div className="atlas-composer-modes">
+                {(
+                  [
+                    { mode: "market", label: "Market Research", icon: Landmark },
+                    { mode: "company", label: "Company Research", icon: Building2 },
+                  ] as const
+                ).map(({ mode, label, icon: Icon }) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => setActiveForm(activeForm === mode ? null : mode)}
+                    aria-pressed={activeForm === mode}
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-geist transition-colors duration-150 ${
+                      activeForm === mode
+                        ? "bg-accent text-[oklch(97%_0.004_240)] shadow-[0_1px_4px_oklch(34%_0.105_252_/_0.3)]"
+                        : "text-stone/55 border border-line/35 hover:text-ink hover:border-line/60 bg-transparent"
+                    }`}
+                  >
+                    <Icon size={11} strokeWidth={1.7} />
+                    {label}
+                  </button>
+                ))}
+              </div>}
+
                 <button
                   type="button"
                   onClick={handleSend}
                   disabled={isLoading || !input.trim()}
-                  className="m-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-[oklch(98%_0.004_240)] transition-all duration-150 hover:opacity-90 disabled:opacity-20 disabled:bg-stone/30"
+                  className="atlas-send-button"
                   aria-label="Send message"
                 >
-                  <ArrowUp size={16} strokeWidth={2.5} />
+                  <ArrowUp size={17} strokeWidth={2} />
                 </button>
               </div>
             </div>
+            {!hasMessages && !isLoading && !activeForm && (
+              <div className="atlas-prompt-ideas" aria-label="Research ideas">
+                {[
+                  "What makes a market attractive for a buy-and-build strategy?",
+                  "How would you assess the quality of a company's earnings?",
+                  "Which operating levers could improve EBITDA and cash flow?",
+                ].map((prompt) => (
+                  <button key={prompt} type="button" onClick={() => { handleInputChange(prompt); textareaRef.current?.focus(); }}>
+                    <ArrowUp size={13} strokeWidth={1.5} /><span>{prompt}</span>
+                  </button>
+                ))}
+              </div>
+            )}
 
-            <p className="mt-2 text-center text-[10px] text-stone/35 font-geist">
+            <p className="atlas-composer-disclaimer">
               Atlas IQ can make mistakes. Verify important information.
             </p>
           </div>
         </div>
       </section>
-      )}
     </div>
   );
 }
 
 function AtlasChatHistoryPanel({
   open,
-  activeModule,
   sessions,
   activeSessionId,
   isLoading,
@@ -797,11 +825,10 @@ function AtlasChatHistoryPanel({
   onNewChat,
   onSelectSession,
   onDeleteSession,
-  onSelectModule,
-  documentStudioButtonRef,
+  activeForm,
+  onSelectResearch,
 }: {
   open: boolean;
-  activeModule: "chat" | "document-studio";
   sessions: AtlasChatSession[];
   activeSessionId: string;
   isLoading: boolean;
@@ -809,15 +836,15 @@ function AtlasChatHistoryPanel({
   onNewChat: () => void;
   onSelectSession: (session: AtlasChatSession) => void;
   onDeleteSession: (sessionId: string) => void;
-  onSelectModule: (module: "chat" | "document-studio") => void;
-  documentStudioButtonRef: React.RefObject<HTMLButtonElement | null>;
+  activeForm: "market" | "company" | null;
+  onSelectResearch: (mode: "market" | "company" | null) => void;
 }) {
   return (
     <aside className="atlas-history-panel" aria-hidden={!open} inert={!open}>
       <div className="flex h-14 items-center justify-between border-b border-line/45 px-4">
         <div className="flex items-center gap-2">
-          <History size={15} strokeWidth={1.7} className="text-accent" />
-          <span className="font-mono-label text-[0.68rem] text-ink">Chat history</span>
+          <Layers size={17} strokeWidth={1.5} className="text-accent" />
+          <Link href="/atlas-iq" className="atlas-desk-brand">ATLAS IQ</Link>
         </div>
         <button
           type="button"
@@ -830,25 +857,29 @@ function AtlasChatHistoryPanel({
       </div>
 
       <div className="atlas-history-areas">
-        <nav className="atlas-module-nav" aria-label="Atlas IQ modules">
-          <p className="atlas-module-nav__label">Modules</p>
-          <button type="button" className={`atlas-module-nav__button ${activeModule === "chat" ? "is-active" : ""}`} onClick={() => onSelectModule("chat")} aria-pressed={activeModule === "chat"}>
+        <nav className="atlas-module-nav" aria-label="Atlas IQ navigation">
+          <button type="button" className={`atlas-module-nav__button ${!activeForm ? "is-active" : ""}`} onClick={() => onSelectResearch(null)} aria-pressed={!activeForm}>
             <MessageSquare size={15} strokeWidth={1.8} /> <span>Research chat</span>
           </button>
-          <button ref={documentStudioButtonRef} type="button" className={`atlas-module-nav__button ${activeModule === "document-studio" ? "is-active" : ""}`} onClick={() => onSelectModule("document-studio")} aria-pressed={activeModule === "document-studio"}>
-            <FileText size={15} strokeWidth={1.8} /> <span>Document Studio</span><small>Preview</small>
-          </button>
-          <p className="atlas-module-nav__hint">Guided deal documents, starting with NDA review.</p>
+          {([
+            { mode: "market", label: "Market Research", icon: Landmark },
+            { mode: "company", label: "Company Research", icon: Building2 },
+          ] as const).map(({ mode, label, icon: Icon }) => (
+            <button key={mode} type="button" className={`atlas-module-nav__button ${activeForm === mode ? "is-active" : ""}`} onClick={() => onSelectResearch(mode)} aria-pressed={activeForm === mode} disabled={isLoading}>
+              <Icon size={15} strokeWidth={1.8} /> <span>{label}</span>
+            </button>
+          ))}
+          <Link href="/" className="atlas-module-nav__button">
+            <Landmark size={15} strokeWidth={1.8} /> <span>Knowledge base</span>
+          </Link>
         </nav>
 
         <section className="atlas-history-region" aria-label="Recent chats">
           <div className="atlas-history-region__heading">
-            <span>{activeModule === "document-studio" ? "Chat history" : "Recent chats"}</span>
-            {activeModule === "chat" && (
+            <span>Recent chats</span>
               <button type="button" onClick={onNewChat} className="atlas-history-new-chat">
                 <MessageSquarePlus size={13} strokeWidth={1.8} /> New chat
               </button>
-            )}
           </div>
           <div className="atlas-history-list">
         {sessions.length === 0 ? (
@@ -901,6 +932,7 @@ function AtlasChatHistoryPanel({
           </div>
         </section>
       </div>
+      <Link href="/" className="atlas-desk-home">← Back to Ops2EBITDA</Link>
     </aside>
   );
 }

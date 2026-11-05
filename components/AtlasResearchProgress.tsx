@@ -27,54 +27,55 @@ export function AtlasResearchProgress({
     const total = stages.length;
     const pct = Math.round((doneCount / Math.max(total, 1)) * 100);
 
+    const activeStage = [...stages].reverse().find((stage) => stage.status === "active");
+    const summaryLabel = activeStage?.label ?? stages[stages.length - 1].label;
+
     return (
-      <div className={`mb-6 ${isFadingOut ? "atlas-progress-fadeout" : "animate-in fade-in duration-300"}`}>
-        <div className="flex gap-3">
-          {/* AI icon */}
-          <div className="atlas-ai-icon mt-0.5 shrink-0">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 2L2 7l10 5 10-5-10-5z" />
-              <path d="M2 17l10 5 10-5" />
-              <path d="M2 12l10 5 10-5" />
-            </svg>
-          </div>
+      <div className={`atlas-research-activity mb-6 ${isFadingOut ? "atlas-progress-fadeout" : "animate-in fade-in duration-300"}`}>
+        <details className="min-w-0">
+          <summary className="cursor-pointer text-[13px] text-stone">
+            <span className="inline-flex max-w-full items-center gap-2 align-middle">
+              <span aria-hidden="true" className="shrink-0">
+                {activeStage ? <Spinner /> : <CheckMark />}
+              </span>
+              <span>{summaryLabel}</span>
+              <span className="shrink-0 text-stone/60">{doneCount}/{total} complete</span>
+            </span>
+          </summary>
 
-          <div className="min-w-0 flex-1 max-w-md">
-            {/* Live stage list */}
-            <div className="space-y-2">
-              {stages.map((stage) => (
-                <div
-                  key={stage.id}
-                  className={`flex items-center gap-2.5 text-[13px] font-geist transition-all duration-300 ${
-                    stage.status === "done"
-                      ? "text-stone/45"
-                      : "text-ink/80"
-                  }`}
-                >
-                  <span className="w-4 flex justify-center shrink-0">
-                    {stage.status === "done" ? (
-                      <CheckMark />
-                    ) : (
-                      <Spinner />
-                    )}
-                  </span>
-                  {stage.label}
-                </div>
-              ))}
-            </div>
-
-            {/* Progress bar */}
-            <div className="mt-3 h-[3px] bg-[oklch(94%_0.006_240)] rounded-full overflow-hidden">
+          <div className="mt-3 space-y-2">
+            {stages.map((stage) => (
               <div
-                className="h-full bg-accent/40 rounded-full transition-all duration-700 ease-out"
-                style={{ width: `${pct}%` }}
-              />
-            </div>
-
-            {/* Document composing skeleton */}
-            {isComposing && <DocumentComposingSkeleton />}
+                key={stage.id}
+                className={`flex items-center gap-2.5 text-[13px] transition-colors duration-300 ${
+                  stage.status === "done" ? "text-stone/60" : "text-ink/80"
+                }`}
+              >
+                <span aria-hidden="true" className="w-4 flex justify-center shrink-0">
+                  {stage.status === "done" ? <CheckMark /> : <Spinner />}
+                </span>
+                <span>{stage.label}</span>
+                <span className="sr-only">{stage.status === "done" ? "Complete" : "In progress"}</span>
+              </div>
+            ))}
           </div>
-        </div>
+
+          <div
+            role="progressbar"
+            aria-label="Research stages completed"
+            aria-valuemin={0}
+            aria-valuemax={total}
+            aria-valuenow={doneCount}
+            className="mt-3 h-[3px] bg-stone/10 rounded-full overflow-hidden"
+          >
+            <div
+              className="h-full origin-left bg-stone/40 transition-transform duration-700 ease-out motion-reduce:transition-none"
+              style={{ transform: `scaleX(${pct / 100})` }}
+            />
+          </div>
+        </details>
+
+        {isComposing && <DocumentComposingSkeleton />}
       </div>
     );
   }
@@ -85,7 +86,7 @@ export function AtlasResearchProgress({
       <div className="mb-6 animate-in fade-in duration-300">
         <div className="flex gap-3">
           <div className="atlas-ai-icon mt-0.5 shrink-0">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 2L2 7l10 5 10-5-10-5z" />
               <path d="M2 17l10 5 10-5" />
               <path d="M2 12l10 5 10-5" />
@@ -96,7 +97,7 @@ export function AtlasResearchProgress({
               <span className="w-4 flex justify-center shrink-0">
                 <Spinner />
               </span>
-              Initializing research pipeline...
+              Initializing research pipeline…
             </div>
             <div className="mt-3 h-[3px] bg-[oklch(94%_0.006_240)] rounded-full overflow-hidden">
               <div className="h-full bg-accent/20 rounded-full w-[5%]" />
@@ -111,7 +112,7 @@ export function AtlasResearchProgress({
   return (
     <div className="flex gap-3 mb-6 animate-in fade-in duration-300">
       <div className="atlas-ai-icon mt-0.5 shrink-0">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M12 2L2 7l10 5 10-5-10-5z" />
           <path d="M2 17l10 5 10-5" />
           <path d="M2 12l10 5 10-5" />
@@ -128,7 +129,7 @@ export function AtlasResearchProgress({
 
 function CheckMark() {
   return (
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="text-accent/60">
+    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" className="text-accent/60">
       <path
         d="M2.5 6.5L5 9L9.5 3.5"
         stroke="currentColor"
@@ -142,7 +143,7 @@ function CheckMark() {
 
 function Spinner() {
   return (
-    <svg
+    <svg aria-hidden="true"
       width="12"
       height="12"
       viewBox="0 0 12 12"

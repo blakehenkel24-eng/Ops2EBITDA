@@ -35,7 +35,7 @@ export function AtlasResearchForm({ mode, onSubmit, onClose }: AtlasResearchForm
   };
 
   return (
-    <div className="mb-3 rounded-2xl border border-line/40 bg-[oklch(99.5%_0.002_240)] p-4 shadow-[0_2px_12px_oklch(31%_0.038_248_/_0.08)] animate-in fade-in slide-in-from-bottom-2 duration-200">
+    <div className="atlas-research-form mb-3 rounded-2xl border border-line/40 bg-[oklch(99.5%_0.002_240)] p-4 shadow-[0_2px_12px_oklch(31%_0.038_248_/_0.08)] animate-in fade-in slide-in-from-bottom-2 duration-200">
       {/* Header */}
       <div className="mb-4 flex items-center justify-between">
         <span className="text-[13px] font-medium text-ink font-geist">
@@ -44,7 +44,7 @@ export function AtlasResearchForm({ mode, onSubmit, onClose }: AtlasResearchForm
         <button
           type="button"
           onClick={onClose}
-          className="rounded-md p-1 text-stone/40 hover:text-stone/70 hover:bg-stone/8 transition-all"
+          className="rounded-md p-1 text-stone/40 hover:text-stone/70 hover:bg-stone/8 transition-colors"
           aria-label="Close form"
         >
           <X size={14} strokeWidth={1.5} />
@@ -104,7 +104,7 @@ export function AtlasResearchForm({ mode, onSubmit, onClose }: AtlasResearchForm
           <button
             type="submit"
             disabled={!isValid}
-            className="flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-[13px] font-geist text-[oklch(97%_0.004_240)] transition-all hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-[13px] font-geist text-[oklch(97%_0.004_240)] transition-opacity hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed"
           >
             Run research
             <ArrowRight size={13} strokeWidth={2} />
@@ -148,7 +148,7 @@ function Field({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         autoFocus={autoFocus}
-        className="w-full rounded-lg border border-line/40 bg-[oklch(97%_0.005_240)] px-3 py-2 text-[14px] font-geist text-ink placeholder:text-stone/35 transition-all focus:border-accent/40 focus:outline-none focus:ring-1 focus:ring-accent/20"
+        className="w-full rounded-lg border border-line/40 bg-[oklch(97%_0.005_240)] px-3 py-2 text-[14px] font-geist text-ink placeholder:text-stone/35 transition-colors focus:border-accent/40 focus:outline-none focus:ring-1 focus:ring-accent/20"
       />
     </div>
   );
