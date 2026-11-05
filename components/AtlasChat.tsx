@@ -841,10 +841,10 @@ function AtlasChatHistoryPanel({
 }) {
   return (
     <aside className="atlas-history-panel" aria-hidden={!open} inert={!open}>
-      <div className="flex h-14 items-center justify-between border-b border-line/45 px-4">
+      <div className="atlas-desk-head flex h-14 items-center justify-between px-4">
         <div className="flex items-center gap-2">
-          <Layers size={17} strokeWidth={1.5} className="text-accent" />
-          <Link href="/atlas-iq" className="atlas-desk-brand">ATLAS IQ</Link>
+          <Layers size={17} strokeWidth={1.7} className="atlas-desk-mark" aria-hidden="true" />
+          <Link href="/atlas-iq" className="atlas-desk-brand">Atlas IQ</Link>
         </div>
         <button
           type="button"
@@ -883,8 +883,8 @@ function AtlasChatHistoryPanel({
           </div>
           <div className="atlas-history-list">
         {sessions.length === 0 ? (
-          <div className="px-3 py-5 text-sm leading-6 text-stone/65">
-            Your ATLAS IQ research threads will appear here after you start a chat.
+          <div className="atlas-history-empty">
+            Your Atlas IQ research threads will appear here after you start a chat.
           </div>
         ) : (
           <div className="space-y-1">
@@ -901,13 +901,13 @@ function AtlasChatHistoryPanel({
                     disabled={isLoading}
                     className="min-w-0 flex-1 text-left disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    <span className="block truncate text-sm font-medium text-ink">
+                    <span className="atlas-history-row__title">
                       {session.title}
                     </span>
-                    <span className="mt-1 block truncate text-xs text-stone/70">
+                    <span className="atlas-history-row__preview">
                       {session.preview}
                     </span>
-                    <span className="mt-2 block font-mono-label text-[0.58rem] text-stone/45">
+                    <span className="atlas-history-row__time">
                       {new Intl.DateTimeFormat("en", {
                         month: "short",
                         day: "numeric",

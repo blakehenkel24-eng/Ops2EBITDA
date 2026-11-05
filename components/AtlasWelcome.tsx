@@ -16,9 +16,8 @@ export function AtlasWelcome({ onStartResearch, minimal = false }: AtlasWelcomeP
     return (
       <div className="atlas-welcome-stage atlas-welcome-stage--minimal">
         <div className="atlas-welcome-stage__inner">
-          <p className="atlas-desk-eyebrow">YOUR PRIVATE EQUITY RESEARCH DESK</p>
           <h1 className="atlas-welcome__heading">Good questions.<br className="atlas-mobile-break" /> <span className="atlas-welcome__accent">Better conviction.</span></h1>
-          <p className="atlas-welcome__sub">Research a market, understand a business, pressure-test your thesis.</p>
+          <p className="atlas-welcome__sub"><strong>Your private equity research desk.</strong> Research a market, understand a business, pressure-test your thesis.</p>
         </div>
       </div>
     );

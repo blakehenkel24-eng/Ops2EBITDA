@@ -354,7 +354,7 @@ function MarkdownContent({ content }: { content: string }) {
     if (trimmed.startsWith("#### ")) {
       flushList();
       elements.push(
-        <h5 key={key++} className="text-xs font-semibold text-stone/60 uppercase mt-5 mb-1.5 font-geist">
+        <h5 key={key++} className="text-xs font-semibold text-stone/60 mt-5 mb-1.5 font-geist">
           {trimmed.replace("#### ", "")}
         </h5>
       );
@@ -407,7 +407,7 @@ function MarkdownContent({ content }: { content: string }) {
         elements.push(
           <h5
             key={key++}
-            className="text-[11px] font-semibold text-stone/60 uppercase mt-5 mb-2 font-geist"
+            className="text-[11px] font-semibold text-stone/60 mt-5 mb-2 font-geist"
           >
             {headingMatch[1].replace(/[.:]$/, "")}
           </h5>

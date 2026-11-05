@@ -20,12 +20,11 @@ export default async function PlaybookPage({
   }
 
   return (
-    <div className="reader-layout">
+    <div className="wrap">
       <PageHeader
         eyebrow={item.category}
         title={item.title}
         summary={item.summary}
-        className="reader-header"
       />
       <PlaybookDetail item={item} />
     </div>

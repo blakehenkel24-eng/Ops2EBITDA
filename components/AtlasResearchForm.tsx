@@ -136,7 +136,7 @@ function Field({
     <div>
       <label
         htmlFor={id}
-        className="mb-1.5 flex items-center gap-1 text-[11px] font-medium uppercase text-stone/55 font-geist"
+        className="mb-1.5 flex items-center gap-1 text-[12px] font-medium text-stone font-geist"
       >
         {label}
         {required && <span className="text-accent/70">*</span>}

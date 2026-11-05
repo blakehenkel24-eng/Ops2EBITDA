@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function AIUseCasesPage() {
   return (
-    <div>
+    <div className="wrap pb-[var(--section-gap-s)]">
       <PageHeader
         eyebrow="AI for PE Professionals"
         title="Top use-case themes."
@@ -20,17 +20,17 @@ export default function AIUseCasesPage() {
 
       <AIPillarNav />
 
-      <section className="border-y border-line/80 py-8">
-        <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
+      <section className="prose-row">
+        <div className="split">
           <div>
-            <p className="font-mono-label text-accent">The real pattern</p>
-            <h2 className="mt-3 max-w-2xl font-newsreader text-3xl text-ink">
+            <h2>
               The value is one click above the task, not buried inside a single
               task.
             </h2>
           </div>
-          <div className="space-y-4 text-sm leading-7 text-stone font-geist">
+          <div className="prose">
             <p>
+              <strong className="font-medium text-ink">The real pattern.</strong>{" "}
               The best use cases are not random prompts. They sit one level
               above the repetitive work: diligence compression, IC pressure
               testing, portfolio signal detection, value creation planning,
@@ -46,25 +46,21 @@ export default function AIUseCasesPage() {
         </div>
       </section>
 
-      <section className="mt-8 space-y-5">
+      <section className="prose-row grid gap-4">
         {useCases.map((useCase) => (
           <article
             key={useCase.title}
-            className="border border-line/80 bg-paper p-6"
+            className="rounded-xl border border-line bg-paper p-8"
           >
             <div className="grid gap-5 lg:grid-cols-[0.72fr_1.28fr]">
               <div>
-                <p className="font-mono-label text-accent">
-                  {useCase.stakeholder}
-                </p>
-                <h2 className="mt-3 font-newsreader text-2xl text-ink">
-                  {useCase.title}
-                </h2>
-                <p className="mt-4 text-sm leading-7 text-stone font-geist">
+                <h2 className="text-2xl text-ink">{useCase.title}</h2>
+                <p className="mt-2 font-mono-label text-accent">{useCase.stakeholder}</p>
+                <p className="mt-4 text-base leading-7 text-ink-2">
                   {useCase.take}
                 </p>
               </div>
-              <div className="grid gap-4 text-sm leading-7 text-stone font-geist md:grid-cols-2">
+              <div className="grid gap-4 text-base leading-7 text-ink-2 md:grid-cols-2">
                 <div>
                   <p className="font-mono-label text-stone">Inputs</p>
                   <p className="mt-2">{useCase.inputs}</p>

@@ -19,12 +19,9 @@ export function AtlasMemoCard({
   return (
     <div className="bg-paper border border-line/80 p-5">
       <div className="border-b border-line/40 pb-3 mb-4">
-        <p className="font-mono-label text-stone mb-1.5">
-          {mode.toUpperCase()} RESEARCH MEMO
-        </p>
-        <h3 className="font-newsreader text-xl text-ink">{query}</h3>
+        <h3 className="text-xl text-ink">{query}</h3>
         <p className="text-xs text-stone mt-1">
-          {sources.length} sources · Confidence: {confidence} · {createdAt}
+          <span className="capitalize">{mode}</span> research memo. {sources.length} sources. Confidence: {confidence}. {createdAt}
         </p>
       </div>
       <div className="text-sm leading-7 text-stone font-geist">

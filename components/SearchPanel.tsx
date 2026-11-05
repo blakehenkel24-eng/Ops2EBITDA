@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { Route } from "next";
 import { useDeferredValue, useState } from "react";
+import { ArrowRight, Search } from "lucide-react";
 import { labelForType } from "@/lib/format";
 import { hrefFor } from "@/lib/routes";
 import type { AnyContent } from "@/lib/types";
@@ -24,46 +25,43 @@ export function SearchPanel({ items }: { items: AnyContent[] }) {
           .slice(0, 10);
 
   return (
-    <section className="border border-line/80 bg-paper p-6 shadow-[0_18px_48px_oklch(31%_0.038_248_/_0.06)]">
-      <div className="flex flex-col gap-4 md:flex-row md:items-center">
-        <div className="flex-1">
-          <p className="font-mono-label text-accent">
-            Search the knowledge base
-          </p>
-          <h2 className="font-newsreader text-4xl mb-3 text-ink mt-2">
-            Find a lever, KPI, or industry
-          </h2>
-          <p className="text-sm text-stone font-geist">
+    <div className="split">
+      <div className="split__text split__text--sticky">
+        <div className="section-head">
+          <h2>Find a lever, KPI, or industry</h2>
+          <p className="lead">Search the knowledge base by topic, metric or sector.</p>
+        </div>
+        <div className="grid gap-3">
+          <label className="sr-only" htmlFor="knowledge-search">
+            Search PE operations topics
+          </label>
+          <div className="search-field">
+            <Search size={18} strokeWidth={1.8} aria-hidden="true" />
+            <input
+              id="knowledge-search"
+              type="search"
+              autoComplete="off"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Try: churn, procurement, SaaS, DSO…"
+            />
+          </div>
+          <p className="search-meta" role="status">
             Showing {results.length} {deferredQuery.length < 2 ? "starter briefings" : "matched briefings"}
           </p>
         </div>
-        <label className="sr-only" htmlFor="knowledge-search">
-          Search PE operations topics
-        </label>
-        <input
-          id="knowledge-search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Try: churn, procurement, SaaS, DSO..."
-          className="w-full border border-line bg-bone px-4 py-3 text-sm text-ink placeholder:text-stone md:max-w-md focus:bg-paper focus:outline focus:outline-2 focus:outline-accent"
-        />
       </div>
-      <div className="mt-5 grid gap-2 md:grid-cols-2">
+      <ul className="index">
         {results.map((item) => (
-          <Link
-            key={`${item.type}-${item.slug}`}
-            href={hrefFor(item) as Route}
-            className="pressable border border-line/80 bg-paper p-4 cursor-pointer hover:border-accent/45 hover:bg-accent-soft"
-          >
-            <span className="font-mono-label text-stone">
-              {labelForType(item.type)}
-            </span>
-            <p className="mt-2 text-lg font-newsreader text-ink">
-              {item.title}
-            </p>
-          </Link>
+          <li key={`${item.type}-${item.slug}`}>
+            <Link href={hrefFor(item) as Route} className="index__row">
+              <span className="index__type">{labelForType(item.type)}</span>
+              <span className="index__title">{item.title}</span>
+              <ArrowRight size={18} strokeWidth={1.6} className="index__go" aria-hidden="true" />
+            </Link>
+          </li>
         ))}
-      </div>
-    </section>
+      </ul>
+    </div>
   );
 }

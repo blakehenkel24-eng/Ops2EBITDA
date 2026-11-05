@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function AIToolLandscapePage() {
   return (
-    <div>
+    <div className="wrap pb-[var(--section-gap-s)]">
       <PageHeader
         eyebrow="AI for PE Professionals"
         title="Tool landscape."
@@ -20,17 +20,17 @@ export default function AIToolLandscapePage() {
 
       <AIPillarNav />
 
-      <section className="border-y border-line/80 py-8">
-        <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
+      <section className="prose-row">
+        <div className="split">
           <div>
-            <p className="font-mono-label text-accent">Point of view</p>
-            <h2 className="mt-3 max-w-2xl font-newsreader text-3xl text-ink">
+            <h2>
               Claude should be the default AI workspace. Specialist tools should
               earn their place by owning a specific data layer or workflow.
             </h2>
           </div>
-          <div className="space-y-4 text-sm leading-7 text-stone font-geist">
+          <div className="prose">
             <p>
+              <strong className="font-medium text-ink">Point of view.</strong>{" "}
               My take: Claude is the superior everyday AI product for PE
               professionals right now. The writing is stronger, the reasoning is
               steadier, the long-context work feels more natural, and Projects
@@ -47,22 +47,20 @@ export default function AIToolLandscapePage() {
         </div>
       </section>
 
-      <section className="mt-8 divide-y divide-line/80 border-y border-line/80">
+      <section className="prose-row divide-y divide-line border-b border-line !pt-0">
         {toolLandscape.map((tool) => (
           <article
             key={tool.name}
             className="grid gap-5 py-6 lg:grid-cols-[18rem_1fr_auto] lg:items-start"
           >
             <div>
-              <p className="font-mono-label text-stone">{tool.category}</p>
-              <h2 className="font-newsreader text-2xl text-ink">
-                {tool.name}
-              </h2>
+              <h2 className="text-2xl text-ink">{tool.name}</h2>
+              <p className="mt-1 font-mono-label text-stone">{tool.category}</p>
               <p className="mt-2 font-mono-label text-accent">
                 {tool.opinion}
               </p>
             </div>
-            <div className="grid gap-4 text-sm leading-7 text-stone font-geist md:grid-cols-3">
+            <div className="grid gap-4 text-base leading-7 text-ink-2 md:grid-cols-3">
               <div>
                 <p className="font-mono-label text-stone">Best for</p>
                 <p className="mt-2">{tool.bestFor}</p>

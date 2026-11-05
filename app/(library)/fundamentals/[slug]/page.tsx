@@ -20,12 +20,11 @@ export default async function FundamentalPage({
   }
 
   return (
-    <div className="reader-layout">
+    <div className="wrap">
       <PageHeader
         eyebrow="PE Fundamental"
         title={item.title}
         summary={item.summary}
-        className="reader-header"
       />
       <FundamentalDetail item={item} />
     </div>

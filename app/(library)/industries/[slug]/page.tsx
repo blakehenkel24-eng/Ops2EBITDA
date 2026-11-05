@@ -20,12 +20,11 @@ export default async function IndustryPage({
   }
 
   return (
-    <div className="reader-layout">
+    <div className="wrap">
       <PageHeader
         eyebrow="Industry Profile"
         title={item.title}
         summary={item.summary}
-        className="reader-header"
       />
       <IndustryDetail item={item} />
     </div>

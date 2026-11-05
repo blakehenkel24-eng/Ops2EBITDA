@@ -1,4 +1,5 @@
 import { MermaidDiagram } from "@/components/MermaidDiagram";
+import { slugify } from "@/lib/format";
 import type {
   AnyContent,
   ArticleSection,
@@ -23,48 +24,53 @@ function fallbackSections(item: AnyContent): ArticleSection[] {
 function ArticlePage({ item }: { item: AnyContent }) {
   const sections = item.articleSections?.length ? item.articleSections : fallbackSections(item);
   const diagrams = item.diagrams ?? [];
+  const chapterId = (title: string, index: number) => `${slugify(title)}-${index + 1}`;
 
   return (
-    <article className="reader-article flex flex-col gap-12 xl:gap-16">
-      <div className="reader-article-column relative z-10 mx-auto w-full max-w-[72ch] space-y-16">
+    <article className="reader">
+      <nav className="reader__rail" aria-label="On this page">
+        <h2>On this page</h2>
+        <ol className="reader__toc">
+          {sections.map((section, index) => (
+            <li key={`${section.title}-${index}`}>
+              <a href={`#${chapterId(section.title, index)}`}>{section.title}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <div className="reader__body">
         {sections.map((section, index) => (
           <section
             key={`${section.title}-${index}`}
-            className="knowledge-article"
+            id={chapterId(section.title, index)}
+            className="chapter knowledge-article"
           >
-            <p className="font-mono-label text-stone mb-2">
-              {String(index + 1).padStart(2, "0")}
-            </p>
-            <h2 className="font-newsreader text-4xl mb-4 text-ink leading-tight">
-              {section.title}
-            </h2>
-            <div className="mt-5 text-base leading-8 text-ink">
+            <h2>{section.title}</h2>
+            <div className="chapter__body">
               {section.body.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
             {section.callout ? (
-              <div className="mt-8 border border-stone/30 bg-paper p-6 text-lg font-semibold leading-7 text-ink">
-                {section.callout}
-              </div>
+              <p className="chapter__callout">{section.callout}</p>
             ) : null}
           </section>
         ))}
-      </div>
 
-      {diagrams.length > 0 && (
-        <div className="relative z-10 mx-auto w-full max-w-5xl space-y-16">
-          <hr className="editorial-rule my-8" />
-          {diagrams.map((diagram) => (
-            <MermaidDiagram
-              key={diagram.title}
-              chart={diagram.chart}
-              title={diagram.title}
-              description={diagram.description}
-            />
-          ))}
-        </div>
-      )}
+        {diagrams.length > 0 && (
+          <div className="reader__diagrams">
+            {diagrams.map((diagram) => (
+              <MermaidDiagram
+                key={diagram.title}
+                chart={diagram.chart}
+                title={diagram.title}
+                description={diagram.description}
+              />
+            ))}
+          </div>
+        )}
+      </div>
     </article>
   );
 }
@@ -80,8 +86,6 @@ export function PlaybookDetail({ item }: { item: Playbook }) {
 export function IndustryDetail({ item }: { item: Industry }) {
   return <ArticlePage item={item} />;
 }
-
-
 
 export function KpiDetail({ item }: { item: Kpi }) {
   return <ArticlePage item={item} />;

@@ -20,12 +20,11 @@ export default async function KpiPage({
   }
 
   return (
-    <div className="reader-layout">
+    <div className="wrap">
       <PageHeader
         eyebrow={item.function}
         title={item.title}
         summary={item.summary}
-        className="reader-header"
       />
       <KpiDetail item={item} />
     </div>
