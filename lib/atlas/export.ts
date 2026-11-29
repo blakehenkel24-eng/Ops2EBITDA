@@ -18,6 +18,7 @@ import {
 } from "docx";
 import type { ResearchMemo } from "./types";
 import { replaceChartBlocksWithTables } from "./chart-spec";
+import { PRODUCT_NAME } from "@/lib/product";
 
 const DOC_FONT = "Cambria";
 const PDF_SERIF = "times";
@@ -138,7 +139,7 @@ export function generateMemoPdf(memo: ResearchMemo): ArrayBuffer {
     doc.setFont(PDF_SERIF, "normal");
     doc.setFontSize(9.5);
     setPdfColor(doc, PDF.stone);
-    doc.text("Atlas IQ", pageWidth - margin, 34, { align: "right" });
+    doc.text(PRODUCT_NAME, pageWidth - margin, 34, { align: "right" });
     setPdfDraw(doc, PDF.line);
     doc.setLineWidth(0.45);
     doc.line(margin, 45, pageWidth - margin, 45);
@@ -616,7 +617,7 @@ export async function generateMemoDocx(memo: ResearchMemo): Promise<ArrayBuffer>
       headers: {
         default: new Header({
           children: [new Paragraph({
-            children: [...ops2EbitdaWordmarkRuns(20), new TextRun({ text: "    Atlas IQ", size: 18, font: DOC_FONT, color: "64748B" })],
+            children: [...ops2EbitdaWordmarkRuns(20), new TextRun({ text: `    ${PRODUCT_NAME}`, size: 18, font: DOC_FONT, color: "64748B" })],
             spacing: { after: 80 },
             border: { bottom: { style: BorderStyle.SINGLE, size: 1, color: "D6DEE7", space: 6 } },
           })],

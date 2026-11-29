@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { X, Upload, Loader2, Check, AlertCircle } from "lucide-react";
+import { X, Upload, Loader2, Check, AlertCircle } from "@/components/icons";
 import type { Deal, DealDocument, DealStage, DealType, ValueLever } from "@/lib/atlas/deal-types";
 
 const STAGES: { id: DealStage; label: string }[] = [

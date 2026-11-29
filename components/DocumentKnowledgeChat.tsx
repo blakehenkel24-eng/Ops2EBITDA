@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUp, FileText, LoaderCircle } from "lucide-react";
+import { ArrowUp, FileText, LoaderCircle } from "@/components/icons";
 import type { StudioFramework } from "./DocumentStudioSetup";
 
 type Answer = { answer: string; citations: Array<{ sourceId: string; filename: string; quote: string }> };

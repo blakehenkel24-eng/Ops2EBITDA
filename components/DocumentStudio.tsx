@@ -12,10 +12,11 @@ import {
   ShieldCheck,
   UploadCloud,
   X,
-} from "lucide-react";
+} from "@/components/icons";
 import { validateDocxFile } from "@/lib/atlas/document-studio";
 import { DocumentStudioSetup, readStudioFramework, STUDIO_FRAMEWORK_KEY, type StudioFramework } from "./DocumentStudioSetup";
 import { DocumentKnowledgeChat } from "./DocumentKnowledgeChat";
+import { PRODUCT_NAME } from "@/lib/product";
 
 type IntakeState = "idle" | "drag-valid" | "drag-invalid" | "ready" | "processing" | "success" | "error";
 const steps = ["Add NDA", "Apply house framework", "Download Word"];
@@ -143,7 +144,7 @@ export function DocumentStudio({ onBack }: { onBack: () => void }) {
       <div className="document-studio__content">
         <header className="document-studio__hero">
           <div className="document-studio__mark"><FileText size={22} /></div>
-          <p className="document-studio__eyebrow">Atlas IQ · Document Studio</p>
+          <p className="document-studio__eyebrow">{PRODUCT_NAME} Document Studio</p>
           <h1 id="document-studio-title" ref={headingRef} tabIndex={-1}>Review an inbound NDA</h1>
           <p>Upload an inbound NDA. Atlas applies your house framework automatically, then prepares a Word redline with explanatory comments.</p>
           <div className="document-studio__notice"><ShieldCheck size={16} /> Files are processed in memory for this preview and are not saved to the document library. Legal review remains required.</div>

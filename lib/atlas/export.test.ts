@@ -52,7 +52,7 @@ function sampleMemo(markdown: string): ResearchMemo {
   };
 }
 
-describe("Atlas IQ PDF export", () => {
+describe("BridgeIQ PDF export", () => {
   it("renders markdown structure instead of leaking raw markdown syntax", () => {
     const pdf = generateMemoPdf(sampleMemo([
       "# PE Market Research Memo",
@@ -81,7 +81,7 @@ describe("Atlas IQ PDF export", () => {
   });
 });
 
-describe("Atlas IQ DOCX export", () => {
+describe("BridgeIQ DOCX export", () => {
   it("creates a structurally valid OOXML document from markdown", async () => {
     const docx = await generateMemoDocx(sampleMemo([
       "# PE Market Research Memo",

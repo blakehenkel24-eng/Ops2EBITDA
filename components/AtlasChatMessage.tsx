@@ -1,12 +1,13 @@
 "use client";
 
 import { createContext, useContext, useState, useCallback } from "react";
-import { Check, Copy, FileText, FileDown } from "lucide-react";
+import { Check, Copy, FileText, FileDown } from "@/components/icons";
 import type { ResearchSource } from "@/lib/atlas/types";
 import { downloadAtlasExport } from "@/lib/atlas/export-client";
 import { AtlasMemoCard } from "./AtlasMemoCard";
 import { AtlasCommandBar } from "./AtlasCommandBar";
 import { AtlasChart, AtlasChartPending } from "./AtlasChart";
+import { PRODUCT_NAME } from "@/lib/product";
 
 /** Sources for the message being rendered, so inline [n] markers can link to them. */
 const SourcesContext = createContext<ResearchSource[]>([]);
@@ -53,7 +54,7 @@ export function AtlasChatMessage({
       : "atlas-assistant-message mb-6 group/msg";
   const visibleContent =
     !isStreaming && !isHidden && content.trim().length === 0
-      ? "Atlas IQ did not return any visible text. Check the model setting and try again."
+      ? `${PRODUCT_NAME} did not return any visible text. Check the model setting and try again.`
       : content;
 
   return (

@@ -5,7 +5,7 @@ import {
   getLastAssistantExportTarget,
 } from "./export-client";
 
-describe("Atlas IQ export client helpers", () => {
+describe("BridgeIQ export client helpers", () => {
   it("builds a report export memo with the requested format metadata", () => {
     const memo = buildExportMemo({
       mode: "market",

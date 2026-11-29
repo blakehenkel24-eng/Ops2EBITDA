@@ -1,8 +1,10 @@
+import { PRODUCT_NAME } from "@/lib/product";
+
 const DEFAULT_EMPTY_MESSAGE =
-  "Atlas IQ did not receive any visible text from the configured model. Check the model setting and try again.";
+  `${PRODUCT_NAME} did not receive any visible text from the configured model. Check the model setting and try again.`;
 
 const DEFAULT_ERROR_MESSAGE =
-  "Atlas IQ could not get a response from the configured model. Check the model setting and try again.";
+  `${PRODUCT_NAME} could not get a response from the configured model. Check the model setting and try again.`;
 
 export function createAtlasTextStreamResponse({
   textStream,

@@ -1,5 +1,6 @@
 import { generateMemoPdf, generateMemoDocx } from "@/lib/atlas/export";
 import type { ResearchMemo } from "@/lib/atlas/types";
+import { PRODUCT_SLUG } from "@/lib/product";
 
 export async function POST(req: Request) {
   const url = new URL(req.url);
@@ -11,7 +12,7 @@ export async function POST(req: Request) {
     return new Response(docxBuffer, {
       headers: {
         "Content-Type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "Content-Disposition": `attachment; filename="atlas-iq-${memo.mode}-${Date.now()}.docx"`,
+        "Content-Disposition": `attachment; filename="${PRODUCT_SLUG}-${memo.mode}-${Date.now()}.docx"`,
       },
     });
   }
@@ -20,7 +21,7 @@ export async function POST(req: Request) {
   return new Response(pdfBuffer, {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="atlas-iq-${memo.mode}-${Date.now()}.pdf"`,
+      "Content-Disposition": `attachment; filename="${PRODUCT_SLUG}-${memo.mode}-${Date.now()}.pdf"`,
     },
   });
 }

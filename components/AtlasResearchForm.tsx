@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, X } from "@/components/icons";
 
 interface AtlasResearchFormProps {
   mode: "market" | "company";

@@ -4,11 +4,11 @@ The locked system. Every page and every Hallmark run reads this first. Change it
 
 ## Visual position
 
-An operating terminal for private equity: technical, institutional, current. Atlas IQ is the main attraction; the paid toolkit is secondary and stays quiet (a plain nav link, a compact price table). Precision over ornament. Deep navy ink on cool white, one cobalt signal, dense indexes of real content, and the product (Atlas IQ) shown working rather than described. Every claim on a marketing page is paired with proof beside it.
+An operating terminal for private equity: technical, institutional, current. BridgeIQ is the main attraction. The paid toolkit was removed (Nov 2026); a blog may take its place later. Precision over ornament. Deep navy ink on cool white, one cobalt signal, dense indexes of real content, and the product (BridgeIQ) shown working rather than described. Every claim on a marketing page is paired with proof beside it.
 
 ## System
 - Genre: modern-minimal · Theme: brand (navy and slate kept, sharpened)
-- Shape: Split Studio. Text on the left, proof on the right (an Atlas answer, an index of briefings, a price table), the proof keeping its side.
+- Shape: Split Studio. Text on the left, proof on the right (an Atlas answer, briefing tiles, the operating steps), the proof keeping its side.
 - Hero: Corridor (one centred column, display head, two actions). Nav: edge-aligned bar. Footer: a navy statement over the links.
 - Axes: light / grotesk-sans / chromatic blue · posture: restrained, with navy field bands.
 
@@ -20,6 +20,7 @@ An operating terminal for private equity: technical, institutional, current. Atl
 - Subtle ambient grids (4 to 9% accent, masked to fade) behind the hero and the navy band are part of the brand; keep them. No gradients, glows or stacked shadows on components.
 
 ## Type
+- Wordmark: the original logo, kept as is. "Ops2EBITDA" in Cambria/Georgia at 500 with the 2 in bold italic `--color-wordmark-two` oklch(60% 0.21 248) and its faint same-colour halo. On navy, the letters turn `--color-on-navy` and the 2 stays blue.
 - Display: Rethink Sans 600, tracking -0.025 to -0.045em, tight leading. All headings.
 - Body: IBM Plex Sans 400/500/600 (self-hosted in `public/fonts`). Body 16px minimum, reading copy 17px at 1.75.
 - Data: IBM Plex Mono, only for figures, prices, step and chapter numerals, and source tags.
@@ -31,12 +32,18 @@ An operating terminal for private equity: technical, institutional, current. Atl
 - Knowledge base items are tiles: a grid of 3 (2 beside other content), 12px radius, one border, a cobalt tag only where it tells items apart (playbook category, KPI function; none on fundamentals or industries), title, three-line summary, "Open briefing" foot with playbook difficulty. Hover darkens the border, no lift. Search results and short link lists are ruled rows.
 - Articles: a sticky contents rail beside a 72ch column; chapters numbered by CSS counters.
 
+## Icons
+- Phosphor at light weight, through `components/icons.tsx` only. No sparkles, circuit brains or stacked layers: the product mark is a crosshair, AI for PE is a compass.
+
 ## Interaction
-- One filled primary per page (navy, cobalt on hover); secondaries outlined or text links. Pills for controls only. The nav's one action is Atlas IQ (a small filled navy pill); Toolkit is a plain nav link.
+- One filled primary per page (navy, cobalt on hover); secondaries outlined or text links. Pills for controls only. The nav's one action is BridgeIQ (a small filled navy pill).
 - Focus is a 2px `--color-focus` outline, instant. Motion is colour and a 2px arrow nudge, 120 to 220ms, `transform` and `opacity` only, off under reduced motion.
 
-## Atlas IQ full-page research chat
+## BridgeIQ full-page research chat
 
-Atlas IQ inherits the site tokens and faces from `app/globals.css` rather than defining a separate palette. The desk has a navy sidebar (signal-blue active marks), a bone canvas with the masked grid behind the empty state, a display-face welcome, a white composer with an ink focus border and a navy send button, and suggested questions as three tiles. Keep the open answer layout, rounded composer, copyable tables and compact research progress. Labels inside Atlas follow the same sentence-case rule.
+The research product is named BridgeIQ (renamed from Atlas IQ in Nov 2026; `/atlas-iq` redirects permanently). Its name, slug and path live in `lib/product.ts`; never hard-code them.
 
-The shared site header stays visible in chat, with access to the knowledge base and Atlas IQ on desktop and mobile. Document Studio is deferred: keep its unfinished implementation out of current navigation and chat rendering until it is explicitly reintroduced.
+
+BridgeIQ inherits the site tokens and faces from `app/globals.css` rather than defining a separate palette. The desk has a navy sidebar (signal-blue active marks), a bone canvas with the masked grid behind the empty state, a display-face welcome, a white composer with an ink focus border and a navy send button, and suggested questions as three tiles. Keep the open answer layout, rounded composer, copyable tables and compact research progress. Labels inside Atlas follow the same sentence-case rule.
+
+The shared site header stays visible in chat, with access to the knowledge base and BridgeIQ on desktop and mobile. Document Studio is deferred: keep its unfinished implementation out of current navigation and chat rendering until it is explicitly reintroduced.

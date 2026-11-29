@@ -8,6 +8,7 @@ import { extractDocxRevisionEvidence } from "@/lib/atlas/docx-revisions";
 import { pairDocumentVersions, type DocumentVersionStatus } from "@/lib/atlas/document-pairing";
 import { mapDocxToCorpus, mapPlainTextToCorpus } from "@/lib/atlas/document-corpus";
 import type { CorpusDocumentStatus } from "@/lib/atlas/document-knowledge";
+import { PRODUCT_NAME } from "@/lib/product";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -28,7 +29,7 @@ type ProposedRule = {
   evidence: Array<{ sourceId: string; quote: string; kind: "deletion" | "insertion" | "comment" | "final-language" | "playbook" }>;
 };
 
-const FRAMEWORK_SYSTEM = "You build a concise PE-team NDA house framework from supplied historical documents. Native tracked changes authored by team/counsel are strongest evidence: deletions show language removed; insertions show replacement added; Word comments explain reason. Revisions authored by Atlas IQ are unconfirmed proposals unless present in an executed/final document; never treat them as team precedent. Executed/final language is next strongest. Unchanged draft language is weak evidence and must not be treated as approved policy without final/redline support. Playbooks override historical inference. Never invent precedent. Return JSON only. Every rule needs exact-quote evidence from supplied SOURCE text. Word comments must explain business reason without naming confidential documents. Schema: {name:string,summary:string,rules:[{clause:string,position:string,replacement:string,comment:string,confidence:number,evidence:[{sourceId:string,quote:string,kind:'deletion'|'insertion'|'comment'|'final-language'|'playbook'}]}]}";
+const FRAMEWORK_SYSTEM = `You build a concise PE-team NDA house framework from supplied historical documents. Native tracked changes authored by team/counsel are strongest evidence: deletions show language removed; insertions show replacement added; Word comments explain reason. Revisions authored by ${PRODUCT_NAME} (or its earlier name, Atlas IQ) are unconfirmed proposals unless present in an executed/final document; never treat them as team precedent. Executed/final language is next strongest. Unchanged draft language is weak evidence and must not be treated as approved policy without final/redline support. Playbooks override historical inference. Never invent precedent. Return JSON only. Every rule needs exact-quote evidence from supplied SOURCE text. Word comments must explain business reason without naming confidential documents. Schema: {name:string,summary:string,rules:[{clause:string,position:string,replacement:string,comment:string,confidence:number,evidence:[{sourceId:string,quote:string,kind:'deletion'|'insertion'|'comment'|'final-language'|'playbook'}]}]}`;
 
 function corpusBatches(sources: Array<{ id: string; filename: string; status: string; text: string; hasRevisions: boolean }>) {
   const batches: typeof sources[] = [];

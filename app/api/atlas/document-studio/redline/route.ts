@@ -4,6 +4,7 @@ import { extractDocxParagraphs } from "@/lib/atlas/docx-inspection";
 import { createSourceAnchor, renderDocumentRedline } from "@/lib/atlas/document-redline";
 import type { RevisionOperation } from "@/lib/atlas/document-redline-contracts";
 import { isDocxFilename, MAX_DOCX_BYTES } from "@/lib/atlas/document-studio";
+import { PRODUCT_NAME } from "@/lib/product";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -84,11 +85,11 @@ export async function POST(request: Request) {
         end: edit.end,
         replacementText: edit.replacement,
         commentOnly: rule.reviewDecision === "comment-only",
-        author: "Atlas IQ",
+        author: PRODUCT_NAME,
         timestamp: now,
         frameworkVersionId: `${framework.id}:v${framework.version}`,
         frameworkRuleId: `${framework.id}:rule-${edit.ruleIndex + 1}`,
-        comment: { author: "Atlas IQ", initials: "AI", text: `${rule.comment || edit.reason} Framework: ${rule.clause}.` },
+        comment: { author: PRODUCT_NAME, initials: "AI", text: `${rule.comment || edit.reason} Framework: ${rule.clause}.` },
       };
     });
     const rendered = await renderDocumentRedline(bytes, operations);

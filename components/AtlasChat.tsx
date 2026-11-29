@@ -14,10 +14,11 @@ import {
   getExportCommandFormat,
   getLastAssistantExportTarget,
 } from "@/lib/atlas/export-client";
-import { ArrowUp, Landmark, Building2, History, MessageSquare, MessageSquarePlus, PanelLeftClose, Trash2, Layers } from "lucide-react";
+import { ArrowUp, Landmark, Building2, History, MessageSquare, MessageSquarePlus, PanelLeftClose, Trash2, ResearchMark } from "@/components/icons";
 import { DealWorkspacePanel } from "./DealWorkspacePanel";
 import type { UIMessage } from "@ai-sdk/react";
 import type { ResearchSource } from "@/lib/atlas/types";
+import { PRODUCT_NAME, PRODUCT_PATH } from "@/lib/product";
 
 function getMessageText(parts: UIMessagePart<UIDataTypes, UITools>[]): string {
   const raw = parts
@@ -614,7 +615,7 @@ export function AtlasChat({ fullPage = false }: { fullPage?: boolean }) {
               aria-label="Open deal workspace"
               aria-expanded={false}
             >
-              <Layers size={17} strokeWidth={1.8} />
+              <ResearchMark size={17} strokeWidth={1.8} />
             </button>
           )}
           <DealWorkspacePanel
@@ -750,12 +751,12 @@ export function AtlasChat({ fullPage = false }: { fullPage?: boolean }) {
                 onInput={(e) => handleInputChange(e.currentTarget.value)}
                 onKeyDown={handleKeyDown}
                 placeholder={hasMessages ? "Ask a follow-up..." : "Ask about a market, company, or investment thesis..."}
-                aria-label="Message Atlas IQ"
+                aria-label={`Message ${PRODUCT_NAME}`}
                 rows={1}
                 className="atlas-composer-textarea"
               />
               <div className="atlas-composer-toolbar">
-                <span className="atlas-composer-identity"><span /> Atlas IQ</span>
+                <span className="atlas-composer-identity"><span /> {PRODUCT_NAME}</span>
               {/* Embedded chat has no sidebar; retain its research shortcuts. */}
               {!fullPage && <div className="atlas-composer-modes">
                 {(
@@ -807,7 +808,7 @@ export function AtlasChat({ fullPage = false }: { fullPage?: boolean }) {
             )}
 
             <p className="atlas-composer-disclaimer">
-              Atlas IQ can make mistakes. Verify important information.
+              {PRODUCT_NAME} can make mistakes. Verify important information.
             </p>
           </div>
         </div>
@@ -843,8 +844,8 @@ function AtlasChatHistoryPanel({
     <aside className="atlas-history-panel" aria-hidden={!open} inert={!open}>
       <div className="atlas-desk-head flex h-14 items-center justify-between px-4">
         <div className="flex items-center gap-2">
-          <Layers size={17} strokeWidth={1.7} className="atlas-desk-mark" aria-hidden="true" />
-          <Link href="/atlas-iq" className="atlas-desk-brand">Atlas IQ</Link>
+          <ResearchMark size={17} strokeWidth={1.7} className="atlas-desk-mark" aria-hidden="true" />
+          <Link href={PRODUCT_PATH} className="atlas-desk-brand">{PRODUCT_NAME}</Link>
         </div>
         <button
           type="button"
@@ -857,7 +858,7 @@ function AtlasChatHistoryPanel({
       </div>
 
       <div className="atlas-history-areas">
-        <nav className="atlas-module-nav" aria-label="Atlas IQ navigation">
+        <nav className="atlas-module-nav" aria-label={`${PRODUCT_NAME} navigation`}>
           <button type="button" className={`atlas-module-nav__button ${!activeForm ? "is-active" : ""}`} onClick={() => onSelectResearch(null)} aria-pressed={!activeForm}>
             <MessageSquare size={15} strokeWidth={1.8} /> <span>Research chat</span>
           </button>
@@ -884,7 +885,7 @@ function AtlasChatHistoryPanel({
           <div className="atlas-history-list">
         {sessions.length === 0 ? (
           <div className="atlas-history-empty">
-            Your Atlas IQ research threads will appear here after you start a chat.
+            Your {PRODUCT_NAME} research threads will appear here after you start a chat.
           </div>
         ) : (
           <div className="space-y-1">

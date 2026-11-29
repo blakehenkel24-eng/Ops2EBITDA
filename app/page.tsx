@@ -4,7 +4,6 @@ import Link from "next/link";
 import type { Route } from "next";
 import type { Metadata } from "next";
 import { ContentCard, ContentIndex } from "@/components/Cards";
-import { featuredOfferings, productLines } from "@/lib/offerings";
 import { absoluteUrl, pageMetadata, siteDescription, siteName } from "@/lib/seo";
 import {
   getAllContent,
@@ -13,14 +12,14 @@ import {
   getPlaybooks,
 } from "@/lib/content";
 import { SearchPanel } from "@/components/SearchPanel";
-import { ArrowRight, Check, Layers, Sparkles } from "lucide-react";
+import { ArrowRight, Check, ResearchMark, ReportMark } from "@/components/icons";
+import { PRODUCT_CHAT_PATH, PRODUCT_NAME } from "@/lib/product";
 
 const homeDescription =
   "A private equity operations field guide for value creation, KPI logic, industry dynamics, portfolio company playbooks, and AI-enabled operating assets.";
 
 const heroProofPoints = [
   "Source-backed research",
-  "Model-ready assets",
   "PE workflow logic",
   "Board-ready outputs",
 ];
@@ -42,7 +41,6 @@ export default function Home() {
   const playbooks = getPlaybooks().slice(0, 4);
   const industries = getIndustries().slice(0, 4);
   const allContent = getAllContent();
-  const leadOffering = featuredOfferings[0];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -77,18 +75,6 @@ export default function Home() {
           "Portfolio company KPIs",
         ],
       },
-      {
-        "@type": "ItemList",
-        "@id": `${absoluteUrl("/offerings")}#paid-operating-assets`,
-        name: "Paid operating assets for private equity value creation",
-        itemListElement: productLines.map((line, index) => ({
-          "@type": "ListItem",
-          position: index + 1,
-          name: line.title,
-          description: line.description,
-          url: absoluteUrl("/offerings"),
-        })),
-      },
     ],
   };
 
@@ -103,11 +89,11 @@ export default function Home() {
         <div className="wrap hero__inner">
           <h1>Private equity operations, from thesis to exit.</h1>
           <p className="lead">
-            Atlas IQ researches markets and companies, grounded in PE operating briefings.
+            {PRODUCT_NAME} researches markets and companies, grounded in PE operating briefings.
           </p>
           <div className="actions">
-            <Link href="/atlas-iq/chat" className="btn btn--primary">
-              Try Atlas IQ
+            <Link href={PRODUCT_CHAT_PATH} className="btn btn--primary">
+              Try {PRODUCT_NAME}
               <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
             </Link>
             <Link href="/fundamentals" className="btn btn--ghost">
@@ -130,12 +116,12 @@ export default function Home() {
           <div className="split__text">
             <div className="section-head">
               <p className="product-mark">
-                <Layers size={18} strokeWidth={1.8} aria-hidden="true" />
-                Atlas IQ
+                <ResearchMark size={18} strokeWidth={1.8} aria-hidden="true" />
+                {PRODUCT_NAME}
               </p>
               <h2 id="atlas-heading" className="mt-5">AI-powered PE research, grounded in real sources.</h2>
               <p className="lead">
-                Atlas IQ delivers consulting-grade market landscape analysis and company
+                {PRODUCT_NAME} delivers consulting-grade market landscape analysis and company
                 deep-dives. Every claim is sourced. Export to PDF or Word when you need
                 the deliverable, not the conversation.
               </p>
@@ -151,8 +137,8 @@ export default function Home() {
               ))}
             </ol>
             <div className="actions">
-              <Link href="/atlas-iq/chat" className="btn btn--on-navy">
-                Try Atlas IQ
+              <Link href={PRODUCT_CHAT_PATH} className="btn btn--on-navy">
+                Try {PRODUCT_NAME}
                 <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
               </Link>
             </div>
@@ -162,10 +148,10 @@ export default function Home() {
             <div className="answer">
               <div className="answer__bar">
                 <span className="answer__mode">
-                  <Sparkles size={14} strokeWidth={1.8} aria-hidden="true" />
+                  <ReportMark size={14} strokeWidth={1.8} aria-hidden="true" />
                   Market Mode
                 </span>
-                <span>Atlas IQ</span>
+                <span>{PRODUCT_NAME}</span>
               </div>
               <p className="answer__query">Landscape: tech-enabled HCM platforms, mid-market</p>
               <div className="answer__body">
@@ -327,71 +313,19 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section" aria-labelledby="assets-heading">
-        <div className="wrap">
-          <div className="catalog-head">
-            <h2 id="assets-heading">Paid assets for the workflows behind the briefings.</h2>
-            <p>
-              Excel models, AI project kits, and skill packages for the workflows behind the briefings.
-            </p>
-          </div>
-
-          <table className="price-table price-table--compact">
-            <thead>
-              <tr>
-                <th scope="col">Asset</th>
-                <th scope="col">What you get</th>
-                <th scope="col">Price</th>
-              </tr>
-            </thead>
-            <tbody>
-              {productLines.map((line) => (
-                <tr key={line.title}>
-                  <td className="price-table__name">{line.title}</td>
-                  <td>
-                    <p className="price-table__desc">{line.description}</p>
-                    <ul className="price-table__examples">
-                      {line.examples.slice(0, 2).map((example) => (
-                        <li key={example}>{example}</li>
-                      ))}
-                    </ul>
-                  </td>
-                  <td className="price-table__price">{line.price}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          {leadOffering && (
-            <p className="bundle-line">
-              <span>
-                <strong>{leadOffering.title}</strong>, {leadOffering.price}. {leadOffering.description}
-              </span>
-              <span className="actions">
-                <Link href="/offerings#toolkit" className="text-link">
-                  Get the Toolkit
-                  <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
-                </Link>
-                <Link href="/offerings#toolkit" className="text-link">Shop bundles</Link>
-              </span>
-            </p>
-          )}
-        </div>
-      </section>
-
       <section className="section section--band" aria-labelledby="close-heading">
         <div className="wrap split split--even">
           <div className="split__text">
             <div className="section-head">
               <h2 id="close-heading">Start building your operating edge.</h2>
               <p className="lead">
-                Explore the knowledge base for free, or get the full toolkit with models,
-                projects, and skills for PE value creation.
+                Explore the knowledge base for free, or ask {PRODUCT_NAME} to research a
+                market or company for you.
               </p>
             </div>
             <div className="actions">
-              <Link href="/atlas-iq/chat" className="btn btn--ghost">
-                Ask Atlas IQ
+              <Link href={PRODUCT_CHAT_PATH} className="btn btn--ghost">
+                Ask {PRODUCT_NAME}
                 <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
               </Link>
               <Link href="/fundamentals" className="text-link">

@@ -3,15 +3,16 @@
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { X, Maximize2 } from "lucide-react";
+import { X, Maximize2 } from "@/components/icons";
 import { AtlasChat } from "./AtlasChat";
+import { PRODUCT_CHAT_PATH, PRODUCT_NAME, PRODUCT_PATH } from "@/lib/product";
 
 export function AtlasSidebar() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
-  // Don't show sidebar on Atlas IQ pages (they have full UI)
-  if (pathname.startsWith("/atlas-iq")) return null;
+  // The product pages have their own full UI
+  if (pathname.startsWith(PRODUCT_PATH)) return null;
 
   return (
     <>
@@ -21,7 +22,7 @@ export function AtlasSidebar() {
           type="button"
           onClick={() => setOpen(true)}
           className="fixed bottom-5 right-5 z-50 w-12 h-12 bg-accent text-[oklch(98%_0.004_240)] rounded-xl flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow"
-          aria-label="Open Atlas IQ"
+          aria-label={`Open ${PRODUCT_NAME}`}
         >
           <span className="font-newsreader text-sm font-semibold">IQ</span>
         </button>
@@ -45,10 +46,10 @@ export function AtlasSidebar() {
       >
         {/* Panel header */}
         <div className="flex items-center justify-between px-4 h-12 border-b border-line/70">
-          <span className="font-mono-label text-accent">Atlas IQ</span>
+          <span className="font-mono-label text-accent">{PRODUCT_NAME}</span>
           <div className="flex items-center gap-2">
             <Link
-              href="/atlas-iq/chat"
+              href={PRODUCT_CHAT_PATH}
               className="text-stone hover:text-ink transition-colors p-1"
               title="Expand to full page"
             >
@@ -58,7 +59,7 @@ export function AtlasSidebar() {
               type="button"
               onClick={() => setOpen(false)}
               className="text-stone hover:text-ink transition-colors p-1"
-              aria-label="Close Atlas IQ"
+              aria-label={`Close ${PRODUCT_NAME}`}
             >
               <X size={16} strokeWidth={1.5} />
             </button>

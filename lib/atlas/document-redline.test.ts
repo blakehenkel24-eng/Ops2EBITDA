@@ -5,6 +5,7 @@ import { Document, Packer, Paragraph, TextRun } from "docx";
 import JSZip from "jszip";
 import type { RevisionOperation } from "./document-redline-contracts";
 import { createSourceAnchor, DocumentRedlineError, renderDocumentRedline } from "./document-redline";
+import { PRODUCT_NAME } from "@/lib/product";
 
 async function fixture(lines: (string | string[])[]) {
   const doc = new Document({ sections: [{ children: lines.map((line) => new Paragraph({
@@ -20,11 +21,11 @@ function operation(expectedText: string, overrides: Partial<RevisionOperation> =
     start: expectedText.indexOf("Residuals"),
     end: expectedText.length,
     replacementText: "Residuals may not be used.",
-    author: "Atlas IQ",
+    author: PRODUCT_NAME,
     timestamp: "2026-07-10T12:00:00Z",
     frameworkVersionId: "framework-v1",
     frameworkRuleId: "NDA-RES-001",
-    comment: { author: "Atlas IQ", initials: "AI", text: "Removed under house residuals rule; supported by approved precedent." },
+    comment: { author: PRODUCT_NAME, initials: "AI", text: "Removed under house residuals rule; supported by approved precedent." },
     ...overrides,
   };
 }

@@ -61,21 +61,25 @@
     height: var(--nav-height);
   }
 
+  /* The original Ops2EBITDA wordmark: a serif with a bold italic blue 2 */
   .wordmark {
     display: inline-flex;
-    align-items: center;
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 600;
-    letter-spacing: -0.03em;
+    align-items: baseline;
+    font-family: var(--font-wordmark);
+    font-size: 1.375rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0;
     color: var(--color-ink);
     white-space: nowrap;
   }
 
   .wordmark__two {
-    color: var(--color-accent);
-    font-weight: 800;
-    padding-inline: 0.02em;
+    padding-inline: 0.025em;
+    font-style: italic;
+    font-weight: 750;
+    color: var(--color-wordmark-two);
+    text-shadow: 0 0 0.015em var(--color-wordmark-two);
   }
 
   .nav {
@@ -138,6 +142,11 @@
   }
 
   .nav-action:hover, .nav-action.is-active { background: var(--color-ink); color: var(--color-bone); }
+
+  .nav-action--atlas { border-color: var(--color-navy); background: var(--color-navy); color: var(--color-on-navy); }
+  .nav-action--atlas svg { flex-shrink: 0; color: var(--color-signal); }
+  .nav-action--atlas:hover, .nav-action--atlas.is-active { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
+  .nav-action--atlas:hover svg, .nav-action--atlas.is-active svg { color: var(--color-accent-ink); }
 
   .nav-menu {
     position: absolute;
@@ -659,56 +668,6 @@
     .steps p { grid-column: 2; }
   }
 
-  /* ── Price table ─────────────────────────────────────────── */
-
-  .price-table { width: 100%; border-collapse: collapse; }
-  .price-table th { padding: 0 var(--space-md) var(--space-sm) 0; border-bottom: 1px solid var(--color-ink); font-size: var(--text-sm); font-weight: 500; text-align: left; color: var(--color-stone); white-space: nowrap; }
-  .price-table th:last-child, .price-table td:last-child { padding-right: 0; text-align: right; }
-  .price-table td { padding: var(--space-lg) var(--space-md) var(--space-lg) 0; border-bottom: 1px solid var(--color-line); vertical-align: top; }
-  .price-table__name { font-family: var(--font-display); font-size: var(--text-title); font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
-  .price-table__desc { font-size: var(--text-md); color: var(--color-ink-2); }
-  .price-table__examples { margin: var(--space-xs) 0 0; padding: 0; list-style: none; font-size: var(--text-sm); color: var(--color-stone); }
-  .price-table__price { font-family: var(--font-data); font-size: 1.125rem; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--color-ink); }
-
-  @media (max-width: 40rem) {
-    .price-table thead { display: none; }
-    .price-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-xs) var(--space-md); padding-block: var(--space-lg); border-bottom: 1px solid var(--color-line); }
-    .price-table td { padding: 0; border: 0; }
-    .price-table td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
-  }
-
-  .price-table--compact td { padding-block: var(--space-md); }
-  .price-table--compact .price-table__name { font-size: 1.125rem; }
-  .price-table--compact .price-table__price { font-size: 1rem; }
-
-  .bundle-line {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-sm) var(--space-xl);
-    max-width: none;
-    margin-top: var(--space-lg);
-    font-size: 0.9375rem;
-    color: var(--color-stone);
-  }
-
-  .bundle-line strong { font-weight: 600; color: var(--color-ink); }
-
-  .nav-action--atlas { border-color: var(--color-navy); background: var(--color-navy); color: var(--color-on-navy); }
-  .nav-action--atlas svg { flex-shrink: 0; color: var(--color-signal); }
-  .nav-action--atlas:hover, .nav-action--atlas.is-active { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
-  .nav-action--atlas:hover svg, .nav-action--atlas.is-active svg { color: var(--color-accent-ink); }
-
-  .offer-callout {
-    display: grid;
-    gap: var(--space-md);
-    padding-top: var(--space-xl);
-    border-top: 1px solid var(--color-line);
-  }
-
-  .offer-callout__price { font-family: var(--font-data); font-size: var(--text-display-s); font-weight: 500; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--color-ink); }
-
   /* ── Close ───────────────────────────────────────────────── */
 
   .quick-links { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-line); }
@@ -751,7 +710,7 @@
 
   .footer__grid {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
     gap: var(--space-xl) var(--gap-columns);
     margin-top: var(--space-3xl);
     padding-top: var(--space-xl);
@@ -764,7 +723,6 @@
   .footer__col a { font-size: 0.9375rem; color: var(--color-on-navy); transition: color var(--dur-micro) var(--ease-out); }
   .footer__col a:hover { color: var(--color-signal); }
   .footer .wordmark { color: var(--color-on-navy); }
-  .footer .wordmark__two { color: var(--color-signal); }
 
   .footer__legal {
     display: flex;
@@ -781,7 +739,7 @@
     .footer__grid > :first-child { grid-column: 1 / -1; }
   }
 
-  /* ── Page header (library, offerings, AI) ────────────────── */
+  /* ── Page header (library, AI) ───────────────────────────── */
 
   .page-head {
     display: grid;
@@ -875,7 +833,7 @@
     .reader__rail { position: static; }
   }
 
-  /* ── Prose sections (AI pages, offerings) ────────────────── */
+  /* ── Prose sections (AI pages) ───────────────────────────── */
 
   .prose-row { padding-block: var(--space-2xl); border-top: 1px solid var(--color-line); }
   .prose-row h2 { max-width: 18ch; font-size: clamp(1.75rem, 1.6vw + 1.1rem, 2.75rem); line-height: 1.08; letter-spacing: -0.03em; }
@@ -951,76 +909,6 @@
   .sources a:hover { color: var(--color-accent); text-decoration-color: currentColor; }
 
   @media (max-width: 40rem) { .sources ul { grid-template-columns: minmax(0, 1fr); } }
-
-  /* ── Offerings ───────────────────────────────────────────── */
-
-  .line-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); }
-
-  .line {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-lg);
-    padding: var(--space-xl);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-card);
-    background: var(--color-paper);
-  }
-
-  .line__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-md); }
-  .line__head h3 { font-size: var(--text-section); line-height: 1; letter-spacing: -0.04em; }
-  .line__price { font-family: var(--font-data); font-size: 1rem; font-weight: 500; white-space: nowrap; color: var(--color-ink); }
-  .line__desc { font-size: var(--text-md); line-height: 1.6; color: var(--color-ink-2); }
-  .line dl { display: grid; gap: var(--space-lg); margin: 0; padding-top: var(--space-lg); border-top: 1px solid var(--color-rule); }
-  .line dt { font-size: var(--text-sm); font-weight: 600; color: var(--color-ink); }
-  .line dd { margin: var(--space-2xs) 0 0; font-size: var(--text-sm); line-height: 1.6; color: var(--color-stone); }
-  .line ol { display: grid; gap: var(--space-2xs); margin: var(--space-xs) 0 0; padding-left: 1.25rem; list-style: decimal; font-size: var(--text-sm); line-height: 1.6; color: var(--color-ink-2); }
-  .line__links { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: auto; }
-  .line__links .btn { min-height: 40px; padding: 0 var(--space-md); font-size: var(--text-sm); }
-  .line__bundle { font-size: var(--text-sm); color: var(--color-stone); }
-
-  @media (max-width: 75rem) { .line-grid { grid-template-columns: minmax(0, 1fr); } }
-
-  .catalog-head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-lg) var(--space-3xl); align-items: end; margin-bottom: var(--space-xl); }
-  .catalog-head h2 { max-width: 18ch; font-size: clamp(1.75rem, 1.6vw + 1.1rem, 2.75rem); line-height: 1.08; letter-spacing: -0.03em; }
-  .catalog-head p { font-size: var(--text-md); line-height: 1.6; color: var(--color-stone); }
-  .catalog-head__count { color: var(--color-ink); font-weight: 500; }
-
-  @media (max-width: 60rem) { .catalog-head { grid-template-columns: minmax(0, 1fr); } }
-
-  .offer-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); }
-
-  @media (max-width: 75rem) { .offer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 40rem) { .offer-grid { grid-template-columns: minmax(0, 1fr); } }
-
-  .offer {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-md);
-    padding: var(--space-xl);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-card);
-    background: var(--color-paper);
-  }
-
-  .offer--featured { border-color: var(--color-ink); }
-  .offer__meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs); font-size: var(--text-sm); color: var(--color-stone); }
-  .offer__badge { color: var(--color-accent); font-weight: 500; }
-  .offer h3 { font-size: 1.375rem; line-height: 1.15; letter-spacing: -0.02em; }
-  .offer__price { font-family: var(--font-data); font-size: 2rem; font-weight: 500; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--color-ink); }
-  .offer__desc { font-size: 0.9375rem; line-height: 1.6; color: var(--color-ink-2); }
-  .offer ul { display: grid; gap: var(--space-xs); margin: 0 0 var(--space-md); padding: var(--space-md) 0 0; list-style: none; border-top: 1px solid var(--color-rule); font-size: var(--text-sm); line-height: 1.5; color: var(--color-ink-2); }
-  .offer li { display: flex; gap: var(--space-xs); }
-  .offer li svg { flex-shrink: 0; margin-top: 0.2em; color: var(--color-accent); }
-
-  .offer__buy { margin-top: auto; width: 100%; justify-content: space-between; }
-
-  .offer__buy:disabled {
-    border-color: var(--color-line);
-    background: var(--color-paper-2);
-    color: var(--color-stone);
-    opacity: 0.55;
-    cursor: not-allowed;
-  }
 
   /* ── Not found ───────────────────────────────────────────── */
 

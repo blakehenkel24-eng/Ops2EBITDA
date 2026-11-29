@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Landmark, Building2, ArrowRight, X, ChevronDown } from "lucide-react";
+import { Landmark, Building2, ArrowRight, X, ChevronDown } from "@/components/icons";
 
 interface AtlasWelcomeProps {
   minimal?: boolean;

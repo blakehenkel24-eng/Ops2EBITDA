@@ -1,4 +1,5 @@
 import { createOpenAI } from "@ai-sdk/openai";
+import { PRODUCT_NAME } from "@/lib/product";
 
 type AtlasChatMessage = {
   role: string;
@@ -324,7 +325,7 @@ function getRetryTokenLimit(providerMessage: string, requestedTokens: number) {
 
 function toPublicProviderError(providerMessage: string) {
   if (/more credits|fewer max_tokens|can only afford/i.test(providerMessage)) {
-    return "Atlas IQ needs a little more model budget for that response. Try a shorter prompt or raise the OpenRouter key limit.";
+    return `${PRODUCT_NAME} needs a little more model budget for that response. Try a shorter prompt or raise the OpenRouter key limit.`;
   }
 
   return providerMessage.replace(/https:\/\/\S+/g, "OpenRouter settings");

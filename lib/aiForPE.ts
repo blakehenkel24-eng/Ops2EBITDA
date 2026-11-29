@@ -1,3 +1,5 @@
+import { PRODUCT_NAME, PRODUCT_PATH } from "@/lib/product";
+
 export const aiNavLinks = [
   { href: "/ai-for-pe-professionals", label: "Start Here" },
   { href: "/ai-for-pe-professionals/use-cases", label: "Top Use Cases" },
@@ -227,16 +229,16 @@ export const toolLandscape = [
     source: "https://claude.com/pricing/enterprise",
   },
   {
-    name: "Atlas IQ",
+    name: PRODUCT_NAME,
     category: "PE operating intelligence workspace",
     opinion: "Best internal layer for Ops2EBITDA-style operating judgment.",
     bestFor:
       "PE-specific operating research, value creation questions, KPI interpretation, industry context, and structured memos grounded in the Ops2EBITDA knowledge base.",
     whyUse:
-      "Use Atlas IQ when the question is not just 'what can a general model do?' but 'how should a PE operator think about this?' It gives the AI workflow a stronger private equity operating frame before the user moves into broader tools.",
+      `Use ${PRODUCT_NAME} when the question is not just 'what can a general model do?' but 'how should a PE operator think about this?' It gives the AI workflow a stronger private equity operating frame before the user moves into broader tools.`,
     limitations:
       "It should complement, not replace, enterprise AI workspaces like Claude or specialist data platforms. Users still need to verify important facts and use the right source system for proprietary data.",
-    source: "/atlas-iq",
+    source: PRODUCT_PATH,
   },
   {
     name: "ChatGPT",

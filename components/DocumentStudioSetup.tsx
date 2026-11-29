@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { FileText, LoaderCircle, UploadCloud, X } from "lucide-react";
+import { FileText, LoaderCircle, UploadCloud, X } from "@/components/icons";
 import { DocumentFrameworkEditor } from "./DocumentFrameworkEditor";
 
 export type StudioFramework = {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, MessageSquare, ShieldCheck, X } from "lucide-react";
+import { Check, MessageSquare, ShieldCheck, X } from "@/components/icons";
 import type { StudioFramework } from "./DocumentStudioSetup";
 import {
   createEditableFramework,

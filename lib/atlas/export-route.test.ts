@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { POST } from "@/app/api/atlas/export/route";
 import type { ResearchMemo } from "./types";
+import { PRODUCT_SLUG } from "@/lib/product";
 
 const memo: ResearchMemo = {
   mode: "chat",
@@ -12,7 +13,7 @@ const memo: ResearchMemo = {
   scores: {},
 };
 
-describe("Atlas IQ export route", () => {
+describe("BridgeIQ export route", () => {
   it.each([
     {
       format: "pdf",
@@ -35,7 +36,7 @@ describe("Atlas IQ export route", () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get("Content-Type")).toBe(contentType);
-    expect(response.headers.get("Content-Disposition")).toMatch(new RegExp(`atlas-iq-chat-\\d+\\${extension}`));
+    expect(response.headers.get("Content-Disposition")).toMatch(new RegExp(`${PRODUCT_SLUG}-chat-\\d+\\${extension}`));
 
     const body = Buffer.from(await response.arrayBuffer());
     expect(body.subarray(0, 4).toString("hex")).toBe(signature);

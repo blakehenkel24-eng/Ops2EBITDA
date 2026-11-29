@@ -12,6 +12,7 @@
   --font-display: var(--font-face-display), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-face-body), ui-sans-serif, system-ui, sans-serif;
   --font-data: var(--font-face-data), ui-monospace, "SF Mono", Menlo, monospace;
+  --font-wordmark: Cambria, Georgia, "Times New Roman", serif;
   --font-newsreader: var(--font-display);
   --font-geist: var(--font-body);
   --font-jetbrains: var(--font-body);
@@ -41,6 +42,8 @@
   --color-on-navy: oklch(96% 0.008 255);
   --color-on-navy-muted: oklch(77% 0.03 258);
   --color-signal: oklch(74% 0.14 252);
+  /* The wordmark's blue 2, unchanged from the original logo */
+  --color-wordmark-two: oklch(60% 0.21 248);
   /* Chart and status hues used by Atlas */
   --color-teal: oklch(47% 0.09 197);
   --color-teal-soft: oklch(92% 0.04 198);

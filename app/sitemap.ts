@@ -7,7 +7,6 @@ import { absoluteUrl } from "@/lib/seo";
 
 const staticRoutes = [
   "/",
-  "/offerings",
   "/fundamentals",
   "/playbooks",
   "/industries",
@@ -26,6 +25,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: absoluteUrl(route),
     lastModified: now,
     changeFrequency: route === "/" ? "weekly" : "monthly",
-    priority: route === "/" ? 1 : route === "/offerings" ? 0.9 : 0.7,
+    priority: route === "/" ? 1 : 0.7,
   }));
 }

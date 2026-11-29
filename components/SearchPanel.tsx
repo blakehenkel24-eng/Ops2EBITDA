@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { Route } from "next";
 import { useDeferredValue, useState } from "react";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, Search } from "@/components/icons";
 import { labelForType } from "@/lib/format";
 import { hrefFor } from "@/lib/routes";
 import type { AnyContent } from "@/lib/types";

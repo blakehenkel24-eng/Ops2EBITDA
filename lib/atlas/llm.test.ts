@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { generateAtlasText, streamAtlasText, toReasoningParam } from "./llm";
+import { PRODUCT_NAME } from "@/lib/product";
 
 const atlasOptions = {
   system: "System prompt",
@@ -182,7 +183,7 @@ test("generateAtlasText sanitizes OpenRouter budget URLs", async () => {
       temperature: 0.2,
       maxOutputTokens: 100,
     })
-  ).rejects.toThrow("Atlas IQ needs a little more model budget");
+  ).rejects.toThrow(`${PRODUCT_NAME} needs a little more model budget`);
 });
 
 test("streamAtlasText yields content progressively across split SSE frames", async () => {

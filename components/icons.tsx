@@ -1,0 +1,115 @@
+/**
+ * The site's icon set: Phosphor at light weight.
+ *
+ * Exports keep the names the components already used, so swapping the
+ * library is an import-path change. Uses Phosphor's SSR entry, which works
+ * in server and client components alike. `strokeWidth` from the old set is
+ * accepted and ignored: Phosphor icons are filled shapes, and the weight
+ * carries the stroke.
+ */
+import type { ComponentType } from "react";
+import type { IconProps as PhosphorProps, IconWeight } from "@phosphor-icons/react";
+import {
+  ArrowCounterClockwise,
+  ArrowLeft as PhArrowLeft,
+  ArrowRight as PhArrowRight,
+  ArrowUp as PhArrowUp,
+  ArrowsOut,
+  Bank,
+  BookOpen as PhBookOpen,
+  Briefcase,
+  Buildings,
+  CaretDown,
+  ChatText,
+  Check as PhCheck,
+  CircleNotch,
+  ClockCounterClockwise,
+  CloudArrowUp,
+  Compass,
+  Copy as PhCopy,
+  Crosshair,
+  Database as PhDatabase,
+  Factory as PhFactory,
+  FileArrowDown,
+  FileMagnifyingGlass,
+  FileText as PhFileText,
+  List,
+  ListMagnifyingGlass,
+  MagnifyingGlass,
+  NotePencil,
+  Path,
+  Pulse,
+  SealCheck,
+  ShieldCheck as PhShieldCheck,
+  SidebarSimple,
+  Trash,
+  UploadSimple,
+  WarningCircle,
+  X as PhX,
+} from "@phosphor-icons/react/dist/ssr";
+
+export type IconProps = Omit<PhosphorProps, "weight"> & {
+  weight?: IconWeight;
+  /** Accepted for compatibility with the previous icon set; Phosphor ignores stroke width. */
+  strokeWidth?: number | string;
+};
+
+function light(Icon: ComponentType<PhosphorProps>) {
+  function SiteIcon({ weight = "light", strokeWidth, ...props }: IconProps) {
+    void strokeWidth;
+    return <Icon weight={weight} {...props} />;
+  }
+  return SiteIcon;
+}
+
+// Arrows and controls
+export const ArrowLeft = light(PhArrowLeft);
+export const ArrowRight = light(PhArrowRight);
+export const ArrowUp = light(PhArrowUp);
+export const ChevronDown = light(CaretDown);
+export const Maximize2 = light(ArrowsOut);
+export const Menu = light(List);
+export const PanelLeftClose = light(SidebarSimple);
+export const RotateCcw = light(ArrowCounterClockwise);
+export const X = light(PhX);
+
+// Status
+export const AlertCircle = light(WarningCircle);
+export const Check = light(PhCheck);
+export const Loader2 = light(CircleNotch);
+export const LoaderCircle = light(CircleNotch);
+
+// Files and actions
+export const Copy = light(PhCopy);
+export const FileCheck2 = light(SealCheck);
+export const FileDown = light(FileArrowDown);
+export const FileText = light(PhFileText);
+export const Trash2 = light(Trash);
+export const Upload = light(UploadSimple);
+export const UploadCloud = light(CloudArrowUp);
+
+// Research and chat
+export const History = light(ClockCounterClockwise);
+export const MessageSquare = light(ChatText);
+export const MessageSquarePlus = light(NotePencil);
+export const Search = light(MagnifyingGlass);
+export const SearchCheck = light(ListMagnifyingGlass);
+
+// Knowledge base and navigation
+export const Activity = light(Pulse);
+export const BookOpen = light(PhBookOpen);
+export const BriefcaseBusiness = light(Briefcase);
+export const Building2 = light(Buildings);
+export const Database = light(PhDatabase);
+export const Factory = light(PhFactory);
+export const Landmark = light(Bank);
+export const ShieldCheck = light(PhShieldCheck);
+export const Waypoints = light(Path);
+
+// Product marks. These replace the AI tells (sparkles, a circuit brain, a stack of layers).
+/** The research product's mark: a crosshair, for precision rather than magic. */
+export const ResearchMark = light(Crosshair);
+/** A research report or answer. */
+export const ReportMark = light(FileMagnifyingGlass);
+/** AI for PE is framed as orientation. */
+export const CompassMark = light(Compass);

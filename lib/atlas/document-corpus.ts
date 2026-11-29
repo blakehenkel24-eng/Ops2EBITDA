@@ -9,6 +9,7 @@ import type {
   NdaDirection,
   SourceAnchor,
 } from "./document-knowledge";
+import { isProductAuthor } from "@/lib/product";
 
 export type CorpusEvidenceKind =
   | "tracked-deletion"
@@ -120,7 +121,7 @@ export function mapDocxToCorpus(metadata: CorpusSourceMetadata, document: DocxRe
       const paired = paragraph.revisions.find((candidate) => candidate !== revision && candidate.kind !== revision.kind);
       const pairedId = paired ? `${metadata.id}:${paragraph.id}:revision:${paired.kind}:${paired.id ?? paragraph.revisions.indexOf(paired) + 1}` : undefined;
       const insertionAccepted = revision.kind === "insertion" && metadata.status === "executed";
-      const unconfirmedAtlasProposal = revision.author === "Atlas IQ" && metadata.status === "firm-redline";
+      const unconfirmedAtlasProposal = isProductAuthor(revision.author) && metadata.status === "firm-redline";
       clauses.push(clause({
         metadata,
         id,

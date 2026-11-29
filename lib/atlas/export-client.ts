@@ -1,4 +1,5 @@
 import type { ResearchMemo, ResearchMode } from "./types";
+import { PRODUCT_NAME, PRODUCT_SLUG } from "@/lib/product";
 
 export type AtlasExportFormat = "pdf" | "docx";
 
@@ -50,14 +51,14 @@ export function getLastAssistantExportTarget(messages: ExportMessage[]): ExportT
     if (reportMatch) {
       return {
         mode: reportMatch[1] as "market" | "company",
-        query: userText.slice(reportMatch[0].length).trim() || "Atlas IQ report",
+        query: userText.slice(reportMatch[0].length).trim() || `${PRODUCT_NAME} report`,
         markdown: message.text,
       };
     }
 
     return {
       mode: "chat",
-      query: userText || "Atlas IQ chat export",
+      query: userText || `${PRODUCT_NAME} chat export`,
       markdown: message.text,
     };
   }
@@ -79,7 +80,7 @@ export async function downloadAtlasExport(target: ExportTarget, format: AtlasExp
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `atlas-iq-${target.mode}-export.${format}`;
+  link.download = `${PRODUCT_SLUG}-${target.mode}-export.${format}`;
   link.click();
   URL.revokeObjectURL(url);
 }

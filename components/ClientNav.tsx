@@ -5,22 +5,23 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Activity,
+  ResearchMark,
   BookOpen,
-  BrainCircuit,
+  CompassMark,
   BriefcaseBusiness,
   ChevronDown,
   Database,
   Factory,
   Landmark,
   Menu,
-  Package,
   SearchCheck,
   ShieldCheck,
-  Sparkles,
+  ReportMark,
   Waypoints,
   X,
-} from 'lucide-react';
+} from "@/components/icons";
 import { aiNavLinks } from '@/lib/aiForPE';
+import { PRODUCT_CHAT_PATH, PRODUCT_NAME, PRODUCT_PATH } from "@/lib/product";
 
 export function ClientNav() {
   const pathname = usePathname();
@@ -51,10 +52,9 @@ export function ClientNav() {
 
   const knowledgeActive = knowledgeLinks.some((link) => isActive(link.href));
   const aiActive = isActive('/ai-for-pe-professionals');
-  const atlasActive = pathname.startsWith('/atlas-iq');
-  const offeringsActive = pathname.startsWith('/offerings');
+  const atlasActive = pathname.startsWith(PRODUCT_PATH);
   const aiIcons = {
-    '/ai-for-pe-professionals': Sparkles,
+    '/ai-for-pe-professionals': ReportMark,
     '/ai-for-pe-professionals/use-cases': Waypoints,
     '/ai-for-pe-professionals/tool-landscape': SearchCheck,
     '/ai-for-pe-professionals/guardrails': ShieldCheck,
@@ -124,7 +124,7 @@ export function ClientNav() {
             aria-expanded={aiMenuOpen}
             aria-controls="ai-navigation"
           >
-            <BrainCircuit size={14} strokeWidth={1.7} aria-hidden="true" />
+            <CompassMark size={14} strokeWidth={1.7} aria-hidden="true" />
             AI for PE Professionals
             <ChevronDown size={13} strokeWidth={1.8} aria-hidden="true" />
           </button>
@@ -156,36 +156,24 @@ export function ClientNav() {
         <span className="nav-divider" aria-hidden="true" />
 
         <Link
-          href="/offerings#toolkit"
-          className={`nav-link ${offeringsActive ? 'is-active' : ''}`}
-          aria-current={offeringsActive ? 'page' : undefined}
-        >
-          Toolkit
-        </Link>
-
-        <Link
-          href="/atlas-iq/chat"
+          href={PRODUCT_CHAT_PATH}
           className={`nav-action nav-action--atlas ${atlasActive ? 'is-active' : ''}`}
           aria-current={atlasActive ? 'page' : undefined}
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M12 2L2 7l10 5 10-5-10-5z" />
-            <path d="M2 17l10 5 10-5" />
-            <path d="M2 12l10 5 10-5" />
-          </svg>
-          <span>Atlas IQ</span>
+<ResearchMark size={15} aria-hidden="true" />
+          <span>{PRODUCT_NAME}</span>
         </Link>
       </nav>
 
       <div className="lg:hidden flex items-center gap-1">
         <Link
-          href="/atlas-iq/chat"
+          href={PRODUCT_CHAT_PATH}
           onClick={() => setMobileMenuOpen(false)}
           className={`nav-link nav-link--atlas ${atlasActive ? 'is-active' : ''}`}
           aria-current={atlasActive ? 'page' : undefined}
         >
-          <Sparkles size={14} strokeWidth={1.7} aria-hidden="true" />
-          Atlas IQ
+          <ReportMark size={14} strokeWidth={1.7} aria-hidden="true" />
+          {PRODUCT_NAME}
         </Link>
         <button
           ref={mobileMenuButton}
@@ -245,7 +233,7 @@ export function ClientNav() {
             className={`nav-link ${aiActive ? 'is-active' : ''}`}
             aria-current={aiActive ? 'page' : undefined}
           >
-            <BrainCircuit size={15} strokeWidth={1.7} aria-hidden="true" />
+            <CompassMark size={15} strokeWidth={1.7} aria-hidden="true" />
             AI for PE Professionals
           </Link>
           <div className="nav-mobile__sub">
@@ -268,29 +256,15 @@ export function ClientNav() {
           </div>
 
           <Link
-            href="/atlas-iq/chat"
+            href={PRODUCT_CHAT_PATH}
             onClick={() => setMobileMenuOpen(false)}
-            className={`nav-link nav-link--atlas ${pathname.startsWith('/atlas-iq') ? 'is-active' : ''}`}
-            aria-current={pathname.startsWith('/atlas-iq') ? 'page' : undefined}
+            className={`nav-link nav-link--atlas ${pathname.startsWith(PRODUCT_PATH) ? 'is-active' : ''}`}
+            aria-current={pathname.startsWith(PRODUCT_PATH) ? 'page' : undefined}
           >
-            <Sparkles size={15} strokeWidth={1.7} aria-hidden="true" />
-            Atlas IQ
+            <ReportMark size={15} strokeWidth={1.7} aria-hidden="true" />
+            {PRODUCT_NAME}
           </Link>
 
-          {[
-            { href: '/offerings#toolkit', label: 'Toolkit', icon: Package, active: offeringsActive },
-          ].map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={() => setMobileMenuOpen(false)}
-              className={`nav-link ${link.active ? 'is-active' : ''}`}
-              aria-current={link.active ? 'page' : undefined}
-            >
-              <link.icon size={15} strokeWidth={1.7} aria-hidden="true" />
-              {link.label}
-            </Link>
-          ))}
         </nav>
       )}
     </>

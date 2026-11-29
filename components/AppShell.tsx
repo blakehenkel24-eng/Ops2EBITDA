@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Ops2EBITDALogo } from './Ops2EBITDALogo';
 import { ClientNav } from './ClientNav';
+import { PRODUCT_CHAT_PATH, PRODUCT_NAME } from "@/lib/product";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
@@ -45,16 +46,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <nav className="footer__col" aria-label="Product">
               <h2>Product</h2>
               <ul>
-                <FooterLink href="/atlas-iq/chat">Atlas IQ</FooterLink>
-                <FooterLink href="/offerings#toolkit">Operating Assets</FooterLink>
+                <FooterLink href={PRODUCT_CHAT_PATH}>{PRODUCT_NAME}</FooterLink>
                 <FooterLink href="/ai-for-pe-professionals">AI for PE</FooterLink>
-              </ul>
-            </nav>
-
-            <nav className="footer__col" aria-label="Company">
-              <h2>Company</h2>
-              <ul>
-                <FooterLink href="/offerings#toolkit">Pricing</FooterLink>
               </ul>
             </nav>
           </div>
