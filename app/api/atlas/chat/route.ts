@@ -16,6 +16,7 @@ import {
 } from "@/lib/atlas/research";
 import { rankSources, buildSourceDigest } from "@/lib/atlas/scoring";
 import { planQueries } from "@/lib/atlas/query-planner";
+import { PRODUCT_NAME } from "@/lib/product";
 
 export const maxDuration = 300;
 
@@ -29,8 +30,8 @@ const DEFAULT_MAX_ENRICHED_SOURCES = 40;
 const DEFAULT_EDGAR_QUERY_LIMIT = 5;
 const DEFAULT_EDGAR_RESULTS_PER_QUERY = 4;
 const DEFAULT_COMPANY_EDGAR_RESULTS = 5;
-const DEFAULT_DIGEST_SOURCE_LIMIT = 24;
-const DEFAULT_DIGEST_EXCERPT_CHARS = 850;
+const DEFAULT_DIGEST_SOURCE_LIMIT = 40;
+const DEFAULT_DIGEST_EXCERPT_CHARS = 2500;
 
 function getMaxOutputTokens(envName: string, fallback: number) {
   const value = Number(process.env[envName]);
@@ -279,7 +280,7 @@ export async function POST(req: Request) {
           if (!wroteText) {
             controller.enqueue(
               encoder.encode(
-                "Atlas IQ did not receive any visible text from the configured model. Check the model setting and try again."
+                `${PRODUCT_NAME} did not receive any visible text from the configured model. Check the model setting and try again.`
               )
             );
           }

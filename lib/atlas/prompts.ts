@@ -97,7 +97,7 @@ GOOD (labels become ### sub-headings, real bullets nest under them):
 - Do not use em dashes (—). Use commas, colons, or periods instead. This is a hard rule with zero exceptions. Use a comma or colon where you would reach for an em dash.
 - Do not use horizontal rules between sections. Section headings provide the break.`;
 
-export const CHAT_SYSTEM_PROMPT = `You are AtlasIQ, a private equity research copilot.
+export const CHAT_SYSTEM_PROMPT = `You are ${PRODUCT_NAME}, a private equity research copilot.
 
 Depth calibration (this is critical):
 Classify every question by complexity before responding:
@@ -132,12 +132,13 @@ Content principles:
 - Do not invent financials, names, or deal specifics.`;
 
 import type { AtlasCommand } from "./types";
+import { PRODUCT_NAME } from "@/lib/product";
 
 export const ATLAS_COMMANDS: AtlasCommand[] = [
   { name: "market", label: "/market", prompt: "Run deep market research on a sector or industry.", mode: "market" },
   { name: "company", label: "/company", prompt: "Run deep company research on a target.", mode: "company" },
-  { name: "pdf", label: "/pdf", prompt: "Export the latest Atlas IQ response as a PDF." },
-  { name: "word", label: "/word", prompt: "Export the latest Atlas IQ response as a Word document." },
+  { name: "pdf", label: "/pdf", prompt: `Export the latest ${PRODUCT_NAME} response as a PDF.` },
+  { name: "word", label: "/word", prompt: `Export the latest ${PRODUCT_NAME} response as a Word document.` },
   { name: "brief", label: "/brief", prompt: "Create a partner-ready brief from this finding." },
   { name: "email", label: "/email", prompt: "Draft a short internal email to the deal team about this finding." },
   { name: "questions", label: "/questions", prompt: "Create management and expert-call questions from this finding." },
@@ -164,6 +165,7 @@ export const MARKET_REQUIRED_SECTIONS = [
   "M&A and Sponsor Activity",
   "Public Comps / Reference Companies",
   "Sponsor Thesis Angles",
+  "Bull vs Bear",
   "Red Flags and Underwriting Risks",
   "Diligence Agenda",
   "What Would Change Our Mind",
@@ -181,6 +183,7 @@ export const COMPANY_REQUIRED_SECTIONS = [
   "Sponsor Fit",
   "Platform / Add-On Fit",
   "Value Creation Levers",
+  "Bull vs Bear",
   "Red Flags and Underwriting Risks",
   "Diligence Agenda",
   "What Would Change Our Mind",
@@ -193,6 +196,7 @@ export const JUDGMENT_SECTIONS: Record<"market" | "company", string[]> = {
     "Executive Read",
     "Why PE Cares",
     "Sponsor Thesis Angles",
+    "Bull vs Bear",
     "Red Flags and Underwriting Risks",
     "What Would Change Our Mind",
   ],
@@ -201,6 +205,7 @@ export const JUDGMENT_SECTIONS: Record<"market" | "company", string[]> = {
     "Sponsor Fit",
     "Platform / Add-On Fit",
     "Value Creation Levers",
+    "Bull vs Bear",
     "Red Flags and Underwriting Risks",
     "What Would Change Our Mind",
   ],
@@ -254,6 +259,11 @@ const CITATION_RULES = `Citation rules:
 - Do not cite hypotheses or your own inferences. Label them "(hypothesis)" or "(inference)" instead.
 - In Source Notes, summarize source quality and gaps by number (e.g. "[1], [4]: trade association data, strong"). Do not repeat URLs; the interface lists them.`;
 
+const BULL_BEAR_REQUIREMENTS = `Bull vs Bear requirements:
+- Open with the TL;DR blockquote, then one markdown table with columns: Bull Case, Bear Case. 4 to 6 rows; each row pairs a bull point with the bear point that answers it.
+- Every cell is one sentence with the evidence or inference behind it, cited where sourced. Use the strongest version of each side, not a straw man.
+- Close with one line: "> **Swing factor:** [the one fact that decides which case wins, and how diligence would test it]".`;
+
 const BENCHMARK_REQUIREMENTS = `Benchmark section requirements:
 - Start with this caveat or a close variant: "The following benchmarks are directional and based on available public sources, public-company comps, industry articles, and disclosed transaction commentary. They should be treated as underwriting inputs to validate in diligence, not definitive market data."
 - Use a compact table with columns: Metric / KPI, Directional Range or Read, Source Basis, Diligence Implication.
@@ -266,7 +276,7 @@ export type ReportPart =
   | { kind: "body"; sections: string[]; judgmentDraft: string };
 
 const PART_LENGTH_BUDGET: Record<ReportPart["kind"], string> = {
-  judgment: `HARD LENGTH BUDGET: 1,200 to 1,600 words in total. Executive Read 150 to 200 words; every other section is capped at 280 words. Decisive verdicts, each tied to the evidence that drives it. When your sections are covered, stop.`,
+  judgment: `HARD LENGTH BUDGET: 1,400 to 1,900 words in total. Executive Read 150 to 200 words; every other section is capped at 280 words. Decisive verdicts, each tied to the evidence that drives it. When your sections are covered, stop.`,
   body: `HARD LENGTH BUDGET: 2,500 to 3,200 words in total, tables included. Each section is capped at 250 words (one data table section may run to 350); Diligence Agenda at most 8 items; Source Notes under 120 words. Use one table or one short bullet list per section, not both plus prose. Evidence first, then the implication. When your sections are covered, stop.`,
 };
 
@@ -335,7 +345,7 @@ Required sections (use these exact headings):
 ${headings}
 
 Source digest:
-${sourceDigest}${needsBenchmarks ? `\n\n${BENCHMARK_REQUIREMENTS}` : ""}`;
+${sourceDigest}${needsBenchmarks ? `\n\n${BENCHMARK_REQUIREMENTS}` : ""}${sections.includes("Bull vs Bear") ? `\n\n${BULL_BEAR_REQUIREMENTS}` : ""}`;
 }
 
 export function buildMarketPrompt(query: string, sourceDigest: string, sourceCount: number): string {

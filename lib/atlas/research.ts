@@ -15,7 +15,7 @@ export async function searchDuckDuckGo(
       signal: AbortSignal.timeout(10_000),
       headers: {
         "User-Agent":
-          "Mozilla/5.0 (compatible; AtlasIQ/1.0; research-bot)",
+          "Mozilla/5.0 (compatible; BridgeIQ/1.0; research-bot)",
       },
     });
     if (!res.ok) return [];
@@ -134,6 +134,68 @@ function pickTavilyText(result: TavilyResult): string {
   return raw.length > summary.length ? raw.slice(0, RAW_CONTENT_MAX_CHARS) : summary;
 }
 
+// ─── Exa REST Adapter ─────────────────────────────────────────────────────────
+
+interface ExaResult {
+  title?: string | null;
+  url?: string;
+  text?: string;
+}
+
+/** Exa search with page text in one call. ATLAS_EXA_SEARCH_TYPE picks "auto" (default), "fast", or "deep". */
+export async function searchExa(
+  query: string,
+  apiKey: string,
+  limit = 8
+): Promise<ResearchSource[]> {
+  let data: { results?: ExaResult[] };
+  try {
+    const res = await fetch("https://api.exa.ai/search", {
+      method: "POST",
+      signal: AbortSignal.timeout(25_000),
+      headers: { "Content-Type": "application/json", "x-api-key": apiKey },
+      body: JSON.stringify({
+        query,
+        type: process.env.ATLAS_EXA_SEARCH_TYPE || "auto",
+        numResults: limit,
+        contents: { text: { maxCharacters: RAW_CONTENT_MAX_CHARS } },
+      }),
+    });
+    if (!res.ok) return [];
+    data = (await res.json()) as { results?: ExaResult[] };
+  } catch {
+    return [];
+  }
+
+  return (data.results ?? []).slice(0, limit).map((r) => ({
+    title: r.title ?? "",
+    url: r.url ?? "",
+    type: "exa" as const,
+    signal: "exa",
+    snippet: (r.text ?? "").replace(/\s+/g, " ").trim(),
+    query,
+    rank: 0,
+    score: 0,
+  }));
+}
+
+/**
+ * Primary web search. ATLAS_SEARCH_PROVIDER=exa|tavily forces one; otherwise Tavily if its key
+ * is set, then Exa, then the keyless DuckDuckGo scrape.
+ */
+export function searchWeb(query: string, limit: number): Promise<ResearchSource[]> {
+  const tavilyKey = process.env.TAVILY_API_KEY;
+  const exaKey = process.env.EXA_API_KEY;
+  const provider = process.env.ATLAS_SEARCH_PROVIDER;
+  if (provider === "exa" && exaKey) return searchExa(query, exaKey, limit);
+  if (tavilyKey) return searchTavily(query, tavilyKey, limit);
+  if (exaKey) return searchExa(query, exaKey, limit);
+  return searchDuckDuckGo(query, limit);
+}
+
+/** SEC asks for a contact in the User-Agent; set SEC_USER_AGENT="AppName contact@example.com". */
+const SEC_USER_AGENT = process.env.SEC_USER_AGENT || "AtlasIQ/1.0 research";
+
 // ─── Page Text Fetcher ────────────────────────────────────────────────────────
 
 export async function fetchPageText(url: string): Promise<string> {
@@ -231,7 +293,7 @@ export async function searchEdgar(
     const res = await fetch(url, {
       signal: AbortSignal.timeout(10_000),
       headers: {
-        "User-Agent": "AtlasIQ/1.0 (blakehenkel24@gmail.com)",
+        "User-Agent": SEC_USER_AGENT,
         Accept: "application/json",
       },
     });
@@ -297,7 +359,7 @@ export async function searchEdgarCompany(
     const res = await fetch(url, {
       signal: AbortSignal.timeout(10_000),
       headers: {
-        "User-Agent": "AtlasIQ/1.0 (blakehenkel24@gmail.com)",
+        "User-Agent": SEC_USER_AGENT,
         Accept: "application/json",
       },
     });
@@ -409,9 +471,9 @@ export async function gatherSources(
   // Primary search: Tavily (preferred) or DuckDuckGo
   const primaryResults = await Promise.all(
     queries.map((q) =>
-      tavilyApiKey
+      tavilyApiKey && process.env.ATLAS_SEARCH_PROVIDER !== "exa"
         ? searchTavily(q, tavilyApiKey, searchLimit)
-        : searchDuckDuckGo(q, searchLimit)
+        : searchWeb(q, searchLimit)
     )
   );
 

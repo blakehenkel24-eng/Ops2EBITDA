@@ -56,7 +56,7 @@ export function scoreSource(source: ResearchSource): number {
   // Source type bonuses
   if (source.type === "registry") score += 15;
   if (source.signal === "sec-edgar") score += 10;
-  if (source.type === "tavily") score += 8;
+  if (source.type === "tavily" || source.type === "exa") score += 8;
 
   // Placeholder penalty
   if (source.type === "placeholder") score -= 100;

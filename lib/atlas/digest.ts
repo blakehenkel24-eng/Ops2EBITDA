@@ -1,10 +1,13 @@
 import { extractText, getDocumentProxy } from "unpdf";
 import { generateText } from "ai";
 import { getAtlasModel } from "@/lib/atlas/llm";
+import { ocrPdfToMarkdown } from "@/lib/atlas/pdf-ocr";
 
 const MAX_CHARS = 120_000;
 
 export async function extractPdfText(bytes: Uint8Array): Promise<string> {
+  const ocr = await ocrPdfToMarkdown(bytes);
+  if (ocr) return ocr;
   const pdf = await getDocumentProxy(bytes);
   const { text } = await extractText(pdf, { mergePages: false });
   return (Array.isArray(text) ? text.join("\n") : text).trim();
@@ -19,7 +22,8 @@ export async function digestDocumentText(docType: string, raw: string): Promise<
   const instruction =
     PROMPT_BY_TYPE[docType] ??
     "Extract a terse, quantitative factual digest of this deal document for a PE deal team.";
-  const clipped = raw.slice(0, MAX_CHARS);
+  let clipped = raw.slice(0, MAX_CHARS);
+  if (raw.length > MAX_CHARS) clipped = clipped.slice(0, Math.max(clipped.lastIndexOf("\n"), 0) || MAX_CHARS); // don't cut mid table row
   const { text } = await generateText({
     model: getAtlasModel(),
     temperature: 0.2,

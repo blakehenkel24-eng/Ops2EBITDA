@@ -3,7 +3,7 @@ export type ResearchMode = "market" | "company" | "chat";
 export interface ResearchSource {
   title: string;
   url: string;
-  type: "web" | "tavily" | "registry" | "placeholder";
+  type: "web" | "tavily" | "exa" | "registry" | "placeholder";
   signal: string;
   snippet: string;
   query: string;
