@@ -1,211 +1,209 @@
 "use client";
 
-import type { ProgressStage } from "./AtlasChat";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import {
+  STAGE_CATALOGUE,
+  estimateRemaining,
+  formatCounts,
+  formatElapsed,
+  formatEta,
+  isTerminal,
+  progressFraction,
+  stageTimeline,
+  type ResearchRun,
+  type RunCounts,
+  type StageView,
+} from "@/lib/atlas/research-run";
+import type { RunConnection } from "@/lib/atlas/research-run-client";
+import { BridgeMark } from "@/components/icons";
 
-interface AtlasResearchProgressProps {
-  visible: boolean;
-  mode?: string;
-  stages?: ProgressStage[];
-  isComposing?: boolean;
-  isFadingOut?: boolean;
-}
-
-export function AtlasResearchProgress({
-  visible,
-  mode,
-  stages,
-  isComposing,
-  isFadingOut,
-}: AtlasResearchProgressProps) {
+/**
+ * Chat answers before the first word: one quiet status line ("Checking the operating library…",
+ * then "Writing…") behind a small cobalt bridge mark. It is replaced by the answer text, which
+ * carries its own caret.
+ */
+export function AtlasResearchProgress({ visible, label = "Checking the operating library…" }: { visible: boolean; label?: string }) {
   if (!visible) return null;
-
-  const isReport = mode === "market" || mode === "company";
-
-  // Live stages from server
-  if (isReport && stages && stages.length > 0) {
-    const doneCount = stages.filter((s) => s.status === "done").length;
-    const total = stages.length;
-    const pct = Math.round((doneCount / Math.max(total, 1)) * 100);
-
-    return (
-      <div className={`mb-6 ${isFadingOut ? "atlas-progress-fadeout" : "animate-in fade-in duration-300"}`}>
-        <div className="flex gap-3">
-          {/* AI icon */}
-          <div className="atlas-ai-icon mt-0.5 shrink-0">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 2L2 7l10 5 10-5-10-5z" />
-              <path d="M2 17l10 5 10-5" />
-              <path d="M2 12l10 5 10-5" />
-            </svg>
-          </div>
-
-          <div className="min-w-0 flex-1 max-w-md">
-            {/* Live stage list */}
-            <div className="space-y-2">
-              {stages.map((stage) => (
-                <div
-                  key={stage.id}
-                  className={`flex items-center gap-2.5 text-[13px] font-geist transition-all duration-300 ${
-                    stage.status === "done"
-                      ? "text-stone/45"
-                      : "text-ink/80"
-                  }`}
-                >
-                  <span className="w-4 flex justify-center shrink-0">
-                    {stage.status === "done" ? (
-                      <CheckMark />
-                    ) : (
-                      <Spinner />
-                    )}
-                  </span>
-                  {stage.label}
-                </div>
-              ))}
-            </div>
-
-            {/* Progress bar */}
-            <div className="mt-3 h-[3px] bg-[oklch(94%_0.006_240)] rounded-full overflow-hidden">
-              <div
-                className="h-full bg-accent/40 rounded-full transition-all duration-700 ease-out"
-                style={{ width: `${pct}%` }}
-              />
-            </div>
-
-            {/* Document composing skeleton */}
-            {isComposing && <DocumentComposingSkeleton />}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Report mode waiting for first event
-  if (isReport) {
-    return (
-      <div className="mb-6 animate-in fade-in duration-300">
-        <div className="flex gap-3">
-          <div className="atlas-ai-icon mt-0.5 shrink-0">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 2L2 7l10 5 10-5-10-5z" />
-              <path d="M2 17l10 5 10-5" />
-              <path d="M2 12l10 5 10-5" />
-            </svg>
-          </div>
-          <div className="min-w-0 flex-1 max-w-md">
-            <div className="flex items-center gap-2.5 text-[13px] font-geist text-ink/80">
-              <span className="w-4 flex justify-center shrink-0">
-                <Spinner />
-              </span>
-              Initializing research pipeline...
-            </div>
-            <div className="mt-3 h-[3px] bg-[oklch(94%_0.006_240)] rounded-full overflow-hidden">
-              <div className="h-full bg-accent/20 rounded-full w-[5%]" />
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Chat mode: shimmer dots
   return (
-    <div className="flex gap-3 mb-6 animate-in fade-in duration-300">
-      <div className="atlas-ai-icon mt-0.5 shrink-0">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 2L2 7l10 5 10-5-10-5z" />
-          <path d="M2 17l10 5 10-5" />
-          <path d="M2 12l10 5 10-5" />
-        </svg>
-      </div>
-      <div className="flex items-center gap-1 pt-1.5">
-        <span className="atlas-streaming-dot inline-block w-1.5 h-1.5 rounded-full bg-accent/50" />
-        <span className="atlas-streaming-dot inline-block w-1.5 h-1.5 rounded-full bg-accent/50 [animation-delay:200ms]" />
-        <span className="atlas-streaming-dot inline-block w-1.5 h-1.5 rounded-full bg-accent/50 [animation-delay:400ms]" />
-      </div>
+    <div className="chat-status" role="status" aria-live="polite">
+      <BridgeMark size={12} className="chat-status__glyph" aria-hidden="true" />
+      <span className="chat-status__label">{label}</span>
     </div>
   );
 }
 
-function CheckMark() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="text-accent/60">
-      <path
-        d="M2.5 6.5L5 9L9.5 3.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+function useNow(active: boolean) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!active) return;
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [active]);
+  return now;
 }
 
-function Spinner() {
+const HEADLINE: Record<ResearchRun["status"], string> = {
+  queued: "Starting the report",
+  running: "Building the report",
+  done: "Report ready",
+  failed: "The report stopped",
+  canceled: "Report canceled",
+};
+
+/**
+ * A report run in progress: elapsed time, an ETA range, running counts, and the stage timeline.
+ * Everything here is rebuilt from the run's event stream, so it reads the same after a reload.
+ */
+export function AtlasRunProgress({
+  run,
+  connection,
+  onCancel,
+  canceling,
+  fullPageHref,
+  notify,
+  onRequestNotify,
+}: {
+  run: ResearchRun;
+  connection: RunConnection;
+  onCancel?: () => void;
+  canceling?: boolean;
+  /** Embedded chat: where to follow the run full page. */
+  fullPageHref?: string;
+  /** Browser notification state for "Notify me"; omit to hide the option. */
+  notify?: "default" | "granted" | "denied" | "unsupported";
+  onRequestNotify?: () => void;
+}) {
+  const running = !isTerminal(run.status);
+  const now = useNow(running);
+  const end = running ? now : Math.max(run.updatedAt, run.createdAt);
+  const elapsed = formatElapsed(end - run.createdAt);
+  const eta = running ? formatEta(estimateRemaining(run, now)) : "";
+  const counts = formatCounts(run.counts);
+  const voice = runVoice(run.counts);
+  const timeline = stageTimeline(run);
+  const fraction = progressFraction(run, now);
+  const modeLabel = run.mode === "market" ? "Market research" : "Company research";
+
   return (
-    <svg
-      width="12"
-      height="12"
-      viewBox="0 0 12 12"
-      fill="none"
-      className="text-accent animate-spin"
-    >
-      <circle
-        cx="6"
-        cy="6"
-        r="4"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeDasharray="18"
-        strokeDashoffset="5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function DocumentComposingSkeleton() {
-  return (
-    <div className="mt-5 atlas-doc-skeleton animate-in fade-in duration-500">
-      <div className="rounded-xl border border-line/30 bg-[oklch(99.5%_0.002_240)] p-5 shadow-[0_1px_4px_oklch(31%_0.038_248_/_0.06)]">
-        {/* Title line */}
-        <div className="atlas-skeleton-line h-4 w-3/5 rounded bg-[oklch(92%_0.008_240)] mb-4" />
-
-        {/* Section heading */}
-        <div className="atlas-skeleton-line h-3 w-2/5 rounded bg-[oklch(90%_0.012_248)] mb-3" style={{ animationDelay: "0.3s" }} />
-
-        {/* Body lines */}
-        <div className="space-y-2 mb-4">
-          <div className="atlas-skeleton-line h-2.5 w-full rounded bg-[oklch(94%_0.006_240)]" style={{ animationDelay: "0.5s" }} />
-          <div className="atlas-skeleton-line h-2.5 w-11/12 rounded bg-[oklch(94%_0.006_240)]" style={{ animationDelay: "0.7s" }} />
-          <div className="atlas-skeleton-line h-2.5 w-4/5 rounded bg-[oklch(94%_0.006_240)]" style={{ animationDelay: "0.9s" }} />
+    <section className="atlas-run" aria-label={`${modeLabel}: ${run.subject}`}>
+      <header className="atlas-run__head">
+        <div className="min-w-0">
+          <p className="atlas-run__title">
+            {HEADLINE[run.status]}
+            {run.subject && <span className="atlas-run__subject"> {run.subject}</span>}
+          </p>
+          <p className="atlas-run__meta" aria-live="off">
+            <span className="atlas-run__num">{elapsed}</span> {running ? "elapsed" : "total"}
+            {eta && <> · {eta}</>}
+            {counts && !voice && <> · {counts}</>}
+          </p>
+          {voice && <p className="atlas-run__voice">{voice}</p>}
         </div>
+        {running && onCancel && (
+          <button type="button" className="atlas-run__cancel" onClick={onCancel} disabled={canceling}>
+            {canceling ? "Canceling…" : "Cancel"}
+          </button>
+        )}
+      </header>
 
-        {/* Another section */}
-        <div className="atlas-skeleton-line h-3 w-1/3 rounded bg-[oklch(90%_0.012_248)] mb-3" style={{ animationDelay: "1.2s" }} />
-        <div className="space-y-2 mb-4">
-          <div className="atlas-skeleton-line h-2.5 w-full rounded bg-[oklch(94%_0.006_240)]" style={{ animationDelay: "1.4s" }} />
-          <div className="atlas-skeleton-line h-2.5 w-10/12 rounded bg-[oklch(94%_0.006_240)]" style={{ animationDelay: "1.6s" }} />
-          <div className="atlas-skeleton-line h-2.5 w-3/4 rounded bg-[oklch(94%_0.006_240)]" style={{ animationDelay: "1.8s" }} />
-          <div className="atlas-skeleton-line h-2.5 w-5/6 rounded bg-[oklch(94%_0.006_240)]" style={{ animationDelay: "2.0s" }} />
-        </div>
+      {running && (
+        <p className="atlas-run__note atlas-run__leave">
+          You can leave this page; the report keeps running.{" "}
+          {fullPageHref ? (
+            <Link href={fullPageHref}>Follow it full page</Link>
+          ) : (
+            "It stays in History."
+          )}
+          {notify === "default" && onRequestNotify && (
+            <>
+              {" "}
+              <button type="button" className="atlas-run__link" onClick={onRequestNotify}>
+                Notify me when it is ready
+              </button>
+            </>
+          )}
+          {notify === "granted" && <> You will get a notification when it is ready.</>}
+        </p>
+      )}
 
-        {/* Table placeholder */}
-        <div className="atlas-skeleton-line h-3 w-1/4 rounded bg-[oklch(90%_0.012_248)] mb-2" style={{ animationDelay: "2.3s" }} />
-        <div className="rounded-lg border border-line/20 overflow-hidden" style={{ animationDelay: "2.5s" }}>
-          <div className="flex gap-2 p-2 bg-[oklch(96%_0.006_240)]">
-            <div className="atlas-skeleton-line h-2 w-1/4 rounded bg-[oklch(90%_0.008_242)]" />
-            <div className="atlas-skeleton-line h-2 w-1/4 rounded bg-[oklch(90%_0.008_242)]" />
-            <div className="atlas-skeleton-line h-2 w-1/4 rounded bg-[oklch(90%_0.008_242)]" />
-          </div>
-          {[0, 1, 2].map((row) => (
-            <div key={row} className="flex gap-2 p-2 border-t border-line/10">
-              <div className="atlas-skeleton-line h-2 w-1/4 rounded bg-[oklch(94%_0.005_240)]" style={{ animationDelay: `${2.7 + row * 0.2}s` }} />
-              <div className="atlas-skeleton-line h-2 w-1/4 rounded bg-[oklch(94%_0.005_240)]" style={{ animationDelay: `${2.8 + row * 0.2}s` }} />
-              <div className="atlas-skeleton-line h-2 w-1/4 rounded bg-[oklch(94%_0.005_240)]" style={{ animationDelay: `${2.9 + row * 0.2}s` }} />
-            </div>
-          ))}
-        </div>
+      {running && (
+        <BridgeProgress stages={timeline} fraction={fraction} />
+      )}
+
+      <ol className="atlas-run__stages">
+        {timeline.map((stage) => {
+          const name = STAGE_CATALOGUE[stage.id]?.label ?? stage.label;
+          const started = stage.status === "active" || stage.status === "done";
+          // Results ("14 verified facts") and live counts ("1 of 3 groups done"), not the stage name again.
+          const detail = started && stage.label !== name && (stage.status === "done" || /\d/.test(stage.label)) ? stage.label : "";
+          const time =
+            stage.status === "done" && "endedAt" in stage && stage.endedAt
+              ? formatElapsed(stage.endedAt - stage.startedAt)
+              : stage.status === "active" && running
+                ? formatElapsed(now - stage.startedAt)
+                : "";
+          return (
+            <li key={stage.id} className={`atlas-run__stage is-${stage.status}`}>
+              <span className="atlas-run__marker" aria-hidden="true" />
+              <span className="atlas-run__stage-name">
+                {name}
+                {detail && <span className="atlas-run__stage-detail">{detail}</span>}
+              </span>
+              <span className="atlas-run__num atlas-run__stage-time">{time}</span>
+              <span className="sr-only">
+                {stage.status === "done" ? "Complete" : stage.status === "active" ? "In progress" : stage.status === "skipped" ? "Skipped" : "Not started"}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+
+      <div aria-live="polite">
+        {connection === "reconnecting" && running && <p className="atlas-run__note">Reconnecting to the run…</p>}
+        {run.status === "failed" && run.error && <p className="atlas-run__error">{run.error}</p>}
       </div>
+    </section>
+  );
+}
+
+const n = (count: number, one: string, many = `${one}s`) => `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
+
+/**
+ * The run's counts as one operator line ("Read 52 sources. Kept 223 verified facts."). Only
+ * numbers the run has reported are used; with none yet, there is no line.
+ */
+function runVoice(counts: RunCounts): string {
+  const lines: string[] = [];
+  if (counts.sources !== undefined) {
+    lines.push(`Read ${n(counts.sources, "source")}.`);
+    if (counts.facts !== undefined) lines.push(`Kept ${n(counts.facts, "verified fact")}.`);
+  } else if (counts.candidates !== undefined) {
+    lines.push(`Found ${n(counts.candidates, "candidate source")}. Reading the best of them.`);
+  }
+  if (counts.gapsFilled) lines.push(`Filled ${n(counts.gapsFilled, "thin section")}.`);
+  if (counts.exhibits) lines.push(`Pulled ${n(counts.exhibits, "data exhibit")}.`);
+  return lines.join(" ");
+}
+
+/**
+ * Run progress drawn as an EBITDA bridge: one bar per stage, stepping up toward the memo. Done
+ * bars are cobalt, the current one breathes, pending ones sit in the line colour.
+ */
+function BridgeProgress({ stages, fraction }: { stages: StageView[]; fraction: number }) {
+  const last = Math.max(1, stages.length - 1);
+  return (
+    <div
+      className="atlas-run__bridge"
+      role="progressbar"
+      aria-label="Report progress"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(fraction * 100)}
+    >
+      {stages.map((stage, i) => (
+        <span key={stage.id} className={`atlas-run__step is-${stage.status}`} style={{ height: `${32 + (68 * i) / last}%` }} />
+      ))}
     </div>
   );
 }

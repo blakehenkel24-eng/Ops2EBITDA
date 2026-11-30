@@ -5,7 +5,7 @@ import type { ResearchSource } from "./types";
 
 export async function searchDuckDuckGo(
   query: string,
-  limit = 4
+  limit = 8
 ): Promise<ResearchSource[]> {
   const url = `https://duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
 
@@ -15,7 +15,7 @@ export async function searchDuckDuckGo(
       signal: AbortSignal.timeout(10_000),
       headers: {
         "User-Agent":
-          "Mozilla/5.0 (compatible; AtlasIQ/1.0; research-bot)",
+          "Mozilla/5.0 (compatible; Bridge/1.0; research-bot)",
       },
     });
     if (!res.ok) return [];
@@ -70,6 +70,8 @@ interface TavilyResult {
   title: string;
   url: string;
   content: string;
+  raw_content?: string | null;
+  published_date?: string;
   score?: number;
 }
 
@@ -77,11 +79,17 @@ interface TavilyResponse {
   results?: TavilyResult[];
 }
 
+const RAW_CONTENT_MAX_CHARS = 20000;
+const NEWS_QUERY_PATTERN = /acquisition|M&A|press release|news|sponsor|private equity|funding/i;
+
 export async function searchTavily(
   query: string,
   apiKey: string,
-  limit = 4
+  limit = 8
 ): Promise<ResearchSource[]> {
+  // Deal and news queries want fresh results; everything else is general web.
+  const topic = NEWS_QUERY_PATTERN.test(query) ? "news" : "general";
+
   let data: TavilyResponse;
   try {
     const res = await fetch("https://api.tavily.com/search", {
@@ -96,7 +104,10 @@ export async function searchTavily(
         max_results: limit,
         search_depth: "advanced",
         include_answer: false,
-        include_raw_content: false,
+        // Full page text from Tavily avoids a second fetch (and most scraper blocks).
+        include_raw_content: "markdown",
+        topic,
+        ...(topic === "news" ? { days: 365 } : {}),
       }),
     });
     if (!res.ok) return [];
@@ -110,12 +121,80 @@ export async function searchTavily(
     url: r.url ?? "",
     type: "tavily" as const,
     signal: "tavily",
-    snippet: r.content ?? "",
+    snippet: pickTavilyText(r),
     query,
     rank: 0,
     score: 0,
   }));
 }
+
+function pickTavilyText(result: TavilyResult): string {
+  const summary = result.content ?? "";
+  const raw = (result.raw_content ?? "").replace(/\s+/g, " ").trim();
+  return raw.length > summary.length ? raw.slice(0, RAW_CONTENT_MAX_CHARS) : summary;
+}
+
+// ─── Exa REST Adapter ─────────────────────────────────────────────────────────
+
+interface ExaResult {
+  title?: string | null;
+  url?: string;
+  text?: string;
+}
+
+/** Exa search with page text in one call. ATLAS_EXA_SEARCH_TYPE picks "auto" (default), "fast", or "deep". */
+export async function searchExa(
+  query: string,
+  apiKey: string,
+  limit = 8
+): Promise<ResearchSource[]> {
+  let data: { results?: ExaResult[] };
+  try {
+    const res = await fetch("https://api.exa.ai/search", {
+      method: "POST",
+      signal: AbortSignal.timeout(25_000),
+      headers: { "Content-Type": "application/json", "x-api-key": apiKey },
+      body: JSON.stringify({
+        query,
+        type: process.env.ATLAS_EXA_SEARCH_TYPE || "auto",
+        numResults: limit,
+        contents: { text: { maxCharacters: RAW_CONTENT_MAX_CHARS } },
+      }),
+    });
+    if (!res.ok) return [];
+    data = (await res.json()) as { results?: ExaResult[] };
+  } catch {
+    return [];
+  }
+
+  return (data.results ?? []).slice(0, limit).map((r) => ({
+    title: r.title ?? "",
+    url: r.url ?? "",
+    type: "exa" as const,
+    signal: "exa",
+    snippet: (r.text ?? "").replace(/\s+/g, " ").trim(),
+    query,
+    rank: 0,
+    score: 0,
+  }));
+}
+
+/**
+ * Primary web search. ATLAS_SEARCH_PROVIDER=exa|tavily forces one; otherwise Tavily if its key
+ * is set, then Exa, then the keyless DuckDuckGo scrape.
+ */
+export function searchWeb(query: string, limit: number): Promise<ResearchSource[]> {
+  const tavilyKey = process.env.TAVILY_API_KEY;
+  const exaKey = process.env.EXA_API_KEY;
+  const provider = process.env.ATLAS_SEARCH_PROVIDER;
+  if (provider === "exa" && exaKey) return searchExa(query, exaKey, limit);
+  if (tavilyKey) return searchTavily(query, tavilyKey, limit);
+  if (exaKey) return searchExa(query, exaKey, limit);
+  return searchDuckDuckGo(query, limit);
+}
+
+/** SEC asks for a contact in the User-Agent; set SEC_USER_AGENT="AppName contact@example.com". */
+const SEC_USER_AGENT = process.env.SEC_USER_AGENT || "AtlasIQ/1.0 research";
 
 // ─── Page Text Fetcher ────────────────────────────────────────────────────────
 
@@ -173,7 +252,8 @@ export async function fetchPageText(url: string): Promise<string> {
     text = $("body").text().replace(/\s+/g, " ").trim();
   }
 
-  return text.slice(0, 8000);
+  // Keep more than the digest needs; selectRelevantExcerpt picks the useful passages.
+  return text.slice(0, 20000);
 }
 
 // ─── SEC EDGAR Full-Text Search ──────────────────────────────────────────────
@@ -213,7 +293,7 @@ export async function searchEdgar(
     const res = await fetch(url, {
       signal: AbortSignal.timeout(10_000),
       headers: {
-        "User-Agent": "AtlasIQ/1.0 (blakehenkel24@gmail.com)",
+        "User-Agent": SEC_USER_AGENT,
         Accept: "application/json",
       },
     });
@@ -279,7 +359,7 @@ export async function searchEdgarCompany(
     const res = await fetch(url, {
       signal: AbortSignal.timeout(10_000),
       headers: {
-        "User-Agent": "AtlasIQ/1.0 (blakehenkel24@gmail.com)",
+        "User-Agent": SEC_USER_AGENT,
         Accept: "application/json",
       },
     });
@@ -333,12 +413,20 @@ export async function searchEdgarCompany(
 export function getMarketQueries(market: string): string[] {
   return [
     `${market} market size growth CAGR forecast segments customer end markets`,
+    `${market} total addressable market TAM penetration whitespace`,
     `${market} value chain business model margins cost structure`,
     `${market} industry KPIs EBITDA margin gross margin benchmarks`,
     `${market} valuation multiples EV EBITDA transaction multiples public comps`,
     `${market} demand drivers regulation trends cyclicality`,
+    `${market} trade association industry report statistics`,
+    `${market} regulatory compliance OSHA FDA USDA EPA state requirements`,
     `${market} leading companies competitors market share`,
+    `${market} public companies annual report 10-K competitors`,
     `${market} private equity acquisitions M&A sponsor-backed companies`,
+    `${market} market fragmentation regional providers consolidation roll-up`,
+    `${market} customer concentration contract renewal outsourcing trends`,
+    `${market} labor costs wage inflation retention utilization`,
+    `${market} pricing margin pressure input costs`,
     `${market} unit economics capex working capital retention churn utilization`,
   ];
 }
@@ -346,41 +434,58 @@ export function getMarketQueries(market: string): string[] {
 export function getCompanyQueries(company: string): string[] {
   return [
     `${company} company overview products services customers`,
+    `${company} official website services locations leadership`,
     `${company} competitors market positioning alternatives`,
     `${company} ownership funding investors acquisition private equity`,
+    `${company} parent company sponsor investor acquisition press release`,
     `${company} revenue growth employees locations leadership`,
+    `${company} LinkedIn employees locations management`,
     `${company} customer reviews case studies contracts partnerships`,
+    `${company} news press release expansion acquisition partnership`,
     `${company} industry market size growth drivers end markets`,
-    `${company} risks lawsuits regulation complaints`,
+    `${company} regulatory compliance OSHA FDA USDA EPA violations`,
+    `${company} lawsuits complaints safety violations enforcement`,
+    `${company} jobs hiring wages operations locations`,
     `${company} platform add-on acquisition sponsor fit`,
   ];
 }
 
 // ─── Gather Sources ───────────────────────────────────────────────────────────
 
+export interface GatherSourcesOptions {
+  searchLimit?: number;
+  edgarQueryLimit?: number;
+  edgarResultLimit?: number;
+}
+
 export async function gatherSources(
   queries: string[],
   tavilyApiKey?: string,
-  mode?: "market" | "company" | "chat"
+  mode?: "market" | "company" | "chat",
+  options: GatherSourcesOptions = {}
 ): Promise<ResearchSource[]> {
+  const searchLimit = options.searchLimit ?? 8;
+  const edgarQueryLimit = options.edgarQueryLimit ?? 5;
+  const edgarResultLimit = options.edgarResultLimit ?? 4;
+
   // Primary search: Tavily (preferred) or DuckDuckGo
   const primaryResults = await Promise.all(
     queries.map((q) =>
-      tavilyApiKey
-        ? searchTavily(q, tavilyApiKey)
-        : searchDuckDuckGo(q)
+      tavilyApiKey && process.env.ATLAS_SEARCH_PROVIDER !== "exa"
+        ? searchTavily(q, tavilyApiKey, searchLimit)
+        : searchWeb(q, searchLimit)
     )
   );
 
   // SEC EDGAR: run sector/company-relevant queries in parallel
   const edgarQueries = queries
     .filter((q) =>
-      /market size|revenue|margin|growth|M&A|acquisition|competitor/i.test(q)
+      /market size|tam|revenue|margin|growth|M&A|acquisition|competitor|public companies|10-K|valuation/i.test(q)
     )
-    .slice(0, 3);
+    .slice(0, edgarQueryLimit);
 
   const edgarResults = await Promise.all(
-    edgarQueries.map((q) => searchEdgar(q, 3))
+    edgarQueries.map((q) => searchEdgar(q, edgarResultLimit))
   );
 
   const flat = [...primaryResults.flat(), ...edgarResults.flat()];

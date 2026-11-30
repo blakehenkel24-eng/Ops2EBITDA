@@ -11,26 +11,26 @@ export const metadata: Metadata = {
 
 export default function AIGuardrailsPage() {
   return (
-    <div>
+    <div className="wrap pb-[var(--section-gap-s)]">
       <PageHeader
         eyebrow="AI for PE Professionals"
-        title="Guardrails and data security."
-        summary="How PE teams can use enterprise AI confidently: rely on provider privacy and retention controls, configure admin settings, use basic data hygiene, and cover AI use in legal language."
+        title="Enterprise AI is safe for deal work once the admin settings are right."
+        summary="Rely on the provider's privacy and retention controls, set the admin settings, keep basic data hygiene, and cover AI use in your legal language."
       />
 
       <AIPillarNav />
 
-      <section className="border-y border-line/80 py-8">
-        <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
+      <section className="prose-row">
+        <div className="split">
           <div>
-            <p className="font-mono-label text-accent">The practical answer</p>
-            <h2 className="mt-3 max-w-2xl font-newsreader text-3xl text-ink">
+            <h2>
               Enterprise AI is built for this. The firm just needs basic
               operating hygiene.
             </h2>
           </div>
-          <div className="space-y-4 text-sm leading-7 text-stone font-geist">
+          <div className="prose">
             <p>
+              <strong className="font-medium text-ink">The practical answer.</strong>{" "}
               Claude, ChatGPT, Gemini, Microsoft Copilot, and the other major
               enterprise AI platforms already have business privacy, security,
               retention, and data-use policies in place. If the firm is using an
@@ -48,17 +48,17 @@ export default function AIGuardrailsPage() {
         </div>
       </section>
 
-      <section className="mt-8 border-y border-line/80 py-8">
-        <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
+      <section className="prose-row">
+        <div className="split">
           <div>
-            <p className="font-mono-label text-accent">Admin procedure</p>
-            <h2 className="mt-3 font-newsreader text-3xl text-ink">
-              Major enterprise AI providers already have robust retention and
+            <h2>
+              Major enterprise AI providers already have retention and
               privacy controls in place.
             </h2>
           </div>
-          <div className="space-y-4 text-sm leading-7 text-stone font-geist">
+          <div className="prose">
             <p>
+              <strong className="font-medium text-ink">Admin procedure.</strong>{" "}
               A PE firm does not need to turn AI adoption into a legal project
               every time someone wants to use Claude or ChatGPT. It needs a
               named admin owner for each approved workspace and a simple
@@ -76,32 +76,32 @@ export default function AIGuardrailsPage() {
         </div>
       </section>
 
-      <section className="mt-8 grid gap-4 md:grid-cols-2">
+      <section className="prose-row grid gap-4 md:grid-cols-2">
         {guardrailPractices.map((practice) => (
           <article
             key={practice.title}
-            className="border border-line/80 bg-paper p-5"
+            className="rounded-xl border border-line bg-paper p-6"
           >
-            <h2 className="font-newsreader text-2xl text-ink">
+            <h2 className="text-2xl text-ink">
               {practice.title}
             </h2>
-            <p className="mt-3 text-sm leading-7 text-stone font-geist">
+            <p className="mt-3 text-base leading-7 text-ink-2">
               {practice.body}
             </p>
           </article>
         ))}
       </section>
 
-      <section className="mt-8 border-y border-line/80 py-8">
-        <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
+      <section className="prose-row">
+        <div className="split">
           <div>
-            <p className="font-mono-label text-accent">Practical clause topics</p>
-            <h2 className="mt-3 font-newsreader text-3xl text-ink">
+            <h2>
               Legal language should cover the obvious cases.
             </h2>
           </div>
-          <div className="space-y-4 text-sm leading-7 text-stone font-geist">
+          <div className="prose">
             <p>
+              <strong className="font-medium text-ink">Practical clause topics.</strong>{" "}
               This is not legal advice, but the practical checklist is
               straightforward. Engagement letters, NDAs, vendor agreements, and
               portfolio company policies can say that approved enterprise AI

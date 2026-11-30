@@ -1,4 +1,5 @@
 import { MermaidDiagram } from "@/components/MermaidDiagram";
+import { slugify } from "@/lib/format";
 import type {
   AnyContent,
   ArticleSection,
@@ -20,51 +21,76 @@ function fallbackSections(item: AnyContent): ArticleSection[] {
   ];
 }
 
+const PULL_QUOTE_MAX_CHARS = 240;
+
+/**
+ * The operator pull-quote: the first section callout short enough to set large. Callouts are the
+ * briefing's own authored lines, so nothing is invented; the chosen one is not repeated in place.
+ */
+export function pullQuoteOf(sections: ArticleSection[]): { text: string; sectionIndex: number } | null {
+  const index = sections.findIndex((s) => s.callout && s.callout.trim().length <= PULL_QUOTE_MAX_CHARS);
+  return index === -1 ? null : { text: sections[index].callout!.trim(), sectionIndex: index };
+}
+
 function ArticlePage({ item }: { item: AnyContent }) {
   const sections = item.articleSections?.length ? item.articleSections : fallbackSections(item);
+  const pullQuote = pullQuoteOf(sections);
   const diagrams = item.diagrams ?? [];
+  const chapterId = (title: string, index: number) => `${slugify(title)}-${index + 1}`;
 
   return (
-    <article className="reader-article flex flex-col gap-12 xl:gap-16">
-      <div className="reader-article-column relative z-10 mx-auto w-full max-w-[72ch] space-y-16">
+    <article className="reader">
+      <nav className="reader__rail" aria-label="On this page">
+        <h2>On this page</h2>
+        <ol className="reader__toc">
+          {sections.map((section, index) => (
+            <li key={`${section.title}-${index}`}>
+              <a href={`#${chapterId(section.title, index)}`}>{section.title}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <div className="reader__body">
+        {pullQuote ? (
+          <figure className="pull-quote">
+            <blockquote>
+              <p>{pullQuote.text}</p>
+            </blockquote>
+            <figcaption>Operator&apos;s view · {sections[pullQuote.sectionIndex].title}</figcaption>
+          </figure>
+        ) : null}
         {sections.map((section, index) => (
           <section
             key={`${section.title}-${index}`}
-            className="knowledge-article"
+            id={chapterId(section.title, index)}
+            className="chapter knowledge-article"
           >
-            <p className="font-mono-label text-stone mb-2">
-              {String(index + 1).padStart(2, "0")}
-            </p>
-            <h2 className="font-newsreader text-4xl mb-4 text-ink leading-tight">
-              {section.title}
-            </h2>
-            <div className="mt-5 text-base leading-8 text-ink">
+            <h2>{section.title}</h2>
+            <div className="chapter__body">
               {section.body.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
-            {section.callout ? (
-              <div className="mt-8 border border-stone/30 bg-paper p-6 text-lg font-semibold leading-7 text-ink">
-                {section.callout}
-              </div>
+            {section.callout && index !== pullQuote?.sectionIndex ? (
+              <p className="chapter__callout">{section.callout}</p>
             ) : null}
           </section>
         ))}
-      </div>
 
-      {diagrams.length > 0 && (
-        <div className="relative z-10 mx-auto w-full max-w-5xl space-y-16">
-          <hr className="editorial-rule my-8" />
-          {diagrams.map((diagram) => (
-            <MermaidDiagram
-              key={diagram.title}
-              chart={diagram.chart}
-              title={diagram.title}
-              description={diagram.description}
-            />
-          ))}
-        </div>
-      )}
+        {diagrams.length > 0 && (
+          <div className="reader__diagrams">
+            {diagrams.map((diagram) => (
+              <MermaidDiagram
+                key={diagram.title}
+                chart={diagram.chart}
+                title={diagram.title}
+                description={diagram.description}
+              />
+            ))}
+          </div>
+        )}
+      </div>
     </article>
   );
 }
@@ -80,8 +106,6 @@ export function PlaybookDetail({ item }: { item: Playbook }) {
 export function IndustryDetail({ item }: { item: Industry }) {
   return <ArticlePage item={item} />;
 }
-
-
 
 export function KpiDetail({ item }: { item: Kpi }) {
   return <ArticlePage item={item} />;

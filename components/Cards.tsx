@@ -1,12 +1,32 @@
 import Link from "next/link";
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from "@/components/icons";
 import type { Route } from "next";
+import type { AnyContent } from "@/lib/types";
 
 interface CardProps {
   title: string;
-  description: string;
+  description?: string;
   href: string;
   tag?: string;
+  meta?: string;
+  /** Estimated reading time in minutes. */
+  readMinutes?: number;
+}
+
+const WORDS_PER_MINUTE = 230;
+
+/** Reading time from the words a reader actually sees: summary, sections and callouts. */
+export function readMinutes(item: AnyContent) {
+  const text = [
+    item.summary,
+    ...(item.articleSections ?? []).flatMap((section) => [section.title, ...section.body, section.callout ?? ""]),
+  ].join(" ");
+  const words = text.split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / WORDS_PER_MINUTE));
+}
+
+export function readTimeLabel(minutes: number) {
+  return `${minutes} min read`;
 }
 
 export function PageHeader({
@@ -14,99 +34,61 @@ export function PageHeader({
   title,
   summary,
   className = "",
+  issue,
 }: {
   eyebrow: string;
   title: string;
   summary: string;
   className?: string;
+  /** Knowledge base briefings: reading time above the title. */
+  issue?: { readMinutes: number };
 }) {
   return (
-    <header className={`mb-8 max-w-3xl ${className}`}>
-      <div className="page-header-content">
-        <p className="font-mono-label text-stone mb-3">
-          {eyebrow}
+    <header className={`page-head ${className}`}>
+      {issue ? (
+        <p className="page-head__issue">
+          <span>{readTimeLabel(issue.readMinutes)}</span>
         </p>
-        <h1 className="font-newsreader text-4xl leading-tight md:text-5xl text-ink">
-          {title}
-        </h1>
-        <p className="mt-4 text-base leading-7 text-stone font-geist">
-          {summary}
-        </p>
-      </div>
+      ) : null}
+      <h1>{title}</h1>
+      <p className="lead">
+        <strong>{eyebrow}.</strong> {summary}
+      </p>
     </header>
   );
 }
 
-export function ContentCard({ title, description, href, tag }: CardProps) {
+/** One knowledge base tile: an optional distinguishing tag, title and summary, the whole tile a link. */
+export function ContentCard({ title, description, href, tag, meta, readMinutes: minutes }: CardProps) {
   return (
-    <Link href={href as Route} className="group block h-full">
-      <article className="pressable bg-paper border border-line/80 h-full p-6 flex flex-col hover:border-accent/45">
-        {tag && (
-          <span className="font-mono-label text-stone mb-4 block group-hover:text-accent transition-colors">
-            {tag}
+    <li>
+      <Link href={href as Route} className="kb-tile">
+        {tag ? <span className="kb-tile__type">{tag}</span> : null}
+        <span className="kb-tile__title">{title}</span>
+        {description ? <span className="kb-tile__summary">{description}</span> : null}
+        <span className="kb-tile__foot">
+          <span className="kb-tile__go">
+            Open briefing
+            <ArrowRight size={14} strokeWidth={1.8} aria-hidden="true" />
           </span>
-        )}
-        <h3 className="font-newsreader text-2xl mb-3 text-ink group-hover:text-accent transition-colors">
-          {title}
-        </h3>
-        <p className="text-stone text-sm font-geist leading-relaxed flex-1 mb-6">
-          {description}
-        </p>
-        <div className="flex items-center text-accent font-mono-label mt-auto opacity-0 group-hover:opacity-100 transition-opacity">
-          Open briefing <ArrowRight size={14} className="ml-2" strokeWidth={1.5} />
-        </div>
-      </article>
-    </Link>
-  );
-}
-
-export function StatCard({
-  label,
-  value,
-}: {
-  label: string;
-  value: string | number;
-}) {
-  return (
-    <div className="border border-line/80 bg-paper p-4">
-      <p className="font-newsreader text-3xl text-ink">
-        {value}
-      </p>
-      <p className="mt-2 font-mono-label text-stone">
-        {label}
-      </p>
-    </div>
-  );
-}
-
-export function SectionBlock({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="border border-line/80 bg-paper p-6">
-      <h2 className="font-newsreader text-2xl text-ink">{title}</h2>
-      <div className="mt-4 text-sm leading-7 text-stone font-geist">
-        {children}
-      </div>
-    </section>
-  );
-}
-
-export function PillList({ items }: { items: string[] }) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {items.map((item) => (
-        <span
-          key={item}
-          className="border border-line/80 bg-paper px-3 py-1 font-mono-label text-stone"
-        >
-          {item}
+          {meta || minutes ? (
+            <span className="kb-tile__meta">
+              {meta ? <span>{meta}</span> : null}
+              {minutes ? <span>{readTimeLabel(minutes)}</span> : null}
+            </span>
+          ) : null}
         </span>
-      ))}
-    </div>
+      </Link>
+    </li>
   );
+}
+
+export function ContentIndex({
+  children,
+  columns = 3,
+}: {
+  children: React.ReactNode;
+  columns?: 2 | 3;
+}) {
+  return <ul className={`kb-grid kb-grid--${columns}`}>{children}</ul>;
 }

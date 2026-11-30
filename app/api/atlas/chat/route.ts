@@ -1,25 +1,51 @@
-import { streamText } from "ai";
-import { getAtlasModel } from "@/lib/atlas/llm";
+import { chatModel, chatReasoning, streamAtlasText } from "@/lib/atlas/llm";
 import {
-  getSystemPrompt,
-  buildMarketPrompt,
-  buildCompanyPrompt,
-  ATLAS_COMMANDS,
-} from "@/lib/atlas/prompts";
+  createAtlasTextStreamResponse,
+  encodeChatError,
+  encodeChatStatus,
+  stripChatProtocol,
+} from "@/lib/atlas/text-stream";
+import { getSystemPrompt, ATLAS_COMMANDS } from "@/lib/atlas/prompts";
 import { searchOperatingLibrary, buildLibraryContext } from "@/lib/atlas/library";
-import {
-  gatherSources,
-  getMarketQueries,
-  getCompanyQueries,
-  fetchPageText,
-  searchEdgarCompany,
-} from "@/lib/atlas/research";
-import { rankSources, buildSourceDigest } from "@/lib/atlas/scoring";
+import { buildDealContext, isUuid } from "@/lib/atlas/deal";
+import { readRunEvents, startResearchRun } from "@/lib/atlas/research-run-server";
+import { isTerminal, toLegacyChunk } from "@/lib/atlas/research-run";
 
-export const maxDuration = 120;
+export const maxDuration = 300;
 
-// Progress event prefix. The client strips these before displaying text.
-const PROGRESS_PREFIX = "§§P";
+// Context for a chat reply is a nice-to-have; the first word should not wait on a slow lookup.
+const LIBRARY_TIMEOUT_MS = 1_800;
+const DEAL_TIMEOUT_MS = 2_500;
+
+/** Resolve to `fallback` if the lookup fails or takes longer than `ms`. */
+function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(fallback), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      () => {
+        clearTimeout(timer);
+        resolve(fallback);
+      }
+    );
+  });
+}
+
+function toChatErrorMessage(error: unknown): string {
+  const message = error instanceof Error ? error.message : "";
+  if (!message || /fetch failed|network|ECONN|ETIMEDOUT|socket|aborted/i.test(message)) {
+    return "Could not reach the model. Retry in a moment.";
+  }
+  return message;
+}
+
+function getMaxOutputTokens(envName: string, fallback: number) {
+  const value = Number(process.env[envName]);
+  return Number.isFinite(value) && value > 0 ? Math.floor(value) : fallback;
+}
 
 /** Parse `[mode:market]` or `[mode:company]` prefix from message text */
 function parseMode(text: string): { mode: string; clean: string } {
@@ -31,138 +57,71 @@ function parseMode(text: string): { mode: string; clean: string } {
 }
 
 export async function POST(req: Request) {
-  const { messages: rawMessages, mode: bodyMode = "chat" } = await req.json();
+  let body: { messages?: unknown; mode?: string; dealId?: string | null };
+  try {
+    body = await req.json();
+  } catch {
+    return Response.json({ error: "Request body must be valid JSON." }, { status: 400 });
+  }
+  const { messages: rawMessages, mode: bodyMode = "chat", dealId = null } = body;
+  if (!Array.isArray(rawMessages)) {
+    return Response.json({ error: "messages must be an array." }, { status: 400 });
+  }
 
   const messages = rawMessages.map(
     (m: { role: string; content?: string; parts?: { type: string; text: string }[] }) => ({
       role: m.role,
-      content:
+      content: stripChatProtocol(
         m.content ??
-        (m.parts
-          ?.filter((p: { type: string }) => p.type === "text")
-          .map((p: { text: string }) => p.text)
-          .join("") || ""),
+          (m.parts
+            ?.filter((p: { type: string }) => p.type === "text")
+            .map((p: { text: string }) => p.text)
+            .join("") || "")
+      ),
     })
   );
 
   const lastMessage = messages[messages.length - 1]?.content || "";
   const { mode: parsedMode, clean: cleanQuery } = parseMode(lastMessage);
   const mode = parsedMode !== "chat" ? parsedMode : bodyMode;
-  const isReport = mode === "market" || mode === "company";
 
   if (parsedMode !== "chat") {
     messages[messages.length - 1].content = cleanQuery;
   }
 
-  const command = ATLAS_COMMANDS.find(
-    (cmd) => cleanQuery.startsWith(`/${cmd.name}`)
-  );
-
-  let systemPrompt = getSystemPrompt(mode as "market" | "company" | "chat");
-
-  if (command) {
-    systemPrompt += `\n\nThe user has invoked the ${command.label} command. ${command.prompt} Use the conversation context to generate the requested output.`;
-  }
-
-  // ── Report mode: full research pipeline with live progress ─────────
-  if (isReport) {
+  // ── Report mode: a durable run, replayed here in the legacy text protocol ──
+  // ("§§P{json}" progress lines, one "§§S[json]" sources line, then the memo). The app now starts
+  // reports through /api/atlas/runs; this path stays for scripts/eval-live.mjs and other callers.
+  // Disconnecting does not stop the run; it keeps going and is listed in the sidebar.
+  if (mode === "market" || mode === "company") {
+    const run = await startResearchRun({
+      mode,
+      subject: cleanQuery,
+      dealId: typeof dealId === "string" && isUuid(dealId) ? dealId : null,
+      history: messages.slice(0, -1),
+    });
     const encoder = new TextEncoder();
-
-    const stream = new ReadableStream({
-      async start(controller) {
-        const emit = (stage: string, label: string, status: "active" | "done") => {
-          controller.enqueue(
-            encoder.encode(`${PROGRESS_PREFIX}${JSON.stringify({ stage, label, status })}\n`)
-          );
-        };
-
+    const reader = readRunEvents(run.id).getReader();
+    const stream = new ReadableStream<Uint8Array>({
+      async pull(controller) {
         try {
-          // 1. Search queries
-          emit("search_plan", "Building search plan", "active");
-          const queries =
-            mode === "market"
-              ? getMarketQueries(cleanQuery)
-              : getCompanyQueries(cleanQuery);
-          emit("search_plan", `${queries.length} targeted queries`, "done");
-
-          // 2. Gather sources (web + SEC EDGAR)
-          emit("source_gathering", "Searching the web and SEC filings", "active");
-          const tavilyKey = process.env.TAVILY_API_KEY;
-          const [webSources, edgarCompanySources] = await Promise.all([
-            gatherSources(queries, tavilyKey, mode as "market" | "company"),
-            mode === "company"
-              ? searchEdgarCompany(cleanQuery, 3)
-              : Promise.resolve([]),
-          ]);
-          const rawSources = [...webSources, ...edgarCompanySources];
-          emit("source_gathering", `${rawSources.length} sources found`, "done");
-
-          // 3. Enrich source content
-          emit("page_extraction", "Extracting source content", "active");
-          const enriched = await Promise.all(
-            rawSources.slice(0, 16).map(async (source) => {
-              if (source.snippet.length < 600 && source.url) {
-                const pageText = await fetchPageText(source.url);
-                if (pageText.length > source.snippet.length) {
-                  return { ...source, snippet: pageText };
-                }
-              }
-              return source;
-            })
-          );
-          emit("page_extraction", `${enriched.length} pages processed`, "done");
-
-          // 4. Score and rank
-          emit("source_ranking", "Ranking and scoring sources", "active");
-          const ranked = rankSources(enriched);
-          const sourceDigest = buildSourceDigest(ranked);
-          const sourceCount = ranked.filter((s) => s.type !== "placeholder").length;
-          emit("source_ranking", `${sourceCount} sources ranked`, "done");
-
-          // 5. Operating library
-          emit("operating_library", "Checking operating library", "active");
-          const libraryChunks = await searchOperatingLibrary(cleanQuery, 8);
-          const libraryContext = buildLibraryContext(libraryChunks);
-          let fullDigest = sourceDigest;
-          if (libraryContext) {
-            fullDigest += `\n\nOperating library context (private, do not cite as a source):\n${libraryContext}`;
-          }
-          emit(
-            "operating_library",
-            libraryChunks.length > 0
-              ? `${libraryChunks.length} operating insights`
-              : "No matches found",
-            "done"
-          );
-
-          // 6. Synthesis
-          emit("synthesis", "Writing source-backed memo", "active");
-          const reportPrompt =
-            mode === "market"
-              ? buildMarketPrompt(cleanQuery, fullDigest, sourceCount)
-              : buildCompanyPrompt(cleanQuery, fullDigest, sourceCount);
-
-          messages[messages.length - 1].content = reportPrompt;
-
-          const result = streamText({
-            model: getAtlasModel(),
-            system: systemPrompt,
-            messages,
-            temperature: 0.3,
-            maxOutputTokens: 16000,
-          });
-
-          // Stream LLM text. No final progress emit after this.
-          // (client exits progress mode when LLM text starts)
-          for await (const chunk of result.textStream) {
-            controller.enqueue(encoder.encode(chunk));
+          const { done, value } = await reader.read();
+          if (done) return controller.close();
+          const chunk = toLegacyChunk(value);
+          if (chunk) controller.enqueue(encoder.encode(chunk));
+          if (value.type === "status" && isTerminal(value.status)) {
+            await reader.cancel().catch(() => {});
+            controller.close();
           }
         } catch (err) {
-          const msg = err instanceof Error ? err.message : "Unknown error";
-          controller.enqueue(encoder.encode(`\n\nResearch pipeline error: ${msg}`));
-        } finally {
+          controller.enqueue(
+            encoder.encode(`\n\nResearch pipeline error: ${err instanceof Error ? err.message : "stream lost"}`)
+          );
           controller.close();
         }
+      },
+      cancel() {
+        return reader.cancel().catch(() => {});
       },
     });
 
@@ -171,24 +130,65 @@ export async function POST(req: Request) {
         "Content-Type": "text/plain; charset=utf-8",
         "Cache-Control": "no-cache",
         "X-Atlas-Mode": mode,
+        "X-Atlas-Run-Id": run.id,
       },
     });
   }
 
   // ── Chat mode ──────────────────────────────────────────────────────
-  const libraryChunks = await searchOperatingLibrary(cleanQuery, 4);
-  const libraryContext = buildLibraryContext(libraryChunks);
-  if (libraryContext) {
-    systemPrompt += `\n\n${libraryContext}`;
+  const command = ATLAS_COMMANDS.find((cmd) => cleanQuery.startsWith(`/${cmd.name}`));
+  let systemPrompt = getSystemPrompt(mode as "market" | "company" | "chat");
+  if (command) {
+    systemPrompt += `\n\nThe user has invoked the ${command.label} command. ${command.prompt} Use the conversation context to generate the requested output.`;
   }
 
-  const result = streamText({
-    model: getAtlasModel(),
-    system: systemPrompt,
-    messages,
-    temperature: 0.2,
-    maxOutputTokens: 8000,
-  });
+  const validDealId = typeof dealId === "string" && isUuid(dealId) ? dealId : null;
 
-  return result.toTextStreamResponse();
+  // The response starts at once with a status line; context lookups run in parallel, capped, and
+  // then the model streams. Reasoning is off for chat by default (see chatReasoning).
+  async function* chatStream(): AsyncGenerator<string> {
+    yield encodeChatStatus({
+      phase: "context",
+      label: validDealId ? "Reading the deal room and operating library…" : "Checking the operating library…",
+    });
+
+    const [libraryChunks, dealContext] = await Promise.all([
+      withTimeout(searchOperatingLibrary(cleanQuery, 4), LIBRARY_TIMEOUT_MS, []),
+      withTimeout(buildDealContext(validDealId), DEAL_TIMEOUT_MS, ""),
+    ]);
+    const libraryContext = buildLibraryContext(libraryChunks);
+    if (libraryContext) systemPrompt += `\n\n${libraryContext}`;
+    if (dealContext) systemPrompt += `\n\n${dealContext}`;
+
+    yield encodeChatStatus({
+      phase: "writing",
+      label: "Writing…",
+      library: Boolean(libraryContext),
+      deal: Boolean(dealContext),
+    });
+
+    let wrote = false;
+    try {
+      for await (const chunk of streamAtlasText({
+        system: systemPrompt,
+        messages,
+        temperature: 0.2,
+        maxOutputTokens: getMaxOutputTokens("ATLAS_CHAT_MAX_TOKENS", 8000),
+        model: chatModel(),
+        reasoningEffort: chatReasoning(),
+        signal: req.signal,
+      })) {
+        if (!chunk) continue;
+        wrote = true;
+        yield chunk;
+      }
+    } catch (error) {
+      if (req.signal.aborted) return;
+      yield encodeChatError(toChatErrorMessage(error));
+      return;
+    }
+    if (!wrote) yield encodeChatError("The model returned no text. Retry, or rephrase the question.");
+  }
+
+  return createAtlasTextStreamResponse({ textStream: chatStream(), headers: { "X-Atlas-Mode": "chat" } });
 }

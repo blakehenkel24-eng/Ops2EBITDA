@@ -1,0 +1,409 @@
+{
+  "slug": "thrive-pet-healthcare",
+  "subject": "Thrive Pet Healthcare",
+  "mode": "company",
+  "createdAt": 1795917946330,
+  "durationMs": 279427,
+  "snapshotAt": "2026-11-29",
+  "stats": {
+    "sourceCount": 40,
+    "factCount": 177,
+    "gapsFilled": 0
+  },
+  "report": "# Thrive Pet Healthcare - Private Company Research Memo\n\n## Executive Read\n\n> **Executive Read:** Not an investable platform for a lower-middle-market sponsor; Thrive is a heavily levered TSG-backed consolidator in liability-management mode that matters to us as a competitor, a potential seller of practices, and a case study in roll-up failure modes.\n\n```kpis\n[\n  {\"label\": \"Revenue (Q2 2026)\", \"value\": \"$337.2M\", \"note\": \"+5.2% YoY\", \"cite\": [13]},\n  {\"label\": \"Adj. EBITDA (Q2 2026)\", \"value\": \"$46M\", \"note\": \"+7.4% YoY from $42.8M\", \"cite\": [13]},\n  {\"label\": \"Leverage\", \"value\": \">15x\", \"note\": \"Moody's-adjusted, next 12-18 months\", \"cite\": [13]},\n  {\"label\": \"Debt extended\", \"value\": \"~$7B\", \"note\": \"March 2025 liability management\", \"cite\": [4]},\n  {\"label\": \"Cash (Q2 2026)\", \"value\": \"$94.1M\", \"note\": \"Moody's projects exhaustion in 2027\", \"cite\": [13]}\n]\n```\n\n- **What it is.** Thrive Pet Healthcare, formerly Pathway Vet Alliance, is a TSG Consumer Partners-backed veterinary hospital network headquartered in Austin [5][12], spanning 340 to 500+ locations depending on source and date [2][8][10], with roughly 8,000 employees [12] and more than 1.3 million pets served annually as of 2022 [28].\n- **Where it stands.** TSG bought control from Morgan Stanley Capital Partners in April 2020 at an enterprise valuation estimated above $2 billion [4]. Five years later came a distressed debt exchange [9], a CCC+ rating history [4][23], and lenders re-engaging advisors ahead of a 2028 maturity wall [13].\n- **Why we care.** Thrive bids for the same practices we would buy [5][15][17], has paused acquisitions to fix operations [22], and is targeting underperforming locations [9], which could seed a carve-out pipeline.\n- **Evidence quality.** Credit-side reporting is strong [4][9][13]; demand-side economics (same-store visits, membership retention) are absent across all 40 sources, and location counts conflict materially [2][8][10][15].\n\n## Business Overview\n\n> **Business Overview:** A 2003-vintage Austin roll-up that became a national network of 340 to 500+ sites and roughly $1.35B of annualized revenue, where the reported scale depends entirely on which source you trust.\n\n- **Origin and rebrand.** Founded in 2003 in Austin as **Pathway Vet Alliance**, it grew from a single practice to nearly 200 locations by 2019 [14] and renamed to **Thrive Pet Healthcare** in November 2021 [2][4]. The consumer brand is therefore about five years old, which matters because the sponsor's stated policy is not to rebrand acquired practices [10]: most of the network still trades under local names, so brand equity sits at the practice level rather than the platform level, and a buyer is acquiring a federation, not a brand.\n- **Scale, with a census problem.** Headcount is 8,000 [12]. Location counts run 340 post-Petco separation [2], 369 under TSG [10], over 400 [15], and 500+ [8]. The 500+ figure includes clinics inside Petco stores [8], which Petco bought out in 2022 [2], so it is almost certainly stale (inference). The spread is not cosmetic: at the 5x-9x EBITDA range for established practices [18], a 160-site gap is the difference between two very different platforms.\n\n```vega-lite\n{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v6.json\",\n  \"title\": \"Thrive reported location counts by source [2][8][10][15]\",\n  \"height\": 260,\n  \"data\": {\"values\": [\n    {\"source\": \"Post-Petco separation [2]\", \"locations\": 340},\n    {\"source\": \"TSG ownership profile [10]\", \"locations\": 369},\n    {\"source\": \"Consolidator directory [15]\", \"locations\": 400},\n    {\"source\": \"Largest chains ranking [8]\", \"locations\": 500}\n  ]},\n  \"mark\": \"bar\",\n  \"encoding\": {\n    \"y\": {\"field\": \"source\", \"type\": \"nominal\", \"sort\": \"-x\", \"title\": \"Source\"},\n    \"x\": {\"field\": \"locations\", \"type\": \"quantitative\", \"title\": \"Reported locations\"},\n    \"tooltip\": [{\"field\": \"source\", \"type\": \"nominal\"}, {\"field\": \"locations\", \"type\": \"quantitative\"}]\n  }\n}\n```\n\n- **Financial shape.** Q2 2026 revenue rose 5.2% to **$337.2M** and adjusted EBITDA 7.4% to **$46M** from $42.8M [13], a 13.6% margin (derived). Cash was $94.1M [13]. A simple annualization puts run-rate revenue near $1.35B (derived, not company-reported). A mid-teens EBITDA margin on a hospital network is thin for a services roll-up, which means the fixed-charge coverage problem is structural, not a one-quarter artifact.\n- **Leadership.** **Tad Stahel** has been CEO since June 2023, arriving from 15 years at DaVita [1][3]; co-founder **Jasen Trautwein, DVM** remains Chief Visionary Officer [1]. That pairing reads as a professional operator bolted onto a founder-led medical culture, the right structure for post-restructuring stabilization, but it says nothing yet about durable same-store growth.\n\n> **Diligence:** Which location count is real, and how many of the 340 to 500+ sites are owned versus managed, closed, or in-store?\n\n## Products and Services\n\n> **Products and Services:** A three-tier care continuum plus a membership subscription, with both proprietary technology assets now gone; what remains is a services business differentiated by convenience and financing, not IP.\n\n| Offering | Evidence | PE read |\n|---|---|---|\n| Primary, specialty, emergency, urgent care, boarding, grooming, surgery [25] | Breadth is the moat; boarding and grooming are traffic drivers, likely low margin (inference) | Revenue mix by line is undisclosed, so margin thesis is hypothesis |\n| Seamless transfers across primary, specialty and emergency hospitals [1] | Keeps referral and specialty cases in-network | Specialty/ER is where corporate penetration and margin are highest [19] |\n| **Thrive Plus**: unlimited free exams, 10% off vaccines, diagnostics, dental, $5 nail trims; targeted 100 primary care hospitals by end-2022 [1][28] | The only recurring-revenue line | It is a discount club, not insurance; economics hinge on visit-frequency lift, unproven, and cancellation complaints surface at 2.1/5 on Trustpilot [39] |\n| Client financing via **Scratch**, multi-year contract across 350+ practices after two years as primary option [33][34] | Lifts affordability and ticket size | Also evidence of price sensitivity in the base [9] |\n| **Vetspire** PMS, acquired April 2021 [12], used by 800+ hospitals [11] | Spun out to Battery Ventures with Thrive remaining a customer [11] | Software margin and the data asset are gone; Thrive now pays a third party for its operating system |\n| **VitalRADS** teleradiology | Sold to Zoetis in 2026 [31] | Confirms willingness to sell assets; removes another owned service line |\n\n- **What this means for a sponsor.** The company describes itself as delivering a continuum of care through 360 acute, primary and specialty providers [25], but no source breaks revenue or margin by service line, and none quantifies Thrive Plus revenue or retention. The two levers that would justify a multiple premium, subscription revenue and proprietary software, are respectively unproven and sold.\n\n> **Diligence:** What share of revenue and gross profit is specialty/emergency versus primary care, and what is Thrive Plus attach rate, ARPU and annual churn?\n\n## Customers and End Markets\n\n> **Customers and End Markets:** Demand is retail pet-owner spend in a $36B market that is still consolidating, but visit frequency per pet is falling structurally; Thrive's base is broad and unconcentrated, which is the good news, and shrinking per pet, which is the bad.\n\n- **No concentration, no contracts.** Revenue comes from individual pet owners; the network served over 1.3 million pets annually as of 2022 [28]. No single client can churn the P&L, but no dollar is contracted either: every revenue line is re-earned at the visit, which is why cohort visit data is the single most important diligence item and why a recurring-revenue premium is not yet earned.\n- **The demand problem is frequency, not price.** The average interval between visits rose from about 73 days in 2020-2021 to more than 112 days by mid-2024, a 48% increase [9], alongside falling volumes, rising price sensitivity, elevated labor costs and online pharmacy expansion [9]. Thrive grew revenue 5.2% into that [13], which implies growth came from price, mix, or acquired sites rather than volume (inference). Decomposing that 5.2% is the whole underwriting question.\n- **Penetration is high and rising, but the sources disagree.** Over 30% of general and over 75% of specialty practices were corporate-owned in 2024 [19]; corporate consolidators hold roughly 22% of veterinary businesses, up from about 16% [18]; another source puts corporate and PE ownership at about half of clinics by 2025, from 8% in 2011 [23], against a $36B market [19]. The 22% and 50% figures cannot share a denominator, so treat remaining consolidation runway as contested rather than bankable.\n- **Who Thrive sells to next.** Its buy box is practices above roughly $2M revenue [17], a pool that shrinks as sole proprietorships fall to about 9% of practices [18]. It also operates **VGP**, a 7,300-practice membership organization pitched as independent advocacy [4], a B2B channel with a structural conflict attached.\n\n> **Diligence:** Provide same-store visit counts, revenue per visit, and Thrive Plus attach and churn by cohort for 2023 through 2026, split by market.\n\n## Market Positioning\n\n> **Market Positioning:** A top-ten consolidator by location count but a thin-density, mid-tier one, whose continuum-of-care pitch is credible yet unproven against a shrinking visit base.\n\n- **Scale is mid-tier and the census is unreliable.** Thrive runs 369 practices under TSG [10], described elsewhere as 360 acute, primary and specialty providers [25] and as 500+ locations [8]. The 500+ figure almost certainly includes the ~100 Petco in-store hospitals Petco bought out of the joint venture in 2022 [2][36], which means any share estimate built on it overstates Thrive by roughly a third (inference).\n- **Density, not count, is the constraint.** The network reached 34 states in 2019 [14] and carries 8,000 employees today [12], implying roughly 11 practices per state (inference). Continuum-of-care referral capture [1] depends on primary and specialty hospitals sitting in the same metro; a dispersed footprint means referrals leak to local specialty competitors.\n- **The integrated model is the real differentiator.** Primary, specialty and emergency under one owner [1][25] supports internal referral and cross-sell into Thrive Plus membership [1][28]. Counterweight: specialty and emergency is already 75-80% corporate-owned [18], so remaining white space is scarce and priced accordingly.\n- **Brand strategy is unresolved.** Thrive runs a mixed-brand model [6] while TSG's stated policy is no rebranding, to protect local identity and limit attrition [10]. The two claims conflict, which means the retention benefit is asserted rather than evidenced.\n- **The market is large but the mix is shifting.** A $36B US market with roughly half of practices corporate-owned [19], up from about 8% of clinics in 2011 [23], set against visit intervals widening 48% to more than 112 days [9].\n\n> **Diligence:** Obtain a location-level census with metro density and referral-flow data before crediting any continuum-of-care premium.\n\n## Competitive Landscape\n\n> **Competitive Landscape:** Thrive competes in the most crowded tier of a consolidating market, outgunned on scale by Mars, NVA and Mission, outflanked on brand by urban challengers, and with its own M&A engine idled.\n\n| Competitor | Owner | Scale | PE read |\n|---|---|---|---|\n| Mars Veterinary Health | Family-owned | 2,300+ US clinics [17]; ~70,000 associates [20] | Permanent capital, no exit clock, sets the price ceiling |\n| NVA | JAB Holding | 1,100+ clinics [20]; ~1,400-1,500 incl. Ethos [18] | Largest PE-backed chain |\n| Mission Pet Health | Shore Capital + Silver Lake | 750+ hospitals [22]; 840+ locations [18] | Most active acquirer; direct bidder on Thrive's buy box |\n| VetCor | Harvest + Cressey | 900+ practices [40] | Density-led, local-identity model |\n| PetVet Care Centers | KKR | 400+ locations, 40 states [40] | Closest scale comp to Thrive |\n| Bond Vet | Warburg-backed | 50 urban locations [10]; 55 post-merger [23] | Brand-led urban challenger |\n\n- **Crowding is structural, not cyclical.** Over 20 PE-backed platforms and 35+ consolidators operate in the sector [10], and the PE Vet database lists 75 US groups [19]. Which means Thrive is a price-taker on practice acquisitions, not a price-setter, and multiple expansion at exit depends on scale it is no longer buying.\n- **Its buy box overlaps with everyone.** Nationwide [15], more than one licensed veterinarian, modern facility [15]; Mission, NVA and Mars all acquire general practices above roughly $2 million revenue [17]. There is no geographic or segment exclusivity to defend.\n- **The bid field is thinning at the top.** Consolidator acquisitions fell from about 1,100 practices in 2021 to roughly 350 in each of 2024 and 2025 [40], even as total vet deal count re-accelerated to 18 YTD 2026 from 8 [17]. Fewer, larger, better-capitalized buyers are chasing the same assets, which pushes add-on pricing up for anyone still bidding.\n\n```vega-lite\n{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v6.json\",\n  \"title\": \"US consolidator practice acquisitions (practices) [40]\",\n  \"height\": 260,\n  \"data\": {\"values\": [{\"year\": \"2021\", \"practices\": 1100}, {\"year\": \"2024\", \"practices\": 350}, {\"year\": \"2025\", \"practices\": 350}]},\n  \"mark\": \"bar\",\n  \"encoding\": {\n    \"x\": {\"field\": \"year\", \"type\": \"ordinal\", \"title\": \"Year\", \"sort\": [\"2021\", \"2024\", \"2025\"]},\n    \"y\": {\"field\": \"practices\", \"type\": \"quantitative\", \"title\": \"Practices acquired\"},\n    \"tooltip\": [\n      {\"field\": \"year\", \"type\": \"ordinal\", \"title\": \"Year\"},\n      {\"field\": \"practices\", \"type\": \"quantitative\", \"title\": \"Practices acquired\"}\n    ]\n  }\n}\n```\n\n- **Thrive's own retreat is the actionable signal.** The 2025 capital extension was explicitly to strengthen operations rather than chase acquisitions [22], and the last recorded deal was January 2022 [12]. Near term that removes a competitor from LMM auctions; medium term it means Thrive's own practices may be the assets in play (inference).\n- **The software flank has been surrendered.** Vetspire, used by 800+ hospitals and clinics [11], spun out to Battery Ventures with Thrive as a customer only [11]. Thrive loses a switching-cost asset and now buys its operating system from an independent vendor selling to its competitors.\n\n> **Diligence:** Map which of Thrive's 369 practices sit in metros where Mission, NVA or Mars already have density, since those are the most likely carve-out candidates.\n\n## Ownership and News Signals\n\n> **Ownership and News Signals:** A 2020-vintage TSG deal now in its sixth year, recapitalized but not deleveraged, where the news flow is liability management and asset sales rather than growth.\n\n| Date | Event | Source |\n|---|---|---|\n| 2016 | Morgan Stanley Capital Partners acquires Pathway Vet Alliance | [4] |\n| Apr 2020 | TSG buys majority from MSCP; EV estimated above $2B, $2,000M valuation | [4][5][16] |\n| Nov 2021 | Pathway rebrands to Thrive Pet Healthcare | [4] |\n| Jan 2022 | Last recorded acquisition: Veterinary Specialists & Emergency Services | [12] |\n| Mar 2022 | Petco buys Thrive's 50% of ~100 in-store JV hospitals; 800+ Thrive staff affected | [2][36] |\n| 2023 | Rochester 24-hour ER closed, the only one in the metro | [8] |\n| Q3 2024 | Adj. EBITDA -18% YoY and -38% vs. budget; revenue flat at $316M, 7% below plan | [4] |\n| Mar 31 2025 | Liability management: $350M+ new liquidity, ~$7B debt extended, 100% lender and TSG support | [4][5] |\n| 2026 | Vetspire spun to Battery [11]; VitalRADS sold to Zoetis [31] | [11][31] |\n| Q2 2026 | Revenue $337.2M (+5.2%), adj. EBITDA $46M (+7.4%), cash $94.1M | [13] |\n\n- **The capital structure is the story.** Roughly $7B of debt was extended, not reduced [4], and Moody's expects leverage above 15x with cash exhausted in 2027 [13]. The implication for a sponsor: this is a fulcrum-securities problem, not an operating turnaround we could underwrite.\n- **Ares appears once, ambiguously.** One source lists Ares Management as a backer alongside TSG [8] without stating debt or equity. That distinction determines whether a control-minded creditor already sits in the stack (inference).\n- **Asset sales are the tell.** Vetspire [11] and VitalRADS [31] both exited in 2026. Management is monetizing non-core assets to protect liquidity, which is exactly the behavior that precedes practice-level carve-outs.\n- **Reputational overhang is documented, not anecdotal.** The Rochester closure is the most-cited PE negative example in the sector [8], and the FTC has forced divestitures and pre-clearance conditions on large buyers [23].\n\n> **Diligence:** Confirm TSG's fund vintage, Ares's exact position in the stack, and whether the 2028 maturity forces practice or regional-cluster sales before 2027.\n\n## Sponsor Fit\n\n> **Sponsor Fit:** TSG is a consumer-brand investor six years into a hold with a broken capital structure; Thrive is neither buyable at our size nor in exit mode, so the fit is competitor and watch item, not deal.\n\n| Item | Sourced fact | IC read |\n|---|---|---|\n| Entry | TSG bought majority control from MSCP in April 2020 at an EV estimated above $2 billion [4]; MSCP had held it since 2016 [4] | Peak-cycle entry (inference) |\n| Hold length | PE vet holds run 3 to 7 years [7]; median exit is 6 years across 181 exits [19] | TSG is past conventional harvest |\n| 2025 exchange | 100% of lenders plus TSG supported it, $350M+ new liquidity [4][5], maturities extended one year to 2028 [9] | Bought one year, not a solution |\n| Exit posture | \"No near-term exit on the horizon\" [7]; sponsor \"managing a complex debt situation\" [7] | Defense, not harvest |\n\n- **Impairment evidence.** S&P rated Thrive CCC+ and projected $80-90 million cash deficits through 2024 [4]; the first-lien term loan traded in the high seventies pre-restructuring [4]. Ares Management is also listed as a backer [8], though the digest does not say whether Ares holds equity or debt.\n- **What this means for us.** Thrive is not for sale at any check an LMM fund can write. Its relevance is competitive (it bids on practices above roughly $2 million revenue [17]) and opportunistic: a sponsor in defense mode eventually sells assets, and Thrive already sold VitalRADS to Zoetis in 2026 [31].\n- **Hypothesis to test.** The end-of-fund-life posture is inference from hold length and refinancing behavior; no source discloses TSG's fund vintage.\n\n> **Diligence:** Confirm TSG fund vintage, Ares's position in the stack, and whether the 2028 maturity forces asset sales before 2027.\n\n## Platform / Add-On Fit\n\n> **Platform / Add-On Fit:** Thrive is a mega-platform, not an add-on, and a broken one; the actionable read is that its M&A retreat and location rationalization could seed an LMM acquisition pipeline.\n\n- **Scale, with a census problem.** Counts range from 340 practices post-Petco separation [2] to 369 under TSG [10] to 500+ locations [8]. The 500+ figure looks stale because Petco bought out Thrive's 50% stake in nearly 100 in-store hospitals in 2022 [2][36] (inference). Any bid work starts with a verified census.\n- **The M&A engine is off.** The last recorded acquisition was Veterinary Specialists & Emergency Services in January 2022 [12], plus a completed Eye Care for Animals add-on [27]. The 2025 capital extension was explicitly to strengthen operations rather than chase acquisitions [22]. Which means one of the largest bidders has left the field, easing competition for the practices we want, near term.\n- **Its buy box is a useful quality proxy.** Growth opportunities, modern well-located facilities, more than one licensed veterinarian, nationwide [15]; Mission, NVA, and Mars compete for the same practices above roughly $2 million revenue [17].\n- **Sector context cuts both ways.** Deal count re-accelerated to 18 YTD 2026 from 8 [17], but consolidator volume fell from about 1,100 practices in 2021 to roughly 350 in each of 2024 and 2025 [40], and sole proprietorships are down to about 9% [18]. The independent pipeline is thinning, which pushes add-on prices up over time.\n- **Roll-up math and its failure mode.** Buy at 5-7x, exit at 12-15x [10]; established practices run 5x-9x [18]. Thrive is proof the arbitrage dies when leverage breaks the exit, and 66 sponsor platforms formed 2019-2022 have reached their prime harvest years [7].\n\n> **Diligence:** Track whether the underperforming-location program [9] converts into marketed practice or regional-cluster sales in 2026-2027.\n\n## Value Creation Levers\n\n> **Value Creation Levers:** The credible levers are membership recurring revenue, local-brand retention, and doctor labor stabilization; the tech lever has been spun away, and financial engineering is what broke the company.\n\n| Lever | Evidence | What must be proven |\n|---|---|---|\n| Membership recurring revenue | Thrive Plus: unlimited free exams, 10% off vaccines, diagnostics, dental [1]; $5 nail trims; targeted 100 primary care hospitals by end 2022 [28] | Retention/LTV uplift; Trustpilot shows cancellation complaints at 2.1/5 [39] |\n| Local identity retention | Mixed-brand model [6]; TSG's explicit no-rebrand policy to cut client attrition [10] | Attrition differential; note [6] and [10] conflict on how strictly no-rebrand is applied |\n| Doctor labor stabilization | Liquidity earmarked for hiring and retaining doctors and targeting underperforming locations [9] | Wage pass-through; VSOs compete on wages and face labor inflation [9] |\n| Client financing | Scratch multi-year contract across 350+ practices after two years as primary financing option [33][34] | Whether financing attachment lifts revenue per visit |\n| Purchasing scale | Acquired practices gain supply purchasing discounts [14] | Margin capture per practice, not sourced |\n| VGP membership org | 7,300+ member practices pitched as independent advocacy while operated by Thrive [4] | Conflict exposure; reads as risk more than lever |\n| Technology | Vetspire AI scribe used by 800+ hospitals [11], but Thrive stepped away from ownership [11]; VitalRADS sold to Zoetis [31] | Nothing left to prove: the proprietary-tech lever is gone |\n\n- **The arbitrage that pays for all of it.** Sponsors buy at 5-7x and sell platforms at 12-15x [10]. That math only works if the hold stays solvent; Thrive's \"continued cash burn\" [9] against high fixed charges [13] is the failure mode in action.\n- **What the digest cannot support.** No source provides same-store visit trends, membership churn, price/mix, or practice-level margins. Any underwriting of these levers is hypothesis until a data room opens.\n\n> **Diligence:** Demand cohort-level membership retention and same-store visit data before crediting any recurring-revenue premium.\n\n## Bull vs Bear\n\n> **Bull vs Bear:** The bull is post-exchange momentum in a still-consolidating market; the bear is a structurally shrinking visit base under a capital structure Moody's expects to exhaust cash by 2027.\n\n```bullbear\n{\n  \"rows\": [\n    {\"bull\": \"Q2 2026 adjusted EBITDA rose 7.4% YoY to $46M on revenue up 5.2% to $337.2M, real post-exchange momentum [13].\", \"bear\": \"Moody's still expects leverage above 15x and cash exhausted in 2027 on high fixed charges [13].\"},\n    {\"bull\": \"The March 2025 exchange drew 100% lender support plus TSG and $350M+ of new liquidity [4][5].\", \"bear\": \"It extended maturities only one year to 2028 [9], S&P had cut Thrive to CCC+ and called the capital structure likely unsustainable [4][23], and lenders have re-engaged Akin Gump and PJT [13].\"},\n    {\"bull\": \"The $36B US vet market has seen corporate ownership climb from ~8% of clinics in 2011 to about half by 2025, leaving consolidation runway [19][23].\", \"bear\": \"Average time between visits rose 48%, from 73 days to more than 112 by mid-2024, weakness Octus calls structural, not cyclical [9].\"},\n    {\"bull\": \"Sector M&A is re-accelerating with 18 deals YTD 2026 versus 8 in the prior year period [17].\", \"bear\": \"Thrive itself is strengthening operations rather than chasing acquisitions [22], and 66 platforms formed 2019-2022 have reached their prime harvest years [7].\"},\n    {\"bull\": \"Thrive Plus membership plus the no-rebrand policy build recurring revenue and cut client attrition [1][10][28].\", \"bear\": \"Trustpilot sits at 2.1/5 with cancellation complaints [39], and the Rochester ER closure made Thrive the most-cited example of PE prioritizing financial performance over access to care [8].\"}\n  ],\n  \"swing\": \"Whether EBITDA growth is durable against the 2028 maturity wall; test with cohort visit volumes, price/mix, and fixed-charge coverage in diligence.\"\n}\n```\n\n- **Source note.** The bull leans on one quarter of credit-reporter data [13]; the bear is corroborated across independent credit and investigative sources [4][8][9][23]. On current evidence the bear is better sourced.\n\n## Red Flags and Underwriting Risks\n\n> **Red Flags and Underwriting Risks:** Risk concentrates in the capital structure and the demand base; both are documented by strong credit-side sources, and either would be disqualifying at any price we could pay.\n\n```risks\n[\n  {\"risk\": \"Leverage above 15x Moody's-adjusted, with cash projected exhausted in 2027 on high fixed charges [13].\", \"severity\": \"high\", \"likelihood\": \"high\", \"mitigant\": \"Underwrite fixed-charge coverage and assume no par refinance at the 2028 wall.\", \"cite\": [13]},\n  {\"risk\": \"2028 maturity wall with lenders again engaging Akin Gump and PJT Partners [13].\", \"severity\": \"high\", \"likelihood\": \"medium\", \"mitigant\": \"Track refinancing talks and asset-sale signals through 2026.\", \"cite\": [13]},\n  {\"risk\": \"Structural demand decline: visit intervals up 48% (73 to 112+ days) with falling volumes and rising price sensitivity [9].\", \"severity\": \"high\", \"likelihood\": \"high\", \"mitigant\": \"Cohort visit and price/mix data; test pass-through history by market.\", \"cite\": [9]},\n  {\"risk\": \"Labor inflation: VSOs must compete on wages and benefits to retain doctors [9].\", \"severity\": \"medium\", \"likelihood\": \"high\", \"mitigant\": \"Wage versus revenue-per-doctor trends by market.\", \"cite\": [9]},\n  {\"risk\": \"Leadership churn: three CEOs in five years [4], though Stahel has held the seat since mid-2023 [3].\", \"severity\": \"medium\", \"likelihood\": \"medium\", \"mitigant\": \"Verify bench depth and medical-leadership stability.\", \"cite\": [4, 3]},\n  {\"risk\": \"Reputational and regulatory: the Rochester ER closure is the most-cited PE negative example [8], the FTC is forcing divestitures and pre-clearance conditions [23], and Sen. Warren has targeted consolidation [24].\", \"severity\": \"medium\", \"likelihood\": \"medium\", \"mitigant\": \"Map FTC process exposure by state before entering any auction.\", \"cite\": [8, 23, 24]},\n  {\"risk\": \"Consumer sentiment: Trustpilot 2.1/5 with cancellation and service complaints [39].\", \"severity\": \"low\", \"likelihood\": \"high\", \"mitigant\": \"Brand-level NPS and membership churn data in diligence.\", \"cite\": [39]}\n]\n```\n\n- **Why the grid reads this way.** The top three risks are corroborated by independent credit and market sources [4][9][13]; none rests on a single vendor profile. The sentiment item is low severity because it is anecdotal [39], though it compounds the reputational risk.\n- **Data gaps that blunt the grid.** Employee counts conflict (8,000 [12] versus 10,001+ [38] versus a Revelio count of about 2,093 [32]), location counts range 340 to 500+ [2][8][10][15], and corporate-penetration estimates conflict (roughly 22% of businesses [18] versus about half of practices [19][23]). A verified census would sharpen every severity call.\n\n## Diligence Agenda\n\n> **Diligence Agenda:** Eight workstreams sequenced by what kills the thesis fastest: census and debt stack first, demand cohorts second, and nothing else funded until those two clear.\n\nThe sequencing logic is deliberate. Items 1 and 2 are stop/go: if the site-level census does not reconcile or the debt waterfall shows a 2027 liquidity cliff, the remaining six are academic. Items 3 through 5 are the valuation inputs that would price any asset purchase. Items 6 through 8 are exit-path and regulatory mapping.\n\n| # | Workstream | What we need | Why it moves the thesis | Source |\n|---|---|---|---|---|\n| 1 | **Verified census and four-wall P&L** | Site list by state, brand, service line, revenue, site EBITDA, lease term and assignability | Reported counts span 340 to 500+, a gap wide enough to change whether this is one platform or three regional clusters | [2][8][10][15][25] |\n| 2 | **Debt stack and liquidity runway** | Tranche-by-tranche waterfall, covenants, revolver availability, restricted-payment baskets, whether Ares sits in debt or equity | ~$7B extended in March 2025 [4], maturities pushed one year to 2028 [9], $94.1M cash [13], Moody's projecting exhaustion in 2027 [13]. Determines whether asset sales are voluntary or forced | [4][8][9][13] |\n| 3 | **Organic versus acquired growth bridge** | Decompose Q2 2026's +5.2% to $337.2M [13] into price, mix, volume and M&A; reconcile to Q3 2024's flat $316M, 7% below plan [4] | One quarter of growth against a 48% lengthening in visit intervals [9] is the entire bull case | [4][9][13] |\n| 4 | **Thrive Plus cohort economics** | Attach rate, retention by vintage, cancellation rate, deferred revenue, refund policy | Program targeted 100 primary care hospitals by end 2022 [28]; Trustpilot sits at 2.1/5 with cancellation complaints [39]. A recurring-revenue multiple depends on churn, not enrollment | [1][28][39] |\n| 5 | **DVM labor and retention** | Revenue per DVM, turnover, comp per FTE, non-compete and residency contract terms [35] | VSOs must compete on wages [9] and the new liquidity is earmarked for doctor retention [9]; headcount estimates range from 2,093 [32] to 8,000 [12] to 10,001+ [38] | [9][12][32][35][38] |\n| 6 | **Carve-out readiness** | Regional P&L, shared-services allocation, TSA feasibility, lease consent requirements | VitalRADS sold to Zoetis in 2026 [31], Vetspire spun out to Battery [11], Rochester ER closed in 2023 [8], Montclair closed [24], underperforming locations targeted [9] | [8][9][11][24][31] |\n| 7 | **Quality of earnings, lease-adjusted** | Add-back schedule, capex, deferred maintenance, EBITDAR against a leased footprint | Adj. EBITDA of $46M in Q2 2026 [13] follows a quarter that missed budget by 38% [4]; rent on 340 to 500 sites is a fixed charge, not a variable one | [4][13] |\n| 8 | **Regulatory and reputational map** | State concentration, HSR exposure, pre-clearance history, local press footprint | The FTC is forcing divestitures and pre-clearance conditions on large buyers [23], and political attention is documented [24]. This sets the exit path, not the entry price | [8][23][24] |\n\nThe census gap is the clearest illustration of the data problem: five sources, five answers.\n\n```vega-lite\n{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v6.json\",\n  \"title\": \"Reported Thrive Pet Healthcare location counts by source [2][8][10][15][25]\",\n  \"height\": 240,\n  \"data\": {\"values\": [\n    {\"source\": \"VIN, post-Petco\", \"count\": 340},\n    {\"source\": \"Company release, 2025\", \"count\": 360},\n    {\"source\": \"TSG-era profile, 2026\", \"count\": 369},\n    {\"source\": \"Consolidator directory\", \"count\": 400},\n    {\"source\": \"PE Reveal, 2026\", \"count\": 500}\n  ]},\n  \"mark\": \"bar\",\n  \"encoding\": {\n    \"y\": {\"field\": \"source\", \"type\": \"nominal\", \"sort\": \"-x\", \"title\": \"Source\"},\n    \"x\": {\"field\": \"count\", \"type\": \"quantitative\", \"title\": \"Reported locations\"},\n    \"tooltip\": [{\"field\": \"source\", \"type\": \"nominal\"}, {\"field\": \"count\", \"type\": \"quantitative\"}]\n  }\n}\n```\n\n> **Diligence:** Do not fund items 3 through 8 until the site census reconciles to audited revenue and the debt waterfall confirms a liquidity runway past 2028.\n\n## What Would Change Our Mind\n\n> **What Would Change Our Mind:** We move from monitor to engage only on durable earnings evidence, or to bid if the 2028 wall forces asset-level sales; nothing in the current record supports either yet.\n\n- **Toward engaging as an asset buyer.** Evidence that Thrive is marketing practices or regional clusters: it is targeting underperforming locations [9], has closed hospitals before (the Rochester ER in 2023 [8], Montclair in Oakland [24]), and sold VitalRADS to Zoetis in 2026 [31], which shows it will sell assets when it must.\n- **Toward believing the equity story.** Several quarters of EBITDA growth with improving fixed-charge coverage, cohort visit stabilization, and leverage below double digits. Today the record holds one good quarter [13] against a 2027 cash-exhaustion projection [13].\n- **Toward walking from the sector entirely.** Confirmation that visit decline is structural sector-wide [9], plus FTC constraints on consolidator exits [23], would impair the 5-7x to 12-15x arbitrage [10] that underpins every vet thesis, including small regional ones.\n- **What we need before more IC time.** Same-store visit and membership retention data, a verified practice census, and full debt-stack detail with maturities; no current source provides any of the three.\n\n> **Diligence:** Obtain the practice-level census, the complete debt stack, and 24 months of same-store KPIs before this returns to the IC.\n\n## Source Notes\n\n> **Source Notes:** Credit-side reporting carries this file; demand-side economics are absent from all 40 sources, so every growth claim is unproven.\n\n- **Strongest, credit-side:** [4], [9], [13]. Octus and rating-agency reporting; all capital structure, leverage and cash-runway facts rest here.\n- **Advisor and broker content:** [5], [6], [7], [10], [15], [17], [18], [19], [22], [40]. Reliable on market structure and multiple ranges, self-interested on process and timing.\n- **Company and counterparty releases:** [1], [14], [25], [28], [33], [36]. Solid on program facts, promotional on performance.\n- **Database profiles:** [12], [16], [27], [29]. Thin, partly stale.\n- **Journalism and review sites:** [8], [23], [24], [31], [39]. Directional only.\n- **Gaps:** no same-store visits, membership churn, practice-level margins or audited financials anywhere in the set; location counts conflict across [2], [8], [10], [15].",
+  "sources": [
+    {
+      "rank": 1,
+      "title": "Learn about Thrive Pet Healthcare, a nationwide network of veterinary hospitals providing primary, specialty, emergency, and urgent care.",
+      "url": "https://www.thrivepetcare.com/about-thrive",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "thrivepetcare.com",
+      "quote": "Our membership program offers peace of mind with unlimited free exams and savings on care with 10% off vaccines, diagnostics, dental services, and more."
+    },
+    {
+      "rank": 2,
+      "title": "Veterinary Partner - VIN",
+      "url": "https://veterinarypartner.vin.com/doc?id=10817349&pid=19239",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "veterinarypartner.vin.com",
+      "quote": "then called Pathway Vet Alliance, which, at the time, owned more than 100 clinics under multiple brand names"
+    },
+    {
+      "rank": 3,
+      "title": "Tad Stahel - Chief Executive Officer at Thrive Pet Healthcare | LinkedIn",
+      "url": "https://www.linkedin.com/in/tadstahel",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "linkedin.com",
+      "quote": "physician practice management, mergers and acquisitions, and revenue cycle management"
+    },
+    {
+      "rank": 4,
+      "title": "VitalRads: The Full Story — Private Equity, Debt & Conflicts",
+      "url": "https://veterinaryteleradiology.com/vitalrads-teleradiology-thrive-private-equity",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "veterinaryteleradiology.com",
+      "quote": "S&P projected cash deficits of $80 to $90 million through the year. Moody's Investors Service revised its outlook to negative, citing potential default risk."
+    },
+    {
+      "rank": 5,
+      "title": "Veterinary Consolidator Ownership Map 2026: Who Owns Whom",
+      "url": "https://transitionselite.com/veterinary-consolidator-ownership-map-2026",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "transitionselite.com",
+      "quote": "the platforms that show up most often in competitive processes for general companion-animal practices above $2 million in revenue"
+    },
+    {
+      "rank": 6,
+      "title": "Selling Your Vet Practice to Thrive Pet Healthcare: 2026 Vet Guide",
+      "url": "https://transitionselite.com/selling-your-veterinary-practice-to-thrive-pet-healthcare",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "transitionselite.com",
+      "quote": "most deal value lands as cash at the closing table per 2025-2026 healthcare M&A commentary"
+    },
+    {
+      "rank": 7,
+      "title": "PE Buyer Hold Periods and Your Veterinary Practice Sale",
+      "url": "https://transitionselite.com/what-a-private-equity-sponsor-means-for-your-veterinary-practice-sale",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "transitionselite.com",
+      "quote": "That means Thrive enters 2026 with refinanced debt but no near-term exit on the horizon."
+    },
+    {
+      "rank": 8,
+      "title": "The 10 Largest Corporate-Owned Veterinary Chains in the US",
+      "url": "https://pereveal.substack.com/p/the-10-largest-corporate-owned-veterinary",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "pereveal.substack.com",
+      "quote": "Thrive operates 500+ locations nationwide, including clinics inside Petco stores."
+    },
+    {
+      "rank": 9,
+      "title": "Private-Credit Exposure to Veterinary Rollups Shows Growing Dispersion; VSOs Under Increasing Pressure",
+      "url": "https://octus.com/resources/articles/private-credit-exposure-to-veterinary-rollups-shows-growing-dispersion-vsos-under-increasing-pressure",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "octus.com",
+      "quote": "Pathway Vet Alliance completed a distressed debt exchange in March 2025, which extended maturities by one year to 2028 and increased company liquidity."
+    },
+    {
+      "rank": 10,
+      "title": "Private Equity Veterinary Medicine: Top Firms in 2026",
+      "url": "https://zoominvestors.com/blog/private-equity-veterinary-medicine",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "zoominvestors.com",
+      "quote": "Sponsors acquire independent practices at 5-7x EBITDA, consolidate them into a regional or national network, then sell the platform at 12-15x EBITDA."
+    },
+    {
+      "rank": 11,
+      "title": "Vetspire Exits Thrive, Lands Battery Ventures Backing",
+      "url": "https://www.theunderbite.co/news/vetspire-battery-ventures-investment",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "theunderbite.co",
+      "quote": "used by more than 800 veterinary hospitals and clinics across the US and Canada"
+    },
+    {
+      "rank": 12,
+      "title": "Thrive Pet Healthcare 2026 Company Profile: Valuation, Funding & Investors | PitchBook",
+      "url": "https://pitchbook.com/profiles/company/164225-89",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "pitchbook.com",
+      "quote": "Mission Pet Health, Bond Vet, Compassion-First Pet Hospitals, BluePearl Pet Hospital, and Vetpartners are some of the 6 competitors of Thrive Pet Healthcare."
+    },
+    {
+      "rank": 13,
+      "title": "Thrive Pet Healthcare Lenders Regroup With Advisors | Octus",
+      "url": "https://octus.com/resources/articles/thrive-pet-healthcare-lenders-regroup-with-advisors",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "octus.com",
+      "quote": "Thrive’s cash balance, although currently healthy, will be exhausted in 2027 due to high fixed charges relative to earnings generation"
+    },
+    {
+      "rank": 14,
+      "title": "Pathway Vet Alliance Continues Practice Acquisition Momentum",
+      "url": "https://www.thrivepetcare.com/thrive-guide/pathway-vet-alliance-continues-momentum-adding-17-new-practices-during-first-quarter",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "thrivepetcare.com",
+      "quote": "Founded in 2003 and headquartered in Austin, Texas, Pathway Vet Alliance has grown from a single veterinary practice to nearly 200 locations"
+    },
+    {
+      "rank": 15,
+      "title": "Roll Call: North America’s Biggest Veterinary Consolidators and Groups",
+      "url": "https://vetintegrations.com/insights/veterinary-consolidators",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "vetintegrations.com",
+      "quote": "over 400 general practice, specialty, and emergency veterinary hospitals throughout the US, including 100 THRIVE clinics"
+    },
+    {
+      "rank": 16,
+      "title": "Thrive Pet Healthcare Stock Price, Funding, Valuation, Revenue & Financial Statements",
+      "url": "https://www.cbinsights.com/company/pathway-partners-holdings/financials",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "cbinsights.com",
+      "quote": "Thrive Pet Healthcare's deal structure is available for 1 funding round, including their Acq - Fin from March 14, 2020."
+    },
+    {
+      "rank": 17,
+      "title": "Mission Pet Health vs NVA vs Mars: The 2026 Buyer Comparison Guide",
+      "url": "https://transitionselite.com/mission-pet-health-vs-nva-vs-mars",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "transitionselite.com",
+      "quote": "formed from the December 2024 merger of Southern Veterinary Partners and Mission Veterinary Partners, with Shore Capital and Silver Lake as co-sponsors"
+    },
+    {
+      "rank": 18,
+      "title": "Who is buying veterinary practices? PE roll-up tracker (2026) | DealSeam",
+      "url": "https://dealseam.com/veterinary-pe-rollup-tracker-2026",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "dealseam.com",
+      "quote": "Established, well-run veterinary practices typically sell for about 5x-9x EBITDA, with larger multi-doctor and specialty/ER practices commanding the higher end."
+    },
+    {
+      "rank": 19,
+      "title": "Veterinary Private Equity 2026: Mission Pet Health to Mars",
+      "url": "https://ctacquisitions.com/guides/private-equity-veterinary-2026",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "ctacquisitions.com",
+      "quote": "the Private Equity Vet database lists 75 US groups in total, including Western Veterinary Partners (Tyree & D’Angelo Partners, 336 listings)"
+    },
+    {
+      "rank": 20,
+      "title": "Candy maker Mars is the biggest vet provider in the country: Inside its sprawling operation",
+      "url": "https://finance.yahoo.com/news/candy-maker-mars-biggest-vet-100000723.html",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "finance.yahoo.com",
+      "quote": "Of the roughly 150,000 individuals who work there, nearly half are at Mars Veterinary Health, the unit that buys and operates vet clinics and hospitals."
+    },
+    {
+      "rank": 21,
+      "title": "Selling Your Vet Practice to Banfield: A 2026 Vet's Guide",
+      "url": "https://transitionselite.com/selling-your-veterinary-practice-to-banfield",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "transitionselite.com",
+      "quote": "The Banfield-PetSmart strategic distribution arrangement is a defining feature of the platform’s business model and predates Mars’s 2017 acquisition of VCA Inc."
+    },
+    {
+      "rank": 22,
+      "title": "Are Veterinary Consolidators Still Buying in 2026? What the Data Shows",
+      "url": "https://transitionselite.com/are-veterinary-consolidators-still-buying-in-2026",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "transitionselite.com",
+      "quote": "operates over 750 animal hospitals under Shore Capital’s sponsorship and is one of the most actively watched acquisition platforms"
+    },
+    {
+      "rank": 23,
+      "title": "Bond Vet, Small Door Merge Into 55-Clinic Vet Network",
+      "url": "https://www.theunderbite.co/news/bond-vet-small-door-merger",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "theunderbite.co",
+      "quote": "Corporate and private-equity ownership has climbed from roughly 8% of U.S. clinics in 2011 to about half by 2025"
+    },
+    {
+      "rank": 24,
+      "title": "Thrive Pet Healthcare appoints new Chief Executive Officer",
+      "url": "https://www.pets.care/news/2022/09/thrive-pet-healthcare-appoints-new-ceo",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "pets.care",
+      "date": "2022-09",
+      "quote": "Together with every member of our 11,000-person team, we will continue enhancing access to veterinary care throughout pets’ lives."
+    },
+    {
+      "rank": 25,
+      "title": "Thrive Pet Healthcare - Products, Competitors, Financials, Employees ...",
+      "url": "https://www.cbinsights.com/company/thrive-pet-healthcare",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 73,
+      "domain": "cbinsights.com",
+      "quote": "With an industry-first membership program and 360 acute, primary, and specialty providers, Thrive Pet Healthcare offers personalized, accessible care"
+    },
+    {
+      "rank": 26,
+      "title": "Thrive Pet Healthcare",
+      "url": "https://tavily.com/knowledge/company/rXZVXy844T0c",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 73,
+      "domain": "tavily.com",
+      "quote": "Today, its network of 360+ primary, emergency, and specialty hospitals across the U.S. cares for pets of all ages and health needs."
+    },
+    {
+      "rank": 27,
+      "title": "Thrive Pet Healthcare Asset Profile | Preqin | BlackRock",
+      "url": "https://www.preqin.com/data/profile/asset/thrive-pet-healthcare/205606",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 73,
+      "domain": "preqin.com",
+      "quote": "Founded in 2003 and based in Texas, US, Thrive Pet Healthcare, formerly known as Pathway Vet Alliance LLC"
+    },
+    {
+      "rank": 28,
+      "title": "Thrive Pet Healthcare Hires Angela Jaskolski as Chief Operating Officer",
+      "url": "https://www.thrivepetcare.com/thrive-guide/angela-jaskolski-becomes-chief-operating-officer",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 73,
+      "domain": "thrivepetcare.com",
+      "quote": "is on track to reach its goal of expanding to 100 primary care veterinary hospitals nationwide by the end of 2022"
+    },
+    {
+      "rank": 29,
+      "title": "Thrive Pet Healthcare CEO, Founder, Key Executive Team, Board of Directors & Employees",
+      "url": "https://www.cbinsights.com/company/pathway-partners-holdings/people",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 73,
+      "domain": "cbinsights.com",
+      "quote": "It was founded in 2014 and is based in Tinton Falls, New Jersey."
+    },
+    {
+      "rank": 30,
+      "title": "Thrive Pet Healthcare names new CEO | dvm360",
+      "url": "https://www.dvm360.com/view/thrive-pet-healthcare-names-new-ceo",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 73,
+      "domain": "dvm360.com",
+      "quote": "Stahel will succeed Odis Pirtle, who has decided to step down from his role to pursue personal passions after more than 20 years in the veterinary industry."
+    },
+    {
+      "rank": 31,
+      "title": "Ropes & Gray Advised Thrive Pet Healthcare in Sale of VitalRADS to Zoetis | News & Events | Ropes & Gray LLP",
+      "url": "https://www.ropesgray.com/en/news-and-events/news/2026/07/ropes-gray-advised-thrive-pet-healthcare-in-sale-of-vitalrads-to-zoetis",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 73,
+      "domain": "ropesgray.com",
+      "date": "2026-07"
+    },
+    {
+      "rank": 32,
+      "title": "Thrive Pet Healthcare Number of Employees 2026 | Employee Count & Headcount Data | Revelio Labs",
+      "url": "https://www.reveliolabs.com/companies/thrive-pet-healthcare/employees",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 73,
+      "domain": "reveliolabs.com"
+    },
+    {
+      "rank": 33,
+      "title": "Thrive Pet Healthcare & Scratch Ink Multi-Year Contract to Bring Cloud-based Point of Sale to 350+ Veterinary Practices",
+      "url": "https://www.prnewswire.com/news-releases/thrive-pet-healthcare--scratch-ink-multi-year-contract-to-bring-cloud-based-point-of-sale-to-350-veterinary-practices-301562275.html",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 73,
+      "domain": "prnewswire.com"
+    },
+    {
+      "rank": 34,
+      "title": "Thrive Pet Healthcare and Scratch Financial agree to formal partnership | dvm360",
+      "url": "https://www.dvm360.com/view/thrive-pet-healthcare-and-scratch-financial-agree-to-formal-partnership",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 73,
+      "domain": "dvm360.com"
+    },
+    {
+      "rank": 35,
+      "title": "This Will DESTROY A Veterinarian",
+      "url": "https://www.youtube.com/watch?v=EiKGMurk6DA",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 73,
+      "domain": "youtube.com"
+    },
+    {
+      "rank": 36,
+      "title": "Petco Advances Veterinary and Services Focus with Purchase of Remaining Stake in Joint Venture with Thrive Pet Healthcare - Mar 3, 2022",
+      "url": "https://corporate.petco.com/2022-03-03-Petco-Advances-Veterinary-and-Services-Focus-with-Purchase-of-Remaining-Stake-in-Joint-Venture-with-Thrive-Pet-Healthcare",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 73,
+      "domain": "corporate.petco.com",
+      "date": "2022-03-03"
+    },
+    {
+      "rank": 37,
+      "title": "Veterinary Practice Consolidators 2026: The Complete Directory",
+      "url": "https://transitionselite.com/veterinary-practice-consolidators",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 73,
+      "domain": "transitionselite.com"
+    },
+    {
+      "rank": 38,
+      "title": "Thrive Pet Healthcare (thrivepetcare.com): Employees",
+      "url": "https://heynet.ai/companies/profiles/thrive-pet-healthcare/11796",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 73,
+      "domain": "heynet.ai"
+    },
+    {
+      "rank": 39,
+      "title": "Thrive Pet Healthcare is rated \"Poor\" with 2.1 / 5 on Trustpilot",
+      "url": "https://www.trustpilot.com/review/thrivepetcare.com",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 73,
+      "domain": "trustpilot.com"
+    },
+    {
+      "rank": 40,
+      "title": "Who owns vet clinics? Vet consolidators in 2026 | Vet Rounds",
+      "url": "https://veterinaryrounds.com/guides/vet-consolidators",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 73,
+      "domain": "veterinaryrounds.com"
+    }
+  ]
+}

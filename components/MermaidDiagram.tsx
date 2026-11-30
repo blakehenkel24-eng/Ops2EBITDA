@@ -13,19 +13,19 @@ function loadMermaid() {
       theme: "base",
       themeVariables: {
         background: "transparent",
-        primaryColor: "#FBF8F2", // Paper
-        primaryTextColor: "#161413", // Ink
-        primaryBorderColor: "#928B7E", // Stone
-        lineColor: "#928B7E", // Stone
-        secondaryColor: "#F4EFE6", // Bone
-        tertiaryColor: "#FBF8F2", // Paper
+        primaryColor: "#FCFDFF", // Paper (--color-paper)
+        primaryTextColor: "#0D1526", // Ink (--color-ink)
+        primaryBorderColor: "#B8C2D4", // Line, a step darker than --color-line
+        lineColor: "#5D687C", // Stone (--color-stone)
+        secondaryColor: "#F1F4F9", // Paper 2 (--color-paper-2)
+        tertiaryColor: "#FCFDFF", // Paper (--color-paper)
         fontFamily: "var(--font-geist), sans-serif",
         fontSize: "13px",
         clusterBkg: "transparent",
-        clusterBorder: "#928B7E",
-        edgeLabelBackground: "#FBF8F2",
-        nodeTextColor: "#161413",
-        mainBkg: "#FBF8F2",
+        clusterBorder: "#B8C2D4",
+        edgeLabelBackground: "#FCFDFF",
+        nodeTextColor: "#0D1526",
+        mainBkg: "#FCFDFF",
       },
     });
 
@@ -73,22 +73,22 @@ export function MermaidDiagram({
 
   return (
     <figure
-      className="my-12"
+      className="m-0"
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-description`}
     >
       <figcaption className="mb-6">
-        <h3 id={`${id}-title`} className="font-newsreader text-2xl text-ink">
+        <h3 id={`${id}-title`} className="text-2xl text-ink">
           {title}
         </h3>
         <p
           id={`${id}-description`}
-          className="mt-2 text-base leading-6 text-stone font-geist"
+          className="mt-2 text-base leading-6 text-stone"
         >
           {description}
         </p>
       </figcaption>
-      <div className="min-h-48 p-6 md:p-8 border border-stone/30 bg-paper">
+      <div className="min-h-48 rounded-xl border border-line bg-paper p-6 md:p-8">
         {svg ? (
           <div
             className="mermaid-output"
@@ -97,7 +97,7 @@ export function MermaidDiagram({
         ) : error ? (
           <pre
             role="alert"
-            className="overflow-x-auto border border-sienna bg-bone p-4 text-xs text-sienna font-mono"
+            className="overflow-x-auto rounded-lg border border-line bg-bone p-4 text-xs text-ink-2"
           >
             {error}
           </pre>
@@ -107,7 +107,7 @@ export function MermaidDiagram({
             aria-live="polite"
             className="flex h-72 items-center justify-center font-mono-label text-stone"
           >
-            Rendering diagram...
+            Rendering diagram…
           </div>
         )}
       </div>

@@ -1,35 +1,37 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Activity,
+  ResearchMark,
   BookOpen,
-  BrainCircuit,
+  CompassMark,
   BriefcaseBusiness,
   ChevronDown,
   Database,
   Factory,
   Landmark,
   Menu,
-  Package,
   SearchCheck,
   ShieldCheck,
-  Sparkles,
+  ReportMark,
   Waypoints,
   X,
-} from 'lucide-react';
+} from "@/components/icons";
 import { aiNavLinks } from '@/lib/aiForPE';
+import { PRODUCT_CHAT_PATH, PRODUCT_NAME, PRODUCT_PATH } from "@/lib/product";
 
 export function ClientNav() {
   const pathname = usePathname();
+  const mobileMenuButton = useRef<HTMLButtonElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [knowledgeMenuOpen, setKnowledgeMenuOpen] = useState(false);
   const [aiMenuOpen, setAiMenuOpen] = useState(false);
 
   const knowledgeLinks = [
-    { href: '/', label: 'Library Home', icon: BookOpen },
+    { href: '/', label: 'Home', icon: BookOpen },
     { href: '/fundamentals', label: 'Fundamentals', icon: Database },
     { href: '/playbooks', label: 'Playbooks', icon: BriefcaseBusiness },
     { href: '/industries', label: 'Industries', icon: Factory },
@@ -50,10 +52,9 @@ export function ClientNav() {
 
   const knowledgeActive = knowledgeLinks.some((link) => isActive(link.href));
   const aiActive = isActive('/ai-for-pe-professionals');
-  const atlasActive = pathname.startsWith('/atlas-iq');
-  const offeringsActive = pathname.startsWith('/offerings');
+  const atlasActive = pathname.startsWith(PRODUCT_PATH);
   const aiIcons = {
-    '/ai-for-pe-professionals': Sparkles,
+    '/ai-for-pe-professionals': ReportMark,
     '/ai-for-pe-professionals/use-cases': Waypoints,
     '/ai-for-pe-professionals/tool-landscape': SearchCheck,
     '/ai-for-pe-professionals/guardrails': ShieldCheck,
@@ -61,28 +62,34 @@ export function ClientNav() {
 
   return (
     <>
-      <nav className="hidden md:flex items-center gap-3">
-        <div className="relative">
+      <nav aria-label="Primary navigation" className="nav hidden lg:flex" onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          setKnowledgeMenuOpen(false);
+          setAiMenuOpen(false);
+          const disclosure = (event.target as HTMLElement).closest('.relative')?.querySelector('button');
+          disclosure?.focus();
+        }
+      }}>
+        <div className="nav__group relative">
           <button
             type="button"
             onClick={() => {
               setKnowledgeMenuOpen((open) => !open);
               setAiMenuOpen(false);
             }}
-            className={`font-mono-label flex items-center gap-2 px-3 py-2 transition-all duration-200 border border-transparent whitespace-nowrap ${
-              knowledgeActive || pathname === '/'
-                ? 'border-accent/20 text-accent bg-accent-soft'
-                : 'text-stone hover:text-ink hover:bg-paper hover:border-line'
+            className={`nav-link ${
+              knowledgeActive || pathname === '/' || knowledgeMenuOpen ? 'is-active' : ''
             }`}
             aria-expanded={knowledgeMenuOpen}
-            aria-haspopup="menu"
+            aria-controls="knowledge-navigation"
           >
             <BookOpen size={14} strokeWidth={1.7} aria-hidden="true" />
             Knowledge Base
             <ChevronDown size={13} strokeWidth={1.8} aria-hidden="true" />
           </button>
           <div
-            className={`absolute left-0 top-full z-50 mt-2 w-56 border border-line/80 bg-paper p-2 shadow-[0_20px_50px_oklch(31%_0.038_248_/_0.14)] transition-all duration-150 ${
+            id="knowledge-navigation"
+            className={`nav-menu ${
               knowledgeMenuOpen
                 ? 'visible opacity-100'
                 : 'invisible opacity-0'
@@ -95,11 +102,7 @@ export function ClientNav() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setKnowledgeMenuOpen(false)}
-                  className={`flex items-center gap-3 px-3 py-3 text-sm transition-colors ${
-                    active
-                      ? 'bg-accent-soft text-accent'
-                      : 'text-stone hover:bg-bone hover:text-ink'
-                  }`}
+                  className="nav-menu__item"
                   aria-current={active ? 'page' : undefined}
                 >
                   <link.icon size={15} strokeWidth={1.7} aria-hidden="true" />
@@ -110,27 +113,24 @@ export function ClientNav() {
           </div>
         </div>
 
-        <div className="relative">
+        <div className="nav__group relative">
           <button
             type="button"
             onClick={() => {
               setAiMenuOpen((open) => !open);
               setKnowledgeMenuOpen(false);
             }}
-            className={`font-mono-label flex items-center gap-2 px-3 py-2 transition-all duration-200 border border-transparent whitespace-nowrap ${
-              aiActive
-                ? 'border-accent/20 text-accent bg-accent-soft'
-                : 'text-stone hover:text-ink hover:bg-paper hover:border-line'
-            }`}
+            className={`nav-link ${aiActive || aiMenuOpen ? 'is-active' : ''}`}
             aria-expanded={aiMenuOpen}
-            aria-haspopup="menu"
+            aria-controls="ai-navigation"
           >
-            <BrainCircuit size={14} strokeWidth={1.7} aria-hidden="true" />
+            <CompassMark size={14} strokeWidth={1.7} aria-hidden="true" />
             AI for PE Professionals
             <ChevronDown size={13} strokeWidth={1.8} aria-hidden="true" />
           </button>
           <div
-            className={`absolute left-0 top-full z-50 mt-2 w-72 border border-line/80 bg-paper p-2 shadow-[0_20px_50px_oklch(31%_0.038_248_/_0.14)] transition-all duration-150 ${
+            id="ai-navigation"
+            className={`nav-menu nav-menu--wide ${
               aiMenuOpen ? 'visible opacity-100' : 'invisible opacity-0'
             }`}
           >
@@ -142,11 +142,7 @@ export function ClientNav() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setAiMenuOpen(false)}
-                  className={`flex items-center gap-3 px-3 py-3 text-sm transition-colors ${
-                    active
-                      ? 'bg-accent-soft text-accent'
-                      : 'text-stone hover:bg-bone hover:text-ink'
-                  }`}
+                  className="nav-menu__item"
                   aria-current={active ? 'page' : undefined}
                 >
                   <Icon size={15} strokeWidth={1.7} aria-hidden="true" />
@@ -157,47 +153,42 @@ export function ClientNav() {
           </div>
         </div>
 
-        <span className="w-px h-4 bg-line/60 mx-1" aria-hidden="true" />
+        <Link href="/samples" className={`nav-link ${isActive('/samples') ? 'is-active' : ''}`} aria-current={isActive('/samples') ? 'page' : undefined}>
+          Sample memos
+        </Link>
+        <Link href="/method" className={`nav-link ${isActive('/method') ? 'is-active' : ''}`} aria-current={isActive('/method') ? 'page' : undefined}>
+          Method
+        </Link>
+
+        <span className="nav-divider" aria-hidden="true" />
 
         <Link
-          href="/atlas-iq/chat"
-          className={`atlas-nav-flagship font-mono-label flex items-center gap-2 px-3 py-2 transition-all duration-200 whitespace-nowrap ${
-            atlasActive
-              ? 'is-active text-paper'
-              : 'text-accent hover:text-paper'
-          }`}
+          href={PRODUCT_CHAT_PATH}
+          className={`nav-action nav-action--atlas ${atlasActive ? 'is-active' : ''}`}
           aria-current={atlasActive ? 'page' : undefined}
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M12 2L2 7l10 5 10-5-10-5z" />
-            <path d="M2 17l10 5 10-5" />
-            <path d="M2 12l10 5 10-5" />
-          </svg>
-          <span>Atlas IQ</span>
-          {!atlasActive && (
-            <span className="atlas-nav-flagship__tag">Flagship</span>
-          )}
-        </Link>
-
-        <Link
-          href="/offerings#toolkit"
-          className={`font-mono-label flex items-center gap-2 border px-3 py-2 transition-all duration-200 whitespace-nowrap ${
-            offeringsActive
-              ? 'border-accent/45 bg-accent-soft text-accent'
-              : 'border-accent/35 bg-paper/90 text-accent hover:border-accent/55 hover:bg-accent-soft/70 hover:text-ink'
-          }`}
-          aria-current={offeringsActive ? 'page' : undefined}
-        >
-          <Package size={14} strokeWidth={1.7} aria-hidden="true" />
-          Get the Toolkit
+<ResearchMark size={15} aria-hidden="true" />
+          <span>{PRODUCT_NAME}</span>
         </Link>
       </nav>
-      
-      <div className="md:hidden flex items-center">
-        <button 
+
+      <div className="lg:hidden flex items-center gap-1">
+        <Link
+          href={PRODUCT_CHAT_PATH}
+          onClick={() => setMobileMenuOpen(false)}
+          className={`nav-link nav-link--atlas ${atlasActive ? 'is-active' : ''}`}
+          aria-current={atlasActive ? 'page' : undefined}
+        >
+          <ResearchMark size={14} aria-hidden="true" />
+          {PRODUCT_NAME}
+        </Link>
+        <button
+          ref={mobileMenuButton}
+          type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-2 text-stone hover:text-ink transition-colors"
-          aria-label="Toggle mobile menu"
+          className="icon-button"
+          aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
+          aria-controls="mobile-navigation"
           aria-expanded={mobileMenuOpen}
         >
           {mobileMenuOpen ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
@@ -205,19 +196,27 @@ export function ClientNav() {
       </div>
 
       {mobileMenuOpen && (
-        <div className="absolute top-16 left-0 right-0 bg-paper border-b border-line/80 shadow-lg md:hidden p-4 flex flex-col gap-1 z-40">
+        <nav
+          id="mobile-navigation"
+          aria-label="Mobile navigation"
+          className="nav-mobile lg:hidden"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              setMobileMenuOpen(false);
+              mobileMenuButton.current?.focus();
+            }
+          }}
+        >
           <Link
             href="/"
             onClick={() => setMobileMenuOpen(false)}
-            className={`flex items-center gap-3 font-mono-label p-3 transition-colors ${
-              pathname === '/' ? 'bg-accent-soft text-accent' : 'text-stone hover:bg-bone hover:text-ink'
-            }`}
+            className={`nav-link ${pathname === '/' ? 'is-active' : ''}`}
             aria-current={pathname === '/' ? 'page' : undefined}
           >
             <BookOpen size={15} strokeWidth={1.7} aria-hidden="true" />
             Knowledge Base
           </Link>
-          <div className="ml-4 border-l border-line/80 pl-3">
+          <div className="nav-mobile__sub">
             {knowledgeLinks.slice(1).map((link) => {
               const active = isActive(link.href);
               return (
@@ -225,9 +224,7 @@ export function ClientNav() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center gap-3 p-3 text-sm transition-colors ${
-                    active ? 'bg-accent-soft text-accent' : 'text-stone hover:bg-bone hover:text-ink'
-                  }`}
+                  className={`nav-link ${active ? 'is-active' : ''}`}
                   aria-current={active ? 'page' : undefined}
                 >
                   <link.icon size={15} strokeWidth={1.7} aria-hidden="true" />
@@ -240,15 +237,13 @@ export function ClientNav() {
           <Link
             href="/ai-for-pe-professionals"
             onClick={() => setMobileMenuOpen(false)}
-            className={`flex items-center gap-3 font-mono-label p-3 transition-colors ${
-              aiActive ? 'bg-accent-soft text-accent' : 'text-stone hover:bg-bone hover:text-ink'
-            }`}
+            className={`nav-link ${aiActive ? 'is-active' : ''}`}
             aria-current={aiActive ? 'page' : undefined}
           >
-            <BrainCircuit size={15} strokeWidth={1.7} aria-hidden="true" />
+            <CompassMark size={15} strokeWidth={1.7} aria-hidden="true" />
             AI for PE Professionals
           </Link>
-          <div className="ml-4 border-l border-line/80 pl-3">
+          <div className="nav-mobile__sub">
             {aiNavLinks.slice(1).map((link) => {
               const active = isActive(link.href);
               const Icon = aiIcons[link.href as keyof typeof aiIcons] ?? Landmark;
@@ -257,9 +252,7 @@ export function ClientNav() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center gap-3 p-3 text-sm transition-colors ${
-                    active ? 'bg-accent-soft text-accent' : 'text-stone hover:bg-bone hover:text-ink'
-                  }`}
+                  className={`nav-link ${active ? 'is-active' : ''}`}
                   aria-current={active ? 'page' : undefined}
                 >
                   <Icon size={15} strokeWidth={1.7} aria-hidden="true" />
@@ -269,43 +262,24 @@ export function ClientNav() {
             })}
           </div>
 
-          <Link
-            href="/atlas-iq/chat"
-            onClick={() => setMobileMenuOpen(false)}
-            className={`flex items-center gap-3 font-mono-label p-3 transition-colors ${
-              pathname.startsWith('/atlas-iq')
-                ? 'bg-accent-soft text-accent'
-                : 'text-stone hover:bg-bone hover:text-ink'
-            }`}
-            aria-current={pathname.startsWith('/atlas-iq') ? 'page' : undefined}
-          >
-            <Sparkles size={15} strokeWidth={1.7} aria-hidden="true" />
-            Atlas IQ
+          <Link href="/samples" onClick={() => setMobileMenuOpen(false)} className={`nav-link ${isActive('/samples') ? 'is-active' : ''}`} aria-current={isActive('/samples') ? 'page' : undefined}>
+            Sample memos
+          </Link>
+          <Link href="/method" onClick={() => setMobileMenuOpen(false)} className={`nav-link ${isActive('/method') ? 'is-active' : ''}`} aria-current={isActive('/method') ? 'page' : undefined}>
+            Method
           </Link>
 
-          {[
-            { href: '/offerings#toolkit', label: 'Get the Toolkit', icon: Package, active: offeringsActive },
-          ].map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={() => setMobileMenuOpen(false)}
-              className={`flex items-center gap-3 font-mono-label p-3 transition-colors ${
-                link.label === 'Get the Toolkit'
-                  ? link.active
-                    ? 'mt-1 border border-accent/45 bg-accent-soft text-accent'
-                    : 'mt-1 border border-accent/35 bg-paper/90 text-accent hover:border-accent/55 hover:bg-accent-soft/70 hover:text-ink'
-                  : link.active
-                    ? 'bg-accent-soft text-accent'
-                    : 'text-stone hover:bg-bone hover:text-ink'
-              }`}
-              aria-current={link.active ? 'page' : undefined}
-            >
-              <link.icon size={15} strokeWidth={1.7} aria-hidden="true" />
-              {link.label}
-            </Link>
-          ))}
-        </div>
+          <Link
+            href={PRODUCT_CHAT_PATH}
+            onClick={() => setMobileMenuOpen(false)}
+            className={`nav-link nav-link--atlas ${pathname.startsWith(PRODUCT_PATH) ? 'is-active' : ''}`}
+            aria-current={pathname.startsWith(PRODUCT_PATH) ? 'page' : undefined}
+          >
+            <ResearchMark size={15} aria-hidden="true" />
+            {PRODUCT_NAME}
+          </Link>
+
+        </nav>
       )}
     </>
   );
