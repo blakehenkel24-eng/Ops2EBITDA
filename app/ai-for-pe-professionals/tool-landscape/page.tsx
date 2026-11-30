@@ -14,8 +14,8 @@ export default function AIToolLandscapePage() {
     <div className="wrap pb-[var(--section-gap-s)]">
       <PageHeader
         eyebrow="AI for PE Professionals"
-        title="Tool landscape."
-        summary="An opinionated map of the current AI tool stack for PE work: what to use, why it wins, and where it falls short."
+        title="Pick one AI workspace. Make specialist tools earn their seat."
+        summary="Which AI tools to use for PE work, why each one wins, and where each one falls short."
       />
 
       <AIPillarNav />

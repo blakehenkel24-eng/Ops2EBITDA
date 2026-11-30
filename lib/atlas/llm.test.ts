@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { generateAtlasText, streamAtlasText, toReasoningParam } from "./llm";
+import { chatModel, chatReasoning, generateAtlasText, streamAtlasText, toReasoningParam } from "./llm";
 import { PRODUCT_NAME } from "@/lib/product";
 
 const atlasOptions = {
@@ -292,4 +292,19 @@ test("toReasoningParam maps effort levels and ignores unknown values", () => {
   expect(toReasoningParam()).toEqual({ effort: "minimal" });
   expect(toReasoningParam("high")).toEqual({ effort: "high" });
   delete process.env.OPENROUTER_REASONING_EFFORT;
+});
+
+test("chat runs without reasoning and on the default model unless configured", () => {
+  vi.stubEnv("ATLAS_CHAT_REASONING", "");
+  vi.stubEnv("ATLAS_CHAT_MODEL", "");
+  expect(chatReasoning()).toBe("off");
+  expect(chatModel()).toBeUndefined();
+
+  vi.stubEnv("ATLAS_CHAT_REASONING", "low");
+  vi.stubEnv("ATLAS_CHAT_MODEL", "fast/model");
+  expect(chatReasoning()).toBe("low");
+  expect(chatModel()).toBe("fast/model");
+
+  vi.stubEnv("ATLAS_CHAT_REASONING", "bogus");
+  expect(chatReasoning()).toBe("off");
 });

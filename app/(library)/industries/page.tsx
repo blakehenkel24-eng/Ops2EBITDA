@@ -1,6 +1,6 @@
 import { metaFor, tagFor } from "@/lib/format";
 import { hrefFor } from "@/lib/routes";
-import { ContentCard, ContentIndex, PageHeader } from "@/components/Cards";
+import { ContentCard, ContentIndex, PageHeader, readMinutes } from "@/components/Cards";
 import { getIndustries } from "@/lib/content";
 
 export default function IndustriesPage() {
@@ -16,7 +16,15 @@ export default function IndustriesPage() {
       <div className="pb-[var(--section-gap-s)]">
         <ContentIndex>
           {items.map((item) => (
-            <ContentCard key={item.slug} title={item.title} description={item.summary} href={hrefFor(item)} tag={tagFor(item)} meta={metaFor(item)} />
+            <ContentCard
+              key={item.slug}
+              title={item.title}
+              description={item.summary}
+              href={hrefFor(item)}
+              tag={tagFor(item)}
+              meta={metaFor(item)}
+              readMinutes={readMinutes(item)}
+            />
           ))}
         </ContentIndex>
       </div>

@@ -1,0 +1,404 @@
+{
+  "slug": "commercial-pest-control",
+  "subject": "Commercial pest control",
+  "mode": "market",
+  "createdAt": 1795918031397,
+  "durationMs": 360183,
+  "snapshotAt": "2026-11-29",
+  "stats": {
+    "sourceCount": 40,
+    "factCount": 212,
+    "gapsFilled": 0
+  },
+  "report": "# commercial pest control - PE Market Research Memo\n\n## Executive Read\n> **Executive Read:** Commercial pest control is a genuinely attractive PE vertical, but the current evidence supports selective, sourcing-led diligence rather than a generic platform thesis.\n\n```kpis\n[\n  {\"label\": \"US market size\", \"value\": \"$29.9bn\", \"note\": \"2026, IBISWorld-derived\", \"cite\": [1]},\n  {\"label\": \"US service revenue\", \"value\": \"$13.416bn\", \"note\": \"2025, Specialty Consultants\", \"cite\": [20]},\n  {\"label\": \"PE share of 2026 US deals\", \"value\": \"46 of 66\", \"note\": \"announced through late November\", \"cite\": [15]},\n  {\"label\": \"Active PE firms/capital providers\", \"value\": \"~38\", \"note\": \"2026\", \"cite\": [27]},\n  {\"label\": \"Well-run EBITDA margin\", \"value\": \"25-35%\", \"note\": \"operator benchmark\", \"cite\": [10]},\n  {\"label\": \"Recurring revenue share\", \"value\": \"70-85%\", \"note\": \"average pest control company\", \"cite\": [10]}\n]\n```\n\n- **Verdict: proceed to targeted diligence, not a broad process.** The sector has the three traits sponsors underwrite: recurring revenue, fragmentation, and multiple arbitrage [10][23][16]. But the evidence base is uneven: SEC filings and company reports are strongest [14][28][35], while market-size sources conflict [1][20][12].\n- **The market is not a clean growth story.** US pest control grew 0.1% in 2026 [1], while commercial pest control is forecast at 1% CAGR 2026-2034 [6]. That means underwriting must rely on share gain, pricing, and route density, not category tailwinds.\n- **Labor is the binding constraint.** 68% of 800 owners said they could not grow because they could not staff technicians [11], and some firms report 20% higher recruitment costs [5]. This is a margin and integration risk, not a footnote.\n- **Diligence should focus on route-level proof.** Recurring revenue below 60% means rebuying revenue annually [9]; well-run operators run 70%+ [9]. We would only advance where cohort retention, technician utilization, and commercial contract durability are verifiable.\n\n## Market Definition\n> **Market Definition:** The category is real but the TAM is not a single number, so underwriting must anchor on route-level commercial revenue rather than a market-size headline.\n\n- **Scope is broad and NAICS-anchored.** US pest control covers bird control and extermination of mosquitoes, rodents, termites and other insects for residential and commercial clients under NAICS 56171 [1][2]. Providers also deliver fumigation and heat treatments, which means \"commercial pest control\" can include one-off compliance work as well as recurring service [1].\n- **Size estimates conflict by design.** IBISWorld puts the US market at $29.9bn in 2026 [1]; Census-based data show $21.466bn of 2022 revenue [12]; Specialty Consultants reports $13.416bn of service revenue in 2025, up 6% from $12.654bn in 2024 [20]; and another 2025 estimate says the structural market crossed $13bn [26]. These are not the same universe, so a sponsor should not use any one as a revenue base.\n- **Implication for sponsors.** The spread between $13bn and $29.9bn is too wide for TAM-based underwriting. It suggests definitions differ on service revenue, payroll, product, and residential versus commercial scope, which means diligence should reconcile target revenue to NAICS 56171 and to route-level billings.\n\n```vega-lite\n{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v6.json\",\n  \"title\": \"US pest control market size estimates by source ($bn) [1][12][20][26]\",\n  \"height\": 260,\n  \"data\": {\n    \"values\": [\n      {\"source\": \"IBISWorld 2026\", \"value\": 29.9},\n      {\"source\": \"Census/FRED 2022\", \"value\": 21.466},\n      {\"source\": \"Specialty Consultants 2025\", \"value\": 13.416},\n      {\"source\": \"KAC 2025\", \"value\": 13.0}\n    ]\n  },\n  \"mark\": {\"type\": \"bar\"},\n  \"encoding\": {\n    \"x\": {\"field\": \"source\", \"type\": \"nominal\", \"sort\": \"-y\", \"title\": \"Source and year\"},\n    \"y\": {\"field\": \"value\", \"type\": \"quantitative\", \"title\": \"Reported US market size ($bn)\"},\n    \"tooltip\": [\n      {\"field\": \"source\", \"type\": \"nominal\"},\n      {\"field\": \"value\", \"type\": \"quantitative\", \"title\": \"$bn\"}\n    ]\n  }\n}\n```\n\n> **Diligence:** Which market definition does management use for commercial revenue, and can it reconcile reported revenue to NAICS 56171 and route-level billings?\n\n## Segmentation\n> **Segmentation:** Commercial is the most defensible pool because compliance drives renewal, but it is not the fastest-growing pool and mix varies sharply by operator.\n\n| Segment | Evidence | PE read |\n|---|---|---|\n| Commercial buildings | Expected to generate the highest revenue across hospitals, schools, offices and malls [3]; about 33% of Rollins 2025 revenue [28], versus 39% in 2018 [30] | Compliance-driven renewal, but mix data are not clean across years |\n| Residential | 42% of Rollins 2018 revenue [30] | Consumer CAC and retention risk; not the core commercial thesis |\n| Food processing / industrial | About 30% of German service demand [8]; HACCP, FDA and state programs drive integrated service [6] | Audit stickiness and technical service, but Germany data need US validation |\n| Wildlife / exclusion | $1,500-$4,000 per job versus $150-$300 for general pest [10] | High ticket, episodic; cross-sell rather than recurring base |\n| Fumigation / heat | Offered alongside general pest control [1] | Capability and compliance revenue, not a standalone platform |\n\nGermany's commercial share of nearly 48% in 2025 [8] is not US-transferable, which means the US commercial mix must be built bottom-up from target contracts. The key question is whether commercial revenue is recurring inspection and monitoring or one-off remediation.\n\n> **Diligence:** Can management show commercial renewal rates by end-market and separate recurring service from one-off fumigation and exclusion work?\n\n## Value Chain\n> **Value Chain:** The chain is operator-heavy and labor-intensive, with fragmented back-office support and limited franchise leverage, so integration value sits in route density and admin consolidation.\n\n| Step | Evidence | PE implication |\n|---|---|---|\n| Chemical / equipment supply | Imports are a low share of revenue, so tariffs are unlikely to matter [2] | Input shock is labor and chemicals, not imported equipment |\n| Service operator | Commercial work requires trained technicians and compliance reporting [2][6] | Route density and technician utilization drive margin |\n| Franchise / royalty | Rollins has 131 domestic and 66 international franchise agreements, about 1% of revenue [28] | Franchise is brand-light, not the economic engine |\n| Back-office / software | FRAXN supports 250+ operators and $450M of managed revenue [9] | Fragmented admin is an integration and margin opportunity (inference) |\n| Customer interface | Commercial clients reward disciplined delivery and transparent reporting [6] | Service quality and audit trail support renewal |\n\nVertically integrated operators with proprietary monitoring and trained technician networks are positioned to capture greater margins [7], but evidence on distributor economics is thin. That gap matters because a platform buying subscale operators inherits their scheduling, billing and compliance workflows.\n\n> **Diligence:** What share of scheduling, billing and compliance reporting is outsourced, and what does it cost to consolidate across add-ons?\n\n## Why PE Cares\n> **Why PE Cares:** Pest control offers rare recurring revenue and fragmentation, but the PE case now depends on buying route density below platform multiples, not on market growth.\n\n- **Recurring revenue is structurally high.** The average pest control company generates 70-85% of revenue from monthly or quarterly service agreements, versus 20-30% for most HVAC or plumbing businesses [10]. This supports cash flow visibility and lender appetite, which means leverage can be sized against contracted rather than episodic revenue.\n- **Margins can be strong but are not automatic.** Well-run operators achieve 25-35% EBITDA margins [10], yet more than 80% of benchmarked operators grew revenue while close to half kept no additional profit [9]. The implication: growth without route density and pricing discipline destroys the margin thesis.\n- **Fragmentation is real and measurable.** There are 34,076 US pest-control businesses [23], with 16,565 firms in 2025 and 81.4% having only one or two locations [20]. This creates a large add-on universe, but also subscale targets with weak systems and owner-dependent customer relationships.\n- **PE already validates the model and crowds it.** PE backed roughly 60% of pest-control M&A in 2025, up from about 45% in 2022 [23], and 46 of 66 announced 2026 US deals were PE-backed [15]. The implication for sponsors: proprietary sourcing and speed matter more than thesis originality.\n- **Multiple arbitrage is the core economic engine.** Pest control commands the highest multiple range among trades covered by Schryver & Co. due to recurring revenue, low capital needs, and fragmentation [16]. But public comp volatility is high: Rollins traded near 9x EV/EBITDA in Q3 before recovering to about 22x [15]. Entry price discipline is therefore critical.\n\n## Demand Drivers\n> **Demand Drivers:** Demand is durable but slow, so the underwriting case is pricing, share gain and compliance mix, not category growth.\n\n| Driver | Evidence | PE implication |\n|---|---|---|\n| Commercial compliance | Restaurants, hotels, healthcare, warehouses and food manufacturers rely on recurring service [2]; HACCP, FDA and state requirements drive programs [6] | Renewal stickiness, but price and audit performance must be proven |\n| Market growth | US market grew 0.1% in 2026 [1]; 3.5% CAGR 2021-2026 [1] masks the slowdown; commercial forecast at 1% CAGR 2026-2034 [6] | No tailwind; share gain and pricing required |\n| Global forecasts | 6.4% CAGR 2025-2035 [4], 7% 2025-2030 [5], 19% forecast [3], and $44.3bn by 2035 [4] | Scope conflict; not usable for US commercial underwriting |\n| Technology | IoT smart traps cut manual checks about 25% [8]; digital monitoring cut inspections 20-30% [8]; AI/IoT may exceed 30% of service revenue by 2030 [4] | Margin lever, but capex and adoption cost need proof |\n| Labor | 68% of 800 owners could not staff technicians [11]; median wage $45,250 [11]; recruitment costs up 20% at some firms [5] | Growth cap and wage inflation risk |\n| Resistance / regulation | Pesticide resistance can raise treatment costs up to 25% [5]; regulatory pressure is shifting R&D to non-chemical methods [6] | Pricing power and R&D required |\n\nThe commercial forecast of 1% CAGR [6] is the critical number. If it holds, a platform cannot underwrite category growth and must instead prove net new contract wins, price increases and route densification.\n\n> **Diligence:** Can management show price increases and net new commercial contracts by cohort, given 0.1% market growth in 2026?\n\n## Business Model and Margin Characteristics\n> **Business Model and Margin Characteristics:** Pest control is a route-density business with contractual revenue, but margin durability depends on labor productivity and pricing discipline, not recurring revenue alone.\n\n- **Recurring revenue is the underwriting anchor.** The average pest control company generates **70-85%** of revenue from monthly or quarterly service agreements, versus **20-30%** for most HVAC or plumbing businesses [10]. This supports lender appetite and cash flow visibility, which means leverage can be sized against contracted rather than episodic revenue.\n- **The threshold matters.** Operators below **60%** recurring revenue are effectively rebuying revenue annually; strong operators run **70%+** [9]. A target at 55% recurring revenue is a different business than one at 75%, even if headline EBITDA looks similar.\n- **Route economics drive operating leverage.** Healthy route operations generate **$150,000-$220,000** of annual service revenue per full-time field technician [9]. One point of gross margin on a 10-truck company is worth **$12,265** [11], so small route-density gains compound quickly.\n- **Margins are strong but not automatic.** Well-run operators achieve **25-35%** EBITDA margins [10], yet more than **80%** of benchmarked operators grew revenue while close to half kept no additional profit [9]. Growth without pricing and route density destroys the margin thesis.\n- **Commercial-only margin and churn are not publicly disclosed [14].** The following are operator benchmarks, not segment data: buyers look for gross profit of at least **55%** and adjusted EBITDA above **25%** [11].\n- **Tech can support pricing and technician leverage.** AI and IoT-led monitoring is projected to exceed **30%** of service revenues by 2030 [4], and digital monitoring cut routine inspection frequency by **20-30%** at major industrial sites between 2021 and 2025 [8]. The counterweight is capex and adoption cost, which must be proven at the branch level.\n\n> **Diligence:** Can management show route-level gross margin, revenue per technician, and cohort retention for commercial versus residential accounts over the last eight quarters?\n\n## Industry Metrics, KPIs, and Valuation Context\n> **Industry Metrics, KPIs, and Valuation Context:** The sector supports premium multiples, but growth is slow and public comp volatility is high, so entry price and route-level proof matter more than category growth.\n\nThe following benchmarks are directional and based on available public sources, public-company comps, industry articles, and disclosed transaction commentary. They should be treated as underwriting inputs to validate in diligence, not definitive market data.\n\n| Metric / KPI | Directional Range or Read | Source Basis | Diligence Implication |\n|---|---|---|---|\n| Gross margin | **55%+** buyer threshold [11]; **55-68%** operator range [13] | Operator benchmark, mixed cost definitions | Reconcile labor and chemicals at route level |\n| EBITDA margin | **25-35%** well-run [10]; **>25%** buyer threshold [11] | Operator benchmark | Test add-back quality and branch P&L |\n| Revenue growth | US market **3.5%** CAGR 2021-2026 [1], **0.1%** in 2026 [1]; commercial **1%** CAGR 2026-2034 [6]; median operator **15%** [9] | Public data plus operator benchmark | Separate price, volume, and acquisition growth |\n| Capex intensity | Low capital needs [16], no quantified public figure | Weak evidence, industry commentary | Confirm fleet, IT, and monitoring capex |\n| Working capital | Not disclosed; recurring billing suggests low intensity (hypothesis) | Weak evidence | Check DSO, deferred revenue, and prepayments |\n| Retention / utilization | **80%+** retention [9]; **75%+** technician utilization [9]; LTV/CAC **3x** [9] | Operator benchmark | Cohort retention by commercial versus residential |\n| Public multiples | Rollins **9x** EV/EBITDA in Q3, recovering to **22x** late November [15]; Rollins **35-40x** earnings [21]; Rentokil **20-28x** earnings [21] | Public comps | Normalize for growth and margin |\n| Private multiples | **5x-9x** for $1M-$5M EBITDA [19]; **9x-12x** for $2M-$10M with 70%+ recurring [24]; **12x-16x+** for $50M+ [10] | Reported deal commentary | Structure entry to protect downside |\n\nThe private range ladder is the clearest valuation exhibit: sub-$5M EBITDA trades at **5x-9x** [19], $2M-$10M at **9x-12x** [24], and $50M+ at **12x-16x+** [10]. The spread is the multiple-arbitrage thesis, but the median depends entirely on the deal universe [22].\n\n```vega-lite\n{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v6.json\",\n  \"title\": \"Private pest control EV/EBITDA ranges by EBITDA size (x) [19][24][10]\",\n  \"height\": 240,\n  \"data\": {\n    \"values\": [\n      {\"segment\": \"$1M-$5M EBITDA\", \"low\": 5, \"high\": 9},\n      {\"segment\": \"$2M-$10M EBITDA\", \"low\": 9, \"high\": 12},\n      {\"segment\": \"$50M+ EBITDA\", \"low\": 12, \"high\": 16}\n    ]\n  },\n  \"encoding\": {\n    \"y\": {\"field\": \"segment\", \"type\": \"nominal\", \"sort\": [\"$1M-$5M EBITDA\", \"$2M-$10M EBITDA\", \"$50M+ EBITDA\"]},\n    \"x\": {\"field\": \"low\", \"type\": \"quantitative\", \"title\": \"EV/EBITDA (x)\"},\n    \"x2\": {\"field\": \"high\"},\n    \"tooltip\": [\n      {\"field\": \"segment\", \"type\": \"nominal\"},\n      {\"field\": \"low\", \"type\": \"quantitative\"},\n      {\"field\": \"high\", \"type\": \"quantitative\"}\n    ]\n  }\n}\n```\n\n> **Diligence:** What is the target's organic growth after stripping price increases and tuck-ins, and how does its entry multiple compare with the private range ladder?\n\n## Competitive Landscape\n> **Competitive Landscape:** The market has two true national strategics, a crowded PE platform tier, and thousands of regional operators, so proprietary sourcing matters more than thesis originality.\n\n- **National scale is concentrated.** Across roughly **34,076** US pest-control businesses, only **Rollins/Orkin** and **Rentokil-Terminix** operate at true national scale [23]. That leaves a long tail of regional and family-owned targets, but also means national buyers can bid selectively.\n- **PE is already the marginal buyer.** PE-backed platforms and sponsors accounted for **46 of 66** announced 2026 US deals [15], and roughly **38** PE firms and capital providers are active [27]. This validates the model but compresses the proprietary sourcing window.\n- **Anticimex is the reference roll-up.** EQT has owned Anticimex since 2012 [23], and its US service-area map shows **18 brands** [25]. The local-brand model preserves seller relationships and earn-outs, which suggests lower integration risk than a single-brand roll-up.\n- **Commercial mix is a differentiator.** Commercial pest control was approximately **33%** of Rollins' 2025 revenue, serving regulated industries where pest-free environments are a compliance requirement [28]. That mix can support retention, but it also concentrates exposure to food service, healthcare, and logistics clients.\n- **Ownership disclosures conflict.** Aptive is described as Bain-backed in one source [24] and Citation Capital-backed since August 2024 in another [23]. This is a reminder that sponsor ownership data requires primary confirmation.\n- **The buyer set is narrow.** Only **6 to 12** real strategic and PE buyers exist [24], while roughly **38** PE firms are active [27]. Exit paths are credible but not infinite, and competitive processes can compress returns.\n\n> **Diligence:** Which commercial end markets and top accounts drive retention, and how many credible buyers would actually bid for the asset at scale?\n\n## Fragmentation and Buy-and-Build Potential\n> **Fragmentation and Buy-and-Build Potential:** The add-on universe is large and real, but subscale targets carry weak systems and owner-dependent relationships, so platform economics depend on integration capacity.\n\n- **Fragmentation counts vary by definition.** The US has roughly **34,076** pest-control businesses [23], **16,565** firms in 2025 with **81.4%** having only one or two locations [20], and more than **19,000** competitors [26]. The counts differ because of establishment versus employer-firm definitions, which means sourcing metrics must be defined before underwriting a pipeline.\n- **The tail is growing.** The number of US pest control businesses grew **7%** between 2021 and 2026 [2], supported by moderately low entry barriers [2]. Low barriers cut both ways: they create add-on supply, but they also let technicians leave and start competing routes.\n- **Local-brand platforms are the proven model.** Anticimex entered the US in 2016 and keeps local brands as regional platforms that make their own add-ons [25]. This preserves customer relationships and seller earn-outs, which suggests lower revenue leakage than a single-brand integration.\n- **Strategic acquisition is episodic, not steady.** Rollins spent **$2.27 billion** across 18 years from 2008 to 2025, averaging **$126 million** annually, but four of eighteen years accounted for **56%** of total spend [14]. Buyer appetite clusters, so exit timing matters.\n- **PE share is high.** PE backed roughly **60%** of US pest-control M&A in 2025, up from about **45%** in 2022 [23]. This means the add-on universe is competitive, and proprietary outreach to owner-operators is the main sourcing edge.\n- **The counterweight is integration drag.** Targets with one or two locations often lack branch P&Ls, standardized routing, and professional management [20]. Buying them at **5x-9x** [19] only works if the platform can install pricing, dispatch, and retention discipline without eroding local relationships.\n\n> **Diligence:** What is the target's proven integration playbook, and how many acquired routes has it retained at 70%+ recurring revenue and 25%+ EBITDA margin post-close?\n\n## M&A and Sponsor Activity\n> **M&A and Sponsor Activity:** Deal flow is deep but episodic and sponsor-crowded, so entry discipline matters more than access.\n\n- **Volume remains elevated but below the 2024 peak.** There were 66 announced US pest control transactions in 2026 through late November, versus 73 in 2025 and 91 in 2024, the busiest reviewed year [15]. Earlier counts were 27 in 2020, 57 in 2021, 45 in 2022, and 49 in 2023 [15]. This suggests a durable but cyclical buyer base, not a straight-line consolidation wave.\n- **PE is the marginal buyer.** Sponsors accounted for 46 of 66 2026 announced US deals [15], and PE backed roughly 60% of 2025 pest control M&A, up from about 45% in 2022 [23]. Globally, PE add-on acquisitions rose 35% year over year in 2025 [10]. The implication: proprietary sourcing and pre-emptive outreach are required because competitive auctions now have a deep sponsor field, with roughly 38 PE firms and capital providers active [27].\n- **Strategic spend is lumpy.** Rollins spent $2.27 billion on acquisitions across 18 years from 2008 to 2025, averaging $126 million annually, but four of eighteen years accounted for 56% of all acquisition spending [14]. Its largest years were 2019 at $431 million, 2023 at $367 million, 2025 at $310 million, and 2024 at $157 million [14]. Strategic buyers can set clearing prices in active years, which creates windows of exit opportunity and windows of entry risk.\n- **Platforms are still bolting on.** Anticimex acquired Safe Haven Pest Control, Abbys Pest and Termite Services, and Metro Guard Termite and Pest Control in June 2025 to enter Texas [5]. New 2026 sponsor entrants include Golden Gate Capital at All U Need Pest Control, Coalesce Capital at ClearDefense Pest Control, Vantage Equity Partners at Catseye Pest Control, and GAF Partners at Hydrex Pest Control [15]. This confirms the add-on model is replicable, but also that competition for subscale targets is broadening.\n\n```vega-lite\n{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v6.json\",\n  \"title\": \"Announced US pest control M&A transactions, 2020-2026 [15]\",\n  \"height\": 260,\n  \"data\": {\n    \"values\": [\n      {\"year\": \"2020\", \"deals\": 27},\n      {\"year\": \"2021\", \"deals\": 57},\n      {\"year\": \"2022\", \"deals\": 45},\n      {\"year\": \"2023\", \"deals\": 49},\n      {\"year\": \"2024\", \"deals\": 91},\n      {\"year\": \"2025\", \"deals\": 73},\n      {\"year\": \"2026\", \"deals\": 66}\n    ]\n  },\n  \"mark\": \"bar\",\n  \"encoding\": {\n    \"x\": {\"field\": \"year\", \"type\": \"ordinal\", \"title\": \"Year\"},\n    \"y\": {\"field\": \"deals\", \"type\": \"quantitative\", \"title\": \"Announced deals\"},\n    \"tooltip\": [\n      {\"field\": \"year\", \"type\": \"ordinal\", \"title\": \"Year\"},\n      {\"field\": \"deals\", \"type\": \"quantitative\", \"title\": \"Deals\"}\n    ]\n  }\n}\n```\n\n## Public Comps / Reference Companies\n> **Public Comps / Reference Companies:** Public benchmarks validate recurring revenue and scale premiums, but private comp financials are opaque and public multiples are volatile.\n\n| Company | Ownership and scale | Disclosed economics | Read-through |\n|---|---|---|---|\n| **Rollins / Orkin** | NYSE: ROL; revenue $3.761bn in 2025 [14] | Commercial ~33% of 2025 revenue [28]; EV/EBITDA ~9x in Q3, ~22x late November [15]; 35-40x earnings [21] | Pure-play benchmark; multiple volatility argues for entry-price discipline. |\n| **Rentokil / Terminix** | LSE: RTO; pest control 83% of revenue, North America 62% [36] | Trades 20-28x earnings [21]; North America margin >20% expected from 2027 post-integration [37] | Integration and margin recovery are the swing factors, not category growth. |\n| **Aptive Environmental** | Citation Capital since Aug 2024; 500,000+ households, 34 states, ~4,000 employees, 5th-largest US pest control [23] | No public financials in digest | Shows sponsor-backed residential scale, but commercial mix is unclear. |\n| **Anticimex** | EQT-owned since 2012, moved to EQT Future in 2021; 18 US brands [23][25] | No public financials in digest | Validates multi-brand platform model and local-brand retention. |\n\n- **Private comps lack audited financials.** Anticimex and Massey Services do not have publicly available audited financials [28], so private-market margin and churn benchmarks must come from diligence, not comps.\n- **Commercial-only economics are not disclosed.** Customer churn, revenue per technician, stops per day, and margin by job type are absent from public filings and federal datasets [14]. This is a material evidence gap for a commercial thesis.\n\n## Sponsor Thesis Angles\n> **Sponsor Thesis Angles:** The best angles are regional platform builds in commercial compliance niches and tech-enabled route density, not generic residential roll-ups.\n\n- **Regional platform with local brand retention.** Anticimex entered the US in 2016 and keeps local brands as regional platforms that make their own add-ons [25]; its US service-area map now shows 18 brands [25]. This model preserves customer relationships and seller earn-outs, which suggests lower integration risk than a single-brand roll-up.\n- **Commercial compliance niche.** Commercial demand is durable because restaurants, hotels, healthcare facilities, warehouses, and food manufacturers rely on recurring pest management [2]; food processing and distribution centers push integrated programs aligned with HACCP, FDA, and state requirements [6]. Commercial pest control was approximately 33% of Rollins' 2025 revenue, serving regulated industries where pest-free environments are a compliance requirement [28]. The underwriting test is contract renewal and audit-driven stickiness, not just logo count.\n- **Tech-enabled monitoring.** Smart traps, remote sensors, and insect growth regulators improved treatment accuracy by over 30% on some platforms [5], and IoT smart traps cut manual checks by about 25% in warehouses and food processing from 2022-2025 [8]. This can support pricing and technician leverage, but capex and adoption cost need proof.\n- **Structured entry to protect downside.** A typical 7x pest control offer is roughly 4x cash at close, 2x rolled equity, and 1x earn-out [16]. That structure aligns sellers and reduces upfront risk, which is important given labor and retention uncertainty.\n- **Counterweight: buyer set is narrow and competitive.** Only 6 to 12 real strategic and PE buyers exist [24], while roughly 38 PE firms and capital providers are active [27]. This means exit paths are credible but not infinite, and competitive processes can compress returns.\n\n## Bull vs Bear\n> **Bull vs Bear:** The bull case is a recurring-revenue roll-up with multiple arbitrage; the bear case is a crowded, labor-constrained market where growth often fails to drop to profit.\n\n```bullbear\n{\n  \"rows\": [\n    {\"bull\": \"Recurring agreements generate 70-85% of revenue at the average pest control company, which supports cash flow visibility and leverage capacity [10].\", \"bear\": \"Close to half of growing operators kept no additional profit, so recurring revenue alone does not prove margin durability [9].\"},\n    {\"bull\": \"The market is fragmented across 34,076 US businesses, leaving a large add-on universe for platform builds [23].\", \"bear\": \"Roughly 38 PE firms and capital providers are already active, so sourcing is crowded and entry multiples may inflate (inference) [27].\"},\n    {\"bull\": \"Commercial demand is durable because regulated facilities rely on recurring pest management for compliance [2][6].\", \"bear\": \"Commercial pest control is forecast at only 1% CAGR 2026-2034, and the overall US market grew 0.1% in 2026, so growth must come from share gain [6][1].\"},\n    {\"bull\": \"Well-run operators achieve 25-35% EBITDA margins, which leaves room for add-on synergies and deleveraging [10].\", \"bear\": \"68% of 800 owners could not grow because they could not staff technicians, and recruitment costs rose 20% at some firms, which pressures margins [11][5].\"},\n    {\"bull\": \"Platforms with $50M+ revenue trade at 12x-16x+ EBITDA, creating multiple arbitrage versus smaller add-ons [10].\", \"bear\": \"The median multiple depends entirely on the deal universe, and Rollins' public multiple swung from about 9x to about 22x, so exit pricing is not stable [22][15].\"}\n  ],\n  \"swing\": \"Whether route density and recurring revenue hold after add-ons; diligence should test route-level gross margin, cohort retention, and technician utilization.\"\n}\n```\n\n## Red Flags and Underwriting Risks\n> **Red Flags and Underwriting Risks:** The biggest risks are not demand collapse but evidence quality, labor availability, and margin leakage from growth.\n\n```risks\n[\n  {\"risk\": \"Market-size and growth evidence conflict materially, with $29.9bn [1], $13.416bn service revenue [20], and $21.5bn Census-based 2022 revenue [12] pointing to different universes.\", \"severity\": \"high\", \"likelihood\": \"high\", \"mitigant\": \"Triangulate NPMA, Census, and company filings; underwrite off route-level revenue, not TAM.\", \"cite\": [1, 20, 12]},\n  {\"risk\": \"Technician scarcity caps growth and raises recruitment costs, with 68% of owners unable to staff technicians [11] and some firms reporting 20% higher recruitment expenses [5].\", \"severity\": \"high\", \"likelihood\": \"high\", \"mitigant\": \"Test wage pass-through, recruiting pipeline, and retention by branch.\", \"cite\": [11, 5]},\n  {\"risk\": \"Revenue growth often fails to convert to profit, with close to half of growing operators keeping no additional profit [9].\", \"severity\": \"high\", \"likelihood\": \"medium\", \"mitigant\": \"Require route-level gross margin and cohort profitability in diligence.\", \"cite\": [9]},\n  {\"risk\": \"Crowded sponsor field may inflate entry multiples and compress returns (inference) [27][15].\", \"severity\": \"medium\", \"likelihood\": \"high\", \"mitigant\": \"Pursue proprietary, pre-emptive sourcing and hold entry at 5x-9x for sub-$5M EBITDA targets [19].\", \"cite\": [27, 15, 19]},\n  {\"risk\": \"Regulatory pressure to lower chemical burden is shifting R&D toward non-chemical modalities and integrated monitoring [6].\", \"severity\": \"medium\", \"likelihood\": \"medium\", \"mitigant\": \"Map state licensing and chemical exposure by target footprint.\", \"cite\": [6]},\n  {\"risk\": \"Termite legacy liability can be material, as Rentokil increased its Terminix provision by $201 million to $384 million in 2025 and paid $95 million to settle claims [20].\", \"severity\": \"medium\", \"likelihood\": \"medium\", \"mitigant\": \"Stress termite warranty reserves and claims history for termite-heavy targets.\", \"cite\": [20]}\n]\n```\n\n## Diligence Agenda\n> **Diligence Agenda:** Advance only if route-level data proves recurring revenue, retention, and labor capacity, not just reported EBITDA.\n\n| Priority | Diligence test | Falsifier |\n|---|---|---|\n| 1 | **Route-level gross margin** by commercial versus residential for last eight quarters | Gross profit below 55% [11] |\n| 2 | **Cohort retention and recurring revenue** by customer type | Recurring revenue below 60% or retention below 70% [9] |\n| 3 | **Technician utilization and revenue per tech** by branch | Utilization below 75% or revenue per tech below $150k [9] |\n| 4 | **Labor staffing and wage pass-through** by branch | Routes unfilled, recruitment costs up 20% [5][11] |\n| 5 | **Commercial contract durability** in regulated facilities | Renewal weakness or no audit-driven stickiness [6][28] |\n| 6 | **Pricing power by cohort** and margin leakage from growth | Price increases not sticking, margin flat [9] |\n| 7 | **Termite warranty and legacy liability** reserves | Reserve inadequacy versus claims history [20] |\n| 8 | **Add-on integration and sourcing** pipeline | Entry above 5x-9x for $1M-$5M EBITDA or no proprietary pipeline [19][27] |\n\n## What Would Change Our Mind\n> **What Would Change Our Mind:** We would downgrade if route-level data shows sub-60% recurring revenue, sub-70% retention, or sub-25% EBITDA; we would upgrade only with proprietary sourcing at disciplined entry multiples.\n\n- **Downside falsifiers.** Recurring revenue below 60% means rebuying revenue annually [9]; retention below 70% indicates a leaky customer base [9]; technician utilization below 75% points to route density problems [9]. Any one of these would break the platform math.\n- **Margin falsifier.** Buyers look for gross profit of at least 55% and adjusted EBITDA margins above 25% [11]. If diligence shows margins below 25% after add-backs, the 12x-16x+ platform exit becomes implausible [10].\n- **Growth falsifier.** If 2026's 0.1% market growth [1] and 1% commercial forecast [6] persist, the thesis shifts from category growth to pure share gain. That requires evidence of pricing power and commercial contract wins, not just route acquisitions.\n- **Labor falsifier.** If technician wage inflation and recruitment costs cannot be passed through, the 25-35% EBITDA benchmark [10] is at risk. We would test price increases by cohort and recruitment cost per hire.\n- **Upside falsifier.** We would get more constructive if a platform can buy at 5x-9x for $1M-$5M EBITDA [19] and exit at 12x-16x+ [10], with 70%+ recurring revenue and commercial compliance mix. That spread is the thesis.\n- **Source gap.** Commercial-only margin and churn data are not publicly disclosed; the evidence is thin and must come from diligence, not market reports.\n\n> **Diligence:** Can management show route-level gross margin, cohort retention, and technician utilization for the last eight quarters, segmented by commercial versus residential?\n\n## Source Notes\n> **Source Notes:** The evidence base is adequate for a pre-read but not for underwriting without route-level diligence.\n\n- **Strong:** [14], [28], [35], [36] are SEC filings or company reports, best for Rollins and Rentokil scale, segment mix, and public multiples.\n- **Moderate:** [1], [2], [20], [26] are trade or IBISWorld-derived, but market-size universes conflict: $29.9bn [1], $13.416bn service revenue [20], and $21.5bn Census-based 2022 revenue [12].\n- **Indicative:** [9], [10], [11], [15], [16], [19], [24] are operator benchmarks or advisor estimates, useful for ranges but not audited.\n- **Gaps:** commercial-only margins, churn, and private comp financials are not public [14][28]; diligence must replace inference.",
+  "sources": [
+    {
+      "rank": 1,
+      "title": "Pest Control in the US Market Size Statistics for 2026 | IBISWorld",
+      "url": "https://www.ibisworld.com/united-states/market-size/pest-control/1495",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "ibisworld.com",
+      "quote": "The market size of the Pest Control in the US has grown at a 3.5% CAGR between 2021 and 2026."
+    },
+    {
+      "rank": 2,
+      "title": "Pest Control in the US Industry Analysis, 2026",
+      "url": "https://www.ibisworld.com/united-states/industry/pest-control/1495",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "ibisworld.com",
+      "quote": "The Pest Control industry in the United States operates under the NAICS industry code 56171."
+    },
+    {
+      "rank": 3,
+      "title": "Pest Control Market Size, Share, Growth, Forecast, 2032",
+      "url": "https://www.fortunebusinessinsights.com/pest-control-market-102854",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "fortunebusinessinsights.com",
+      "quote": "19% during the forecast period based on our analysis in the existing report."
+    },
+    {
+      "rank": 4,
+      "title": "Pest Control Market Size & Share to Surpass USD 44.3 Billion by 2035, Growing at a CAGR 6.4% | Vantage Market Research",
+      "url": "https://finance.yahoo.com/news/pest-control-market-size-share-105500253.html",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "finance.yahoo.com",
+      "quote": "4% during 2025–2035. The market's momentum reflects escalating pressures from climate-driven infestations"
+    },
+    {
+      "rank": 5,
+      "title": "Pest Control Services Market Growth Analysis - Size and Forecast 2026-2030 | Technavio",
+      "url": "https://www.technavio.com/report/pest-control-services-market-industry-analysis",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "technavio.com",
+      "quote": "Persistent labor shortages and high workforce retention pest control costs strain service capacity, with some firms reporting a 20% increase in recruitment expenses."
+    },
+    {
+      "rank": 6,
+      "title": "Commercial Pest Control Market: Strategic Analysis, Outlook, and Competitive Intelligence",
+      "url": "https://www.linkedin.com/pulse/commercial-pest-control-market-strategic-analysis-qbr1f",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "linkedin.com",
+      "quote": "1% during the forecast period 2026-2034."
+    },
+    {
+      "rank": 7,
+      "title": "Australia Pest Control Market Size, Share and Trends 2034",
+      "url": "https://www.imarcgroup.com/australia-pest-control-market",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "imarcgroup.com",
+      "quote": "4% type share, driven by its cost-effectiveness, broad applicability, and regulatory acceptance across residential, commercial, and agricultural settings."
+    },
+    {
+      "rank": 8,
+      "title": "Germany Pest Control Market Size, Share Report by 2033",
+      "url": "https://www.transpireinsight.com/report/germany-pest-control-market",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "transpireinsight.com",
+      "quote": "IoT-enabled smart traps rolled out through warehouses , and also food processing facilities, giving earlier clues while lowering the need for manual checks by about 25%"
+    },
+    {
+      "rank": 9,
+      "title": "12 Pest Control KPIs and What Good Looks Like",
+      "url": "https://fraxn.com/top-12-fraxn-pest-control-kpis-to-prioritize-for-q2-2026",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "fraxn.com",
+      "quote": "Most operations should target 75% or better. Low utilization usually points to dispatching problems or routes that are too spread out"
+    },
+    {
+      "rank": 10,
+      "title": "Pest Control Industry Deep Dive — Valuation, M&A, Deal Flow | The Deal Sheet — The Deal Sheet",
+      "url": "https://thedealsheet.co/industries/pest-control",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "thedealsheet.co",
+      "quote": "Global M&A activity hit **47 (2025)** deals. PE add-on acquisitions surged **+35% PE-backed acquisitions YoY**"
+    },
+    {
+      "rank": 11,
+      "title": "Pest Control Business Benchmarks 2026 | Marketing Exterminator",
+      "url": "https://marketingexterminator.com/pest-control-business-benchmarks",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "marketingexterminator.com",
+      "quote": "And the $122,650 of revenue per technician is a national average that includes seasonal and part-time techs, so a healthy company should clear it."
+    },
+    {
+      "rank": 12,
+      "title": "Pest Control Revenue Per Tech: $150K vs $300K Benchmark | ServiceBizHub",
+      "url": "https://servicebizhub.com/blog/pest-control-business-revenue-benchmarks",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "servicebizhub.com",
+      "quote": "Premium / specialized | $300,000+ | Strong commercial mix, termite work, premium pricing, tight dispatch"
+    },
+    {
+      "rank": 13,
+      "title": "Average Pest Control Business Profit Margin (15–25%) | BizMetricsHQ",
+      "url": "https://www.bizmetricshq.com/industries/pest-control",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "bizmetricshq.com",
+      "quote": "The median owner-operated pest control company generates about $900K in annual revenue."
+    },
+    {
+      "rank": 14,
+      "title": "Pest Control Unit Economics: 10 Years of SEC Filings",
+      "url": "https://thepestcontrolbrief.com/pest-control-public-company-economics",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "thepestcontrolbrief.com",
+      "quote": "the four largest years being 2019 at $431 million, 2023 at $367 million, 2025 at $310 million and 2024 at $157 million"
+    },
+    {
+      "rank": 15,
+      "title": "Pest control M&A in 2026: Deal activity, valuation multiples, and what's ahead for 2027",
+      "url": "https://schryverco.com/insights/pest-control-ma-2026-recap-2027-outlook",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "schryverco.com",
+      "quote": "That follows 73 announced deals in 2025 and 91 in 2024, which was the busiest year in the period we reviewed."
+    },
+    {
+      "rank": 16,
+      "title": "Pest Control Company EBITDA Multiples | Schryver & Co.",
+      "url": "https://schryverco.com/industries/pest-control/valuation-multiples",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "schryverco.com",
+      "quote": "a 7x offer typically lands as about 4x in cash at close (roughly 50–60% of the total), about 2x in rolled equity (20–30%) and about 1x in earn-out (10–20%)"
+    },
+    {
+      "rank": 17,
+      "title": "M&A Valuation Multiples by Industry | Axia Growth",
+      "url": "https://axiagrowth.com/resources/industries",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "axiagrowth.com"
+    },
+    {
+      "rank": 18,
+      "title": "How Much is My Pest Control Business Worth? (Calculation Guide)",
+      "url": "https://www.pestpac.com/blog/how-much-is-my-business-worth-calculation-guide",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "pestpac.com",
+      "quote": "90x. To calculate the implied value of a pest control business, you should apply this multiple to the seller’s discretionary earnings."
+    },
+    {
+      "rank": 19,
+      "title": "Pest Control Company Valuation Multiples (2026 Data)",
+      "url": "https://saltcreekadvisory.com/articles/pest-control-valuation-multiples-2026",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "saltcreekadvisory.com",
+      "quote": "about 96% to 98% of the Saela and Romex prices went to goodwill (the price above the value of identifiable assets), customer contracts and brand names, by our arithmetic."
+    },
+    {
+      "rank": 20,
+      "title": "Pest Control M&A: Buyers, Multiples & Trends (2026)",
+      "url": "https://axiagrowth.com/resources/industries/home-services/pest-control",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "axiagrowth.com",
+      "quote": "increased its legacy Terminix termite provision by $201 million to $384 million in 2025 and paid $95 million to settle claims that year"
+    },
+    {
+      "rank": 21,
+      "title": "Pest Control Business Valuation Calculator 2026 | Lightning Path Partners",
+      "url": "https://lightningpathpartners.com/valuation-calculator/pest-control-business",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "lightningpathpartners.com",
+      "quote": "Private pest control companies with strong recurring revenue and retention metrics are regularly acquired at 8–15× EBITDA"
+    },
+    {
+      "rank": 22,
+      "title": "Average EBITDA Multiples by Industry (2026 Data) | Praxis Rock",
+      "url": "https://praxisrock.com/insights/ebitda-multiples-by-industry",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "praxisrock.com",
+      "quote": "5x EBITDA (GF Data, PE-sponsored deals $10M-$500M enterprise value)."
+    },
+    {
+      "rank": 23,
+      "title": "Who is buying pest control companies? PE roll-up tracker (2026) | DealSeam",
+      "url": "https://dealseam.com/pest-control-pe-rollup-tracker-2026",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "dealseam.com",
+      "quote": "across roughly 34,076 US pest-control businesses, only Rollins/Orkin and Rentokil-Terminix operate at true national scale"
+    },
+    {
+      "rank": 24,
+      "title": "Pest Control M&A Advisor: 2026 Sell-Side Guide for Owners",
+      "url": "https://ctacquisitions.com/ma-advisor-for-pest-control-business",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "ctacquisitions.com",
+      "quote": "A specialist sell-side advisor’s economic value for a pest control seller would come from running a competitive process among the 6 to 12 real strategic and PE buyers"
+    },
+    {
+      "rank": 25,
+      "title": "#privateequity #mergersandacquisitions #residential #commercial #pestcontrol #homeservices | Will Schryver",
+      "url": "https://www.linkedin.com/posts/willschryver_privateequity-mergersandacquisitions-residential-activity-7526971443646021632-vY6E",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "linkedin.com",
+      "quote": "S. in 2016 by acquiring regional companies, including American Pest in Maryland, and has kept doing so, keeping local brands as regional platforms"
+    },
+    {
+      "rank": 26,
+      "title": "Pest Control Industry Growth: 2026 M&A Market Report | KAC",
+      "url": "https://www.kempanderson.com/articles/state-of-pest-control-ma-2026-market-report",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "kempanderson.com",
+      "quote": "Even after two decades of aggressive acquisition by Rollins, Rentokil, Anticimex and now 20-plus PE-backed platforms, no single player controls a dominant share"
+    },
+    {
+      "rank": 27,
+      "title": "US pest control has seen 66 announced deals so far in 2026, 46 of them backed by private equity, Schryver & Co. says | Dealroom.co",
+      "url": "https://app.dealroom.co/news/note/us-pest-control-has-seen-66-announced-deals-so-far-in-2026-46-of-them-backed-by-private-equity-schryver-co-says",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "app.dealroom.co",
+      "quote": "Golden Gate announced on 2 November that it had recapitalized Fort Myers, Florida-based All U Need, which serves more than 50,000 customers from 12 locations"
+    },
+    {
+      "rank": 28,
+      "title": "Rollins ($ROL) - Deep Dive",
+      "url": "https://www.bearholdresearch.com/p/under-the-hood-rollins-rol",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "bearholdresearch.com",
+      "quote": "That expansion happened while Rollins was simultaneously absorbing 94 acquisitions over three years and growing headcount from 11,268 employees in 2015 to 21,946 in 2025"
+    },
+    {
+      "rank": 29,
+      "title": "February 12, 2026 - 10-K: Annual report [Section 13 and 15(d), not S-K Item 405] | Rollins, Inc. (ROL)",
+      "url": "https://www.rollins.com/investors/financial-information/sec-filings/content/0000084839-26-000008/rol-20251231.htm",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "rollins.com"
+    },
+    {
+      "rank": 30,
+      "title": "CELEBRATING OUR - Cloudfront.net",
+      "url": "https://d1io3yog0oux5.cloudfront.net/_a4606280096a78f4f39b7ccc99f97497/rollins/db/988/10213/annual_report/rollins-annual-report-and-proxy-statement.pdf",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "d1io3yog0oux5.cloudfront.net",
+      "quote": "Tippie was the architect of Rollins’ purchase of Orkin in 1964 and has served in many executive roles for over 66 years."
+    },
+    {
+      "rank": 31,
+      "title": "Rollins Inc (ROL) 10K Annual Reports & 10Q SEC Filings",
+      "url": "https://last10k.com/sec-filings/rol",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "last10k.com"
+    },
+    {
+      "rank": 32,
+      "title": "FORM 10–Q ROLLINS, INC.",
+      "url": "https://www.rollins.com/investors/financial-information/sec-filings/content/0001171200-18-000227/0001171200-18-000227.pdf",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "rollins.com"
+    },
+    {
+      "rank": 33,
+      "title": "Rollins - 10-K annual report",
+      "url": "https://companiesmarketcap.com/eur/rollins/sec-reports-10k/0001047469-09-002119",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "companiesmarketcap.com"
+    },
+    {
+      "rank": 34,
+      "title": "rollins, inc.",
+      "url": "https://www.sec.gov/Archives/edgar/data/84839/000104746910001320/a2196759z10-k.htm",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "sec.gov"
+    },
+    {
+      "rank": 35,
+      "title": "10-K",
+      "url": "https://www.rollins.com/investors/financial-information/sec-filings/content/0000084839-26-000008/0000084839-26-000008.pdf",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "rollins.com"
+    },
+    {
+      "rank": 36,
+      "title": "Rentokil Annual Report 2025",
+      "url": "https://www.rentokil-initial.com/~/media/Files/R/Rentokil/documents/annual-reports/rentokil-ar25.pdf",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "rentokil-initial.com"
+    },
+    {
+      "rank": 37,
+      "title": "2024 Preliminary Results - Rentokil Initial plc",
+      "url": "https://www.rentokil-initial.com/~/media/Files/R/Rentokil/documents/2024-preliminary-results.pdf",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "rentokil-initial.com"
+    },
+    {
+      "rank": 38,
+      "title": "Regional performance – Rentokil Initial plc",
+      "url": "https://www.rentokil-initial.com/investors/year-in-review/regional-performance.aspx",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "rentokil-initial.com"
+    },
+    {
+      "rank": 39,
+      "title": "Final Results | Company Announcement | Investegate",
+      "url": "https://www.investegate.co.uk/announcement/rns/rentokil-initial--rto/final-results/8075109",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "investegate.co.uk"
+    },
+    {
+      "rank": 40,
+      "title": "Rentokil Annual Report 2025",
+      "url": "https://www.rentokil.com/dam/jcr:aa4a7c26-89fc-4ddd-95bb-a24f3f7986ff/Annual%20Business%20Responsibility%20Report%20-%20Rentokil%20Initial%202025.6af7e2192167d1b854258e0f070257ae.pdf",
+      "type": "tavily",
+      "signal": "tavily",
+      "score": 88,
+      "domain": "rentokil.com"
+    }
+  ]
+}

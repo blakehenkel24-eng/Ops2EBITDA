@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Ops2EBITDALogo } from './Ops2EBITDALogo';
 import { ClientNav } from './ClientNav';
 import { PRODUCT_CHAT_PATH, PRODUCT_NAME } from "@/lib/product";
+import { BRAND_ONLINESS, BRAND_THESIS } from "@/lib/brand";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
@@ -20,7 +21,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <footer className="site-footer footer">
         <div className="wrap">
           <p className="footer__statement">
-            Knowledge, tools, and intelligence in one platform.
+            {BRAND_THESIS}
           </p>
 
           <div className="footer__grid">
@@ -29,7 +30,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Ops2EBITDALogo />
               </Link>
               <p className="footer__about mt-4">
-                Private equity operations knowledge base and AI-powered research tools for value creation.
+                {BRAND_ONLINESS}
               </p>
             </div>
 
@@ -46,7 +47,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <nav className="footer__col" aria-label="Product">
               <h2>Product</h2>
               <ul>
-                <FooterLink href={PRODUCT_CHAT_PATH}>{PRODUCT_NAME}</FooterLink>
+                <FooterLink href={PRODUCT_CHAT_PATH}>Ask {PRODUCT_NAME}</FooterLink>
+                <FooterLink href="/samples">Sample memos</FooterLink>
+                <FooterLink href="/method">How a memo is built</FooterLink>
                 <FooterLink href="/ai-for-pe-professionals">AI for PE</FooterLink>
               </ul>
             </nav>
@@ -54,7 +57,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <div className="footer__legal">
             <p>© {new Date().getFullYear()} Ops2EBITDA</p>
-            <p>Private Equity Operations Knowledge Base</p>
+            <p>Operating research for private equity</p>
           </div>
         </div>
       </footer>

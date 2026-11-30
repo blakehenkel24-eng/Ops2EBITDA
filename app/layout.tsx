@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, Rethink_Sans } from "next/font/google";
-import localFont from "next/font/local";
+import { Caladea, Libre_Franklin } from "next/font/google";
 import { AppShell } from "@/components/AppShell";
 import { AtlasSidebar } from "@/components/AtlasSidebar";
 import { siteDescription, siteName, siteUrl } from "@/lib/seo";
@@ -8,27 +7,22 @@ import "./globals.css";
 import "./atlas-chat.css";
 import "./site.css";
 
-const displayFace = Rethink_Sans({
+// One serif family (Brand Vol. 02): Cambria sets the wordmark, headings and body. Caladea is its metric-compatible open twin, loaded for the many
+// machines (most Macs, all iPhones) that do not have Cambria installed.
+const bodyFace = Caladea({
   subsets: ["latin"],
-  weight: "variable",
-  display: "swap",
-  variable: "--font-face-display",
-});
-
-const bodyFace = localFont({
-  src: [
-    { path: "../public/fonts/ibm-plex-sans/400.ttf", weight: "400", style: "normal" },
-    { path: "../public/fonts/ibm-plex-sans/500.ttf", weight: "500", style: "normal" },
-    { path: "../public/fonts/ibm-plex-sans/600.ttf", weight: "600", style: "normal" },
-  ],
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
   display: "swap",
   variable: "--font-face-body",
-  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
+  fallback: ["Georgia", "Times New Roman", "serif"],
 });
 
-const dataFace = IBM_Plex_Mono({
+// The companion sans: Libre Franklin (open Franklin Gothic) for figures, labels and source lines. A classic
+// partner to a transitional serif; tabular figures line up in tables.
+const dataFace = Libre_Franklin({
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600"],
   display: "swap",
   variable: "--font-face-data",
 });
@@ -44,8 +38,18 @@ export const metadata: Metadata = {
   authors: [{ name: siteName }],
   creator: siteName,
   publisher: siteName,
+  // Default share card; pages using pageMetadata set their own.
+  openGraph: { images: [{ url: "/api/og/site", width: 1200, height: 630 }] },
+  twitter: { card: "summary_large_image", images: ["/api/og/site"] },
+  // Static PNGs, not app/icon.tsx: Next's metadata-route loader breaks on the apostrophe in this
+  // checkout's path ("Blake's-Vault"), and browsers request icons on every page.
   icons: {
-    icon: "/brand/ops2ebitda-logo-linkedin.png",
+    icon: [
+      { url: "/brand/icon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/brand/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/brand/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: { url: "/brand/apple-touch-icon.png", sizes: "180x180" },
   },
   robots: {
     index: true,
@@ -62,7 +66,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${displayFace.variable} ${bodyFace.variable} ${dataFace.variable}`}>
+    <html lang="en" className={`${bodyFace.variable} ${dataFace.variable}`}>
       <body>
         <AppShell>{children}</AppShell>
         <AtlasSidebar />

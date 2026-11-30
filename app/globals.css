@@ -1,18 +1,19 @@
 /* Hallmark · shape: Split Studio · genre: modern-minimal · theme: brand · redesign: full
- * paper: oklch(98.4% 0.004 255) · accent: oklch(50% 0.19 260) · display: Rethink Sans · body: IBM Plex Sans · hero: Corridor · nav: edge-aligned (swapped from masthead) · footer: statement · signature: the Atlas IQ answer built live on a navy band
+ * paper: oklch(98.4% 0.004 255) · accent: oklch(50% 0.19 260) · display + body: Cambria (Caladea fallback), Brand Vol. 02 · hero: Corridor · nav: edge-aligned (swapped from masthead) · footer: statement · signature: the Atlas IQ answer built live on a navy band
  * axes: light/grotesk-sans/chromatic-blue · posture: restrained · contrast: pass · fold: pass · draw: 91ac2a · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, a near neighbour of Cobalt; the navy field band, the mono data voice and the index-led library move it off that theme */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, a near neighbour of Cobalt; the navy field band, the sans data voice and the index-led library move it off that theme */
 /* Hallmark · dismissed 23 · hairline grid textures at 4 to 7% cobalt behind the hero and the Atlas band, kept by owner choice */
 /* Hallmark · dismissed 56 · the second sticky is a table head inside the Atlas chart scroll box, not under the top bar */
 @import "tailwindcss";
 
 @theme {
-  /* Display: Rethink Sans. Body: IBM Plex Sans. Data (figures, prices, sources): IBM Plex Mono.
-     Legacy names kept so Atlas components inherit the new faces without a mass rename. */
-  --font-display: var(--font-face-display), ui-sans-serif, system-ui, sans-serif;
-  --font-body: var(--font-face-body), ui-sans-serif, system-ui, sans-serif;
-  --font-data: var(--font-face-data), ui-monospace, "SF Mono", Menlo, monospace;
-  --font-wordmark: Cambria, Georgia, "Times New Roman", serif;
+  /* Brand Vol. 02: one serif family. Cambria (Caladea, its metric twin, loaded as the fallback) sets the
+     wordmark, headings and body; Libre Franklin is the companion sans for figures, labels and sources.
+     Legacy names kept so Atlas components inherit the faces without a mass rename. */
+  --font-display: Cambria, var(--font-face-body), Georgia, "Times New Roman", serif;
+  --font-body: Cambria, var(--font-face-body), Georgia, "Times New Roman", serif;
+  --font-data: var(--font-face-data), "Libre Franklin", "Franklin Gothic Book", "Helvetica Neue", Arial, sans-serif;
+  --font-wordmark: Cambria, var(--font-face-body), Georgia, "Times New Roman", serif;
   --font-newsreader: var(--font-display);
   --font-geist: var(--font-body);
   --font-jetbrains: var(--font-body);
@@ -88,8 +89,8 @@ body {
 
 h1, h2, h3, h4, h5, h6, .font-newsreader {
   font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.025em;
+  font-weight: 700;
+  letter-spacing: -0.012em;
   text-wrap: balance;
   overflow-wrap: break-word;
   min-width: 0;

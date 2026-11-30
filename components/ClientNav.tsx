@@ -31,7 +31,7 @@ export function ClientNav() {
   const [aiMenuOpen, setAiMenuOpen] = useState(false);
 
   const knowledgeLinks = [
-    { href: '/', label: 'Library Home', icon: BookOpen },
+    { href: '/', label: 'Home', icon: BookOpen },
     { href: '/fundamentals', label: 'Fundamentals', icon: Database },
     { href: '/playbooks', label: 'Playbooks', icon: BriefcaseBusiness },
     { href: '/industries', label: 'Industries', icon: Factory },
@@ -153,6 +153,13 @@ export function ClientNav() {
           </div>
         </div>
 
+        <Link href="/samples" className={`nav-link ${isActive('/samples') ? 'is-active' : ''}`} aria-current={isActive('/samples') ? 'page' : undefined}>
+          Sample memos
+        </Link>
+        <Link href="/method" className={`nav-link ${isActive('/method') ? 'is-active' : ''}`} aria-current={isActive('/method') ? 'page' : undefined}>
+          Method
+        </Link>
+
         <span className="nav-divider" aria-hidden="true" />
 
         <Link
@@ -172,7 +179,7 @@ export function ClientNav() {
           className={`nav-link nav-link--atlas ${atlasActive ? 'is-active' : ''}`}
           aria-current={atlasActive ? 'page' : undefined}
         >
-          <ReportMark size={14} strokeWidth={1.7} aria-hidden="true" />
+          <ResearchMark size={14} aria-hidden="true" />
           {PRODUCT_NAME}
         </Link>
         <button
@@ -255,13 +262,20 @@ export function ClientNav() {
             })}
           </div>
 
+          <Link href="/samples" onClick={() => setMobileMenuOpen(false)} className={`nav-link ${isActive('/samples') ? 'is-active' : ''}`} aria-current={isActive('/samples') ? 'page' : undefined}>
+            Sample memos
+          </Link>
+          <Link href="/method" onClick={() => setMobileMenuOpen(false)} className={`nav-link ${isActive('/method') ? 'is-active' : ''}`} aria-current={isActive('/method') ? 'page' : undefined}>
+            Method
+          </Link>
+
           <Link
             href={PRODUCT_CHAT_PATH}
             onClick={() => setMobileMenuOpen(false)}
             className={`nav-link nav-link--atlas ${pathname.startsWith(PRODUCT_PATH) ? 'is-active' : ''}`}
             aria-current={pathname.startsWith(PRODUCT_PATH) ? 'page' : undefined}
           >
-            <ReportMark size={15} strokeWidth={1.7} aria-hidden="true" />
+            <ResearchMark size={15} aria-hidden="true" />
             {PRODUCT_NAME}
           </Link>
 

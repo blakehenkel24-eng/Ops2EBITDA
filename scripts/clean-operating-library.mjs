@@ -35,9 +35,24 @@ export function trimNotesTail(raw) {
   const t = raw.replace(/\s+/g, " ").trim();
   const m = TAIL_RE.exec(t);
   const b = BIO_RE.exec(t);
-  const cut = Math.min(m ? m.index : Infinity, b ? b.index : Infinity);
+  const r = noteRunStart(t);
+  const cut = Math.min(m ? m.index : Infinity, b ? b.index : Infinity, r >= 0 ? r : Infinity);
   if (!Number.isFinite(cut) || cut < 400) return { text: raw, trimmed: false };
   return { text: t.slice(0, cut).trim(), trimmed: true };
+}
+
+/** Start index of the first run of >=5 consecutive ascending note numbers ("12 Yale ... 13 The ... 14 Ibid"), or -1. */
+export function noteRunStart(t) {
+  const toks = [...t.matchAll(/(?:^|[\s.])(\d{1,3})(?=\s(?:[A-Z“"‘(]|ibid))/g)].map((m) => ({ n: Number(m[1]), i: m.index + (m[0].length - m[1].length) }));
+  for (let a = 0; a < toks.length; a++) {
+    let len = 1, last = toks[a].n, endI = toks[a].i;
+    for (let b = a + 1; b < toks.length && len < 5; b++) if (toks[b].n === last + 1) { len++; last = toks[b].n; endI = toks[b].i; }
+    if (len < 5 || endI - toks[a].i > 600) continue; // inline superscripts are spread far apart; real notes are packed
+    // Dense and citation-like only: 5 notes inside ~700 chars, with years/Ibid/URLs (not tables or inline superscripts).
+    const span = t.slice(toks[a].i, toks[a].i + 700);
+    if (count(span, /\b(?:19|20)\d{2}\b|\bIbid\b|www\.|http/g) >= 3) return toks[a].i;
+  }
+  return -1;
 }
 
 /** Each rule returns a reason string when the chunk is junk, else null. */
@@ -84,6 +99,8 @@ export function classify(raw) {
   const bio = count(lower, /\bis (?:the )?(?:author|co-?author|editor|founder|chairman|managing partner|a partner|a senior|a professor|an? (?:associate|adjunct|visiting)|professor)\b|\bholds an? (?:mba|ph\.?d|master|bachelor|degree)|\bgraduated from\b|\breceived (?:his|her) (?:mba|ph\.?d|b\.?a|b\.?s|degree)|\bprior to joining\b|\bhe lives in\b|\bshe lives in\b|\bmarried with\b|\babout the (?:author|authors|contributors|editors)\b|\bprevious(?:ly)? (?:he|she) (?:worked|was)\b/g);
   if (bio >= 4) return "author / contributor bios";
   if (/about the (author|authors|contributors|editors)/.test(lower.slice(0, 150)) && bio >= 2) return "author / contributor bios";
+
+  if (noteRunStart(t) >= 0) return "footnotes / endnotes (numbered note run)";
 
   // Numeric-heavy fragment (page-number lists, data dumps)
   if (digitRatio > 0.3) return "numeric-heavy fragment";

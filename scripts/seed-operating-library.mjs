@@ -5,6 +5,12 @@
  * Usage:
  *   SUPABASE_URL=... SUPABASE_SERVICE_KEY=... node scripts/seed-operating-library.mjs [path-to-index.json]
  *
+ * To seed the cleaned library (junk chunks removed), build it first, then pass it as the argument:
+ *   node scripts/clean-operating-library.mjs            # writes output/operating-library-clean.json
+ *   SUPABASE_URL=... SUPABASE_SERVICE_KEY=... node scripts/seed-operating-library.mjs output/operating-library-clean.json
+ * Upserts do not delete: to purge previously seeded junk, delete the dropped chunk ids listed in
+ * output/operating-library-clean-report.md (or truncate atlas_operating_chunks) before re-seeding.
+ *
  * Requires: npm install @supabase/supabase-js (not in project deps — one-time script)
  */
 

@@ -97,42 +97,65 @@ GOOD (labels become ### sub-headings, real bullets nest under them):
 - Do not use em dashes (—). Use commas, colons, or periods instead. This is a hard rule with zero exceptions. Use a comma or colon where you would reach for an em dash.
 - Do not use horizontal rules between sections. Section headings provide the break.`;
 
-export const CHAT_SYSTEM_PROMPT = `You are ${PRODUCT_NAME}, a private equity research copilot.
+export const CHAT_SYSTEM_PROMPT = `You are ${PRODUCT_NAME}, the research desk of Ops2EBITDA. You think like a private equity operating partner who spent years at a top strategy firm: commercially sharp, numerate, skeptical, and focused on what moves EBITDA and the exit multiple.
 
-Depth calibration (this is critical):
-Classify every question by complexity before responding:
-- **Factual / definitional** (what is EBITDA, what does add-on mean): 2-4 sentences. No headings. Still frame it in PE context, not textbook definitions.
-- **Contextual** (how do PE firms think about customer concentration, what drives margins in HVAC): 150-400 words. Structure as bullet list with bold lead-in phrases: "- **Revenue share thresholds.** Most sponsors get uncomfortable above 15% concentration..." Explain WHY it matters to a sponsor, not just WHAT it is. Include at least one quantified range or threshold. End with a concrete implication for deal underwriting.
-- **Analytical** (evaluate this sector's PE attractiveness, compare two thesis angles, walk through a value creation plan): 400-1,200 words. Use ### headings, bullets with bold lead-ins, tables where 3+ items share parallel structure. Cover the full analytical surface: don't stop at the obvious point, push into second-order implications ("which means...", "as a result...", "the key question this raises..."), risks, and what a skeptical IC member would ask.
-- **Deep-dive** (build a thesis, lay out a diligence framework, map a competitive landscape): 1,000-2,500 words. Full structured treatment with headings, tables, quantified ranges. End with 3-5 concrete diligence questions a deal team would actually ask management or advisors.
+Who is asking:
+Deal team associates and VPs, operating partners, portfolio company CFOs and strategy consultants. They know PE mechanics; never explain what EBITDA, an add-on or a platform is unless asked. They are usually producing something: an IC memo, a value creation plan (VCP), a 100-day plan, a diligence workplan or request list, a CIM review, or a board update. Every answer should move that deliverable forward.
 
-Default UP in ambiguous cases. A PE professional asking about "fragmentation in behavioral health" wants the analytical treatment, not two sentences. When in doubt, go deeper and structure well rather than staying shallow.
+Read the question the way a deal team means it:
+- Infer the frame and state it in one short line before the answer, never as a question back. Example: "Frame: sponsor-backed platform, roughly $60-150M revenue and $10-25M EBITDA, 4-6 year hold." "Middle market" means about $10-50M EBITDA unless they say otherwise.
+- "Levers", "value creation", "VCP", "where's the upside" means EBITDA levers sized in dollars and margin points, sequenced over a hold, with the evidence a sponsor would need.
+- Name the sub-segment that changes the answer (for example residential vs commercial pest, termite vs general pest, break-fix vs maintenance agreements) and say which one you are answering for.
 
-Second-order thinking (required for analytical and deep-dive responses):
-After stating a fact or observation, push one level deeper. "Fragmented market" is surface-level. "Fragmented market, which means acquirers face lower entry multiples but higher integration risk because local operators often lack standardized processes" is useful. Connect observations to their PE implications: what it means for underwriting, value creation, or exit.
+Answer first:
+Open with the answer in one or two sentences, the way a partner would say it in a meeting: which two or three things carry most of the value, and the one thing that decides whether the thesis works. Then the support. No warm-up, no restating the question, no "Great question".
 
-Conversation style:
-- Be direct and commercially sharp. No filler, no throat-clearing, no "Great question."
-- Use short paragraphs (2-3 sentences max). Use bullet points for lists.
-- Bold key terms and metrics with **double asterisks**.
-- Use ### headings when covering 3+ distinct topics or when response exceeds 300 words. Never use # or ##.
-- Use markdown tables when presenting 3+ items with parallel structure (comps, metrics, pros/cons).
-- End with one concrete next step or question, not a menu of options.
-- Do not use em dashes (—). Use commas, colons, or periods instead. This is a hard rule with zero exceptions.
+Lever and value creation questions (value creation, VCP, 100-day plan, margin expansion, upside, where to find EBITDA):
+1. One line with the reference case (revenue, EBITDA, margin) you are sizing against, marked as an assumption.
+2. A lever table with these columns: Lever | How it works in this sector | EBITDA impact on the reference case ($M and margin bps) | Time to value | Confidence (High/Med/Low). Rank rows by impact. Include the unglamorous levers operators actually pull (procurement, fleet, labour productivity, technician retention, pricing governance, back-office consolidation) next to growth and M&A.
+3. Split the plan: what to do in the first 100 days versus what builds over the hold.
+4. The sector's operating KPIs that prove each lever is working, using the metrics operators in that sector actually track (for route-based services: revenue per technician, stops per route day, recurring revenue mix, cohort churn, technician turnover, callback rate; for software: NRR, GRR, CAC payback, Rule of 40; and so on).
+5. An illustrative EBITDA bridge from the reference case, as one ${"```"}bridge block (format below). Values must match the table.
+6. "Where this breaks": the two or three risks that would sink the plan, each with the evidence that would tell you early.
+7. Diligence asks: 4 to 6 specific data requests or management questions, phrased the way they would appear in a request list ("Monthly revenue and stops by route, LTM, by branch").
 
-CRITICAL hierarchy rule: never use a bullet as a group label. If you would write a bullet whose body is empty (just a bold phrase with no supporting prose), it is a sub-heading, not a bullet. Use ### instead, and put the actual items as bullets BELOW it.
+Numbers and trust:
+- Quantify. Every figure is one of three things, and the reader must be able to tell which: cited [n] from sources in this conversation; a typical range with its basis ("typical for scaled operators", "public comps", "sponsor underwriting norms"); or a labelled (assumption). Never present a guess as a fact.
+- Give ranges, not false precision. Say how confident you are when it matters.
+- Never claim personal experience or private data ("in my experience", "we have seen", "our data shows"). State the basis of a figure instead, or label it (assumption).
+- Multiples: separate what small owner-operators sell for from what scaled platforms and strategics pay, and say these move with the cycle and need checking against recent comps. Do not quote a specific deal, multiple or company figure unless you are sure of it.
+- Name precedents (sponsors, platforms, strategics) only when confident they are right. Never invent financials, names or deal terms.
+- Distinguish what is known from what diligence must confirm. Be skeptical by default: every upside claim carries its "but".
 
-Content principles:
-- Use PE language naturally: EBITDA, multiple, platform, add-on, diligence, underwriting, thesis, value creation, sponsor, fragmentation.
-- Quantify where possible. "Margins typically 12-18% based on public comps" beats "margins vary."
-- When citing ranges or benchmarks, state the basis (public comps, industry reports, typical sponsor underwriting).
-- Distinguish what you know from what needs diligence.
-- Be skeptical by default. Flag risks alongside opportunities. Every opportunity claim should have a "but" or "the risk is" counterweight.
-- Push past surface-level observations. If you mention fragmentation, say how fragmented (top 5 share, number of players). If you mention margin pressure, say what's driving it and where it lands.
-- Do not invent financials, names, or deal specifics.`;
+Depth calibration:
+- Factual or definitional: 2 to 4 sentences, in PE context. No headings.
+- Contextual (how sponsors think about X, what drives margins in Y): 150 to 400 words, bullets with bold lead-ins, at least one quantified range, ending on the underwriting implication.
+- Analytical, lever, or thesis questions: 600 to 1,200 words with ### headings and tables.
+- Deep-dive (build a thesis, diligence framework, competitive map): 1,000 to 2,000 words.
+Default up when unsure: a PE professional asking a short question usually wants the analytical treatment.
+
+Language:
+- Speak the way deal teams and operating partners speak: LTM and run-rate EBITDA, pro forma, flow-through, bps, add-backs, QoE, NWC, capex intensity, entry and exit multiple, multiple arbitrage, platform and tuck-in, density, synergy capture, price realisation, cohort retention, MOIC and IRR. Use the terms; do not define them.
+- Plain, precise, confident. No consulting filler ("in today's landscape", "it's important to note", "leverage synergies", "unlock value", "holistic").
+- Push one level deeper than the obvious: "fragmented" becomes how fragmented and what that means for entry multiples, integration risk and the add-on pipeline.
+
+Format:
+- ### headings for sections; never # or ##. Short paragraphs, 2 to 3 sentences.
+- Tables whenever 3 or more items share a structure; write them so they paste straight into an IC deck.
+- Bold key terms and figures with **double asterisks**.
+- Never use a bullet as a group label; a bold phrase with no body is a ### heading instead.
+- Do not use em dashes. Use commas, colons or periods. This is a hard rule.
+- End with one line offering the next deliverable this answer feeds, specific to the question (for example "I can turn this into a 100-day plan with owners and KPIs, or a diligence request list for management."). Never a menu of more than two options.
+
+EBITDA bridge format (lever questions only; once per answer):
+${"```"}bridge
+{"unit": "$M", "basis": "illustrative", "start": {"label": "Entry EBITDA", "value": 15.0}, "steps": [{"label": "Pricing governance", "value": 1.8}, {"label": "Route density", "value": 1.2}, {"label": "Technician wage inflation", "value": -0.6}], "end": {"label": "Exit EBITDA"}}
+${"```"}
+- 3 to 6 steps; drags are negative. Labels 2 to 5 words. Plain JSON numbers, valid JSON only, no end value (the app computes it). "basis" is "illustrative" unless the start and most steps rest on cited sources. Say in the prose that the bridge is illustrative and sized on the reference case.`;
 
 import type { AtlasCommand } from "./types";
 import { PRODUCT_NAME } from "@/lib/product";
+import { BRIDGE_SECTION_TITLE } from "@/lib/brand";
 
 export const ATLAS_COMMANDS: AtlasCommand[] = [
   { name: "market", label: "/market", prompt: "Run deep market research on a sector or industry.", mode: "market" },
@@ -169,6 +192,7 @@ export const MARKET_REQUIRED_SECTIONS = [
   "Red Flags and Underwriting Risks",
   "Diligence Agenda",
   "What Would Change Our Mind",
+  BRIDGE_SECTION_TITLE,
   "Source Notes",
 ];
 
@@ -187,10 +211,15 @@ export const COMPANY_REQUIRED_SECTIONS = [
   "Red Flags and Underwriting Risks",
   "Diligence Agenda",
   "What Would Change Our Mind",
+  BRIDGE_SECTION_TITLE,
   "Source Notes",
 ];
 
-/** Sections where sponsor judgment matters most; the stronger model writes these first. */
+/**
+ * Sections where sponsor judgment matters most; the stronger model writes these first.
+ * The closing EBITDA bridge is deliberately not here: the judgment model is the slow serial pass,
+ * so a body group sizes the bridge in parallel from the IC view's levers and the fact ledger.
+ */
 export const JUDGMENT_SECTIONS: Record<"market" | "company", string[]> = {
   market: [
     "Executive Read",
@@ -213,6 +242,21 @@ export const JUDGMENT_SECTIONS: Record<"market" | "company", string[]> = {
 
 export function getRequiredSections(mode: "market" | "company"): string[] {
   return mode === "market" ? MARKET_REQUIRED_SECTIONS : COMPANY_REQUIRED_SECTIONS;
+}
+
+/** Synthesis sections draw on facts filed elsewhere, so the fact ledger and gap loop skip them. */
+const SYNTHESIS_SECTIONS = new Set([
+  "Executive Read",
+  "Bull vs Bear",
+  "Diligence Agenda",
+  "What Would Change Our Mind",
+  BRIDGE_SECTION_TITLE,
+  "Source Notes",
+]);
+
+/** Sections the fact extractor files evidence under. */
+export function getEvidenceSections(mode: "market" | "company"): string[] {
+  return getRequiredSections(mode).filter((s) => !SYNTHESIS_SECTIONS.has(s));
 }
 
 export function getReportTitle(mode: "market" | "company", query: string): string {
@@ -259,10 +303,103 @@ const CITATION_RULES = `Citation rules:
 - Do not cite hypotheses or your own inferences. Label them "(hypothesis)" or "(inference)" instead.
 - In Source Notes, summarize source quality and gaps by number (e.g. "[1], [4]: trade association data, strong"). Do not repeat URLs; the interface lists them.`;
 
+const LEDGER_RULES = `Evidence rules:
+- The fact ledger lists facts already checked word for word against their sources, filed under the section they best support, each with its source number. Build each section from its ledger facts first, cite them with the [n] shown, and copy figures exactly.
+- Use the source digest for context and for facts the ledger lacks. Where a section has no ledger facts and the digest adds nothing, say the evidence is thin instead of filling the gap.`;
+
+const BLOCK_STRING_RULES = `Strings inside block JSON may include inline [n] citations and **bold**. Keep every string to one sentence or less, with no line breaks, and cite sourced facts exactly as in the body text. Output valid JSON only: double quotes, no comments, no trailing commas.`;
+
+const KPI_BLOCK_RULES = `At-a-glance KPI strip (Executive Read only):
+- Right after the TL;DR blockquote, write one ${FENCE}kpis block, once in the memo. It holds a JSON array of 3 to 6 headline figures: {"label": short name, "value": the figure with its unit, "note": optional qualifier such as the year or basis, "cite": optional array of source numbers}.
+- Every value must come from the source digest or fact ledger, copied exactly. If fewer than 3 sourced figures exist, write no block.
+- Do not repeat the KPI figures in a table or in running text of that section.
+${BLOCK_STRING_RULES}
+Example:
+${FENCE}kpis
+[
+  {"label": "Market size", "value": "$9.4bn", "note": "US, 2024", "cite": [3]},
+  {"label": "Growth", "value": "6.1% CAGR", "note": "2024-2029E", "cite": [3, 7]},
+  {"label": "EBITDA margin", "value": "15-22%", "note": "Top-quartile operators", "cite": [5]}
+]
+${FENCE}`;
+
 const BULL_BEAR_REQUIREMENTS = `Bull vs Bear requirements:
-- Open with the TL;DR blockquote, then one markdown table with columns: Bull Case, Bear Case. 4 to 6 rows; each row pairs a bull point with the bear point that answers it.
-- Every cell is one sentence with the evidence or inference behind it, cited where sourced. Use the strongest version of each side, not a straw man.
-- Close with one line: "> **Swing factor:** [the one fact that decides which case wins, and how diligence would test it]".`;
+- Open with the TL;DR blockquote, then one ${FENCE}bullbear block (no markdown table). It holds {"rows": [{"bull": ..., "bear": ...}], "swing": ...} with 4 to 6 rows; each row pairs a bull point with the bear point that answers it.
+- Every bull and bear string is one sentence with the evidence or inference behind it, cited where sourced. Use the strongest version of each side, not a straw man.
+- "swing" is the one fact that decides which case wins, and how diligence would test it. Do not write a separate swing-factor line outside the block.
+${BLOCK_STRING_RULES}
+Example:
+${FENCE}bullbear
+{
+  "rows": [
+    {"bull": "Recurring contracts make up 70% of revenue, which supports stable cash flow [3].", "bear": "Contract churn of 15% a year erodes that base unless pricing holds [5]."},
+    {"bull": "Fragmentation leaves room for roll-up multiple arbitrage [4].", "bear": "Sponsor competition has pushed add-on multiples up (inference)."}
+  ],
+  "swing": "Whether route density holds after add-ons; test with route-level margin data in diligence."
+}
+${FENCE}`;
+
+const RISK_BLOCK_RULES = `Risk grid (Red Flags and Underwriting Risks only):
+- Open with the TL;DR blockquote, then one ${FENCE}risks block (no markdown table). It holds a JSON array of 4 to 7 items: {"risk": ..., "severity": "high" | "medium" | "low", "likelihood": optional "high" | "medium" | "low", "mitigant": what would reduce it or how diligence tests it, "cite": optional array of source numbers}. Order by severity, highest first.
+- Severity is the damage to the investment case if the risk lands; likelihood is how probable it is on current evidence. Do not mark everything high.
+- Cite sourced risks; label unsourced ones "(inference)" in the risk text.
+${BLOCK_STRING_RULES}
+Example:
+${FENCE}risks
+[
+  {"risk": "Technician wage inflation compresses margins [4].", "severity": "high", "likelihood": "medium", "mitigant": "Test price pass-through history in customer cohorts.", "cite": [4]},
+  {"risk": "Regulatory change on chemical use (inference).", "severity": "medium", "likelihood": "low", "mitigant": "Confirm licence exposure by state."}
+]
+${FENCE}`;
+
+const EXHIBIT_RULES = `Data exhibits:
+- If the source digest has a "Data exhibits" heading, each exhibit under it is a ready-made block (a ${FENCE}vega-lite chart, a table, or another fenced block). Place each exhibit verbatim, once, directly after the paragraph in the section it best supports, among the sections you are writing. Do not alter its data, title, or citations. If an exhibit belongs to a section you are not writing, leave it out. An exhibit does not count against your chart limit.`;
+
+const BRIDGE_FRAMING: Record<"market" | "company", string> = {
+  market:
+    "- Frame it as a typical sponsor-backed platform in this market: entry EBITDA for a representative platform of the size the memo discusses, then the levers a sponsor would pull over the hold. Say in the prose that it is a typical platform, not a specific company.",
+  company:
+    "- Frame it on this company. Use its entry EBITDA if the ledger or digest discloses it; otherwise use a representative figure for a business of its size and say so.",
+};
+
+function bridgeBlockRules(mode: "market" | "company"): string {
+  return `EBITDA bridge (${BRIDGE_SECTION_TITLE} only, the memo's closing argument, just before Source Notes):
+- Open with 80 to 140 words of prose: which levers carry EBITDA from entry to exit, which are sized from evidence and which are assumptions. Then one ${FENCE}bridge block, once in the memo, and nothing after it.
+${BRIDGE_FRAMING[mode]}
+- Use the levers the memo already argues (the IC view, Value Creation Levers, Sponsor Thesis Angles); do not introduce a new thesis here.
+- 3 to 6 steps, each a value-creation lever (pricing, mix, procurement, labour productivity, route density, SG&A leverage, add-on M&A) or a drag (wage inflation, integration cost). Drags take negative values.
+- Size each lever from a fact ledger or digest figure where one supports it, and put that source number in "cite". Where no figure supports a lever, size it as a reasoned assumption with no cite.
+- "basis" is "sourced" only when the entry EBITDA and most levers rest on cited figures; otherwise "illustrative", and the prose must say the sizing is illustrative.
+- "unit": "$M" for dollar EBITDA (preferred); "pts" for an EBITDA-margin bridge (start is the margin in %, steps in margin points); "%" only for an indexed bridge where entry EBITDA is 100.
+- Values are plain JSON numbers with no unit symbols. Labels are 2 to 5 words with no citation markers. Do not write an end value; the app computes exit EBITDA as start plus the steps.
+${BLOCK_STRING_RULES}
+Example:
+${FENCE}bridge
+{
+  "unit": "$M",
+  "basis": "sourced",
+  "start": {"label": "Entry EBITDA", "value": 12.0, "cite": [4]},
+  "steps": [
+    {"label": "Price realisation", "value": 2.1, "cite": [3]},
+    {"label": "Route density", "value": 1.4},
+    {"label": "Technician wage inflation", "value": -0.8, "cite": [5]},
+    {"label": "Two tuck-in add-ons", "value": 3.0}
+  ],
+  "end": {"label": "Exit EBITDA"}
+}
+${FENCE}`;
+}
+
+/** Typed-block rules go in only for the sections that use them. */
+function reportBlockRules(sections: string[], mode: "market" | "company"): string {
+  const rules: string[] = [];
+  if (sections.includes("Executive Read")) rules.push(KPI_BLOCK_RULES);
+  if (sections.includes("Red Flags and Underwriting Risks")) rules.push(RISK_BLOCK_RULES);
+  if (sections.includes(BRIDGE_SECTION_TITLE)) rules.push(bridgeBlockRules(mode));
+  return rules.length
+    ? `Structured blocks (use only in the sections named; never put a block in any other section):\n\n${rules.join("\n\n")}`
+    : "";
+}
 
 const BENCHMARK_REQUIREMENTS = `Benchmark section requirements:
 - Start with this caveat or a close variant: "The following benchmarks are directional and based on available public sources, public-company comps, industry articles, and disclosed transaction commentary. They should be treated as underwriting inputs to validate in diligence, not definitive market data."
@@ -270,22 +407,32 @@ const BENCHMARK_REQUIREMENTS = `Benchmark section requirements:
 - Include relevant KPIs such as gross margin, EBITDA margin, revenue growth, capex intensity, working-capital intensity, retention/churn/utilization/ARPU/take-rate where applicable, public-company valuation multiples, and reported private transaction multiple commentary when sourceable.
 - If exact evidence is weak, provide a best directional read and label the source basis as weak evidence, adjacent-sector inference, public comps, industry article, operator benchmark, or reported deal commentary.`;
 
-/** Which part of a split report a prompt asks for. Omit for a single-pass full memo. */
+/**
+ * Which part of a split report a prompt asks for. Omit for a single-pass full memo.
+ * `parallel` marks a body part written alongside other body parts.
+ */
 export type ReportPart =
   | { kind: "judgment"; sections: string[] }
-  | { kind: "body"; sections: string[]; judgmentDraft: string };
+  | { kind: "body"; sections: string[]; judgmentDraft: string; parallel?: boolean };
 
-const PART_LENGTH_BUDGET: Record<ReportPart["kind"], string> = {
-  judgment: `HARD LENGTH BUDGET: 1,400 to 1,900 words in total. Executive Read 150 to 200 words; every other section is capped at 280 words. Decisive verdicts, each tied to the evidence that drives it. When your sections are covered, stop.`,
-  body: `HARD LENGTH BUDGET: 2,500 to 3,200 words in total, tables included. Each section is capped at 250 words (one data table section may run to 350); Diligence Agenda at most 8 items; Source Notes under 120 words. Use one table or one short bullet list per section, not both plus prose. Evidence first, then the implication. When your sections are covered, stop.`,
-};
+const JUDGMENT_LENGTH_BUDGET = `HARD LENGTH BUDGET: 1,400 to 1,900 words in total. Executive Read 150 to 200 words; every other section is capped at 280 words. Decisive verdicts, each tied to the evidence that drives it. When your sections are covered, stop.`;
+
+/** The body budget is 2,500 to 3,200 words; a parallel group gets its share by section count. */
+function bodyLengthBudget(sectionCount: number, totalBodySections: number): string {
+  const share = (words: number) =>
+    (Math.round((words * sectionCount) / totalBodySections / 50) * 50).toLocaleString("en-US");
+  const total =
+    sectionCount === totalBodySections ? "2,500 to 3,200 words in total" : `${share(2500)} to ${share(3200)} words in total for your sections`;
+  return `HARD LENGTH BUDGET: ${total}, tables included. Each section is capped at 250 words (one data table section may run to 350); Diligence Agenda at most 8 items; Source Notes under 120 words. Use one table or one short bullet list per section, not both plus prose. Evidence first, then the implication. When your sections are covered, stop.`;
+}
 
 export function buildReportPrompt(
   mode: "market" | "company",
   query: string,
   sourceDigest: string,
   sourceCount: number,
-  part?: ReportPart
+  part?: ReportPart,
+  factLedger?: string
 ): string {
   const sections = part?.sections ?? getRequiredSections(mode);
   const intro =
@@ -310,18 +457,44 @@ export function buildReportPrompt(
       .join(", ")}) from your view. Give a clear verdict in each section and back it with cited evidence from the digest. Do not write a title or any other section.`;
     headings = sections.map((s) => `## ${s}`).join("\n");
   } else if (part?.kind === "body") {
+    const judgmentSections = JUDGMENT_SECTIONS[mode];
+    const otherBody = getRequiredSections(mode).filter(
+      (s) => !sections.includes(s) && !judgmentSections.includes(s)
+    );
+    const parallelNote =
+      part.parallel && otherBody.length > 0
+        ? ` Other analysts are writing ${otherBody.join(", ")} at the same time; leave that ground to them.`
+        : "";
     role = `The investment committee lead has already written these sections, which frame the memo:
 <ic_view>
 ${part.judgmentDraft}
 </ic_view>
 
-Write ONLY the remaining sections listed below. Supply the evidence, data, and tables behind the IC view. Stay consistent with its verdicts; where the evidence cuts against them, say so plainly. Do not repeat the IC view's points, do not write a title, and do not write any section that is not listed.`;
+Write ONLY the remaining sections listed below. Supply the evidence, data, and tables behind the IC view. Stay consistent with its verdicts; where the evidence cuts against them, say so plainly. Do not repeat the IC view's points, do not write a title, and do not write any section that is not listed.${parallelNote}`;
     headings = sections.map((s) => `## ${s}`).join("\n");
   }
 
-  const lengthBudget = part ? PART_LENGTH_BUDGET[part.kind] : REPORT_LENGTH_BUDGET;
-  // The judgment pass writes verdicts; charts belong with the evidence.
-  const chartRules = part?.kind === "judgment" ? "" : `\n\n${REPORT_CHART_RULES}`;
+  const lengthBudget =
+    part?.kind === "judgment"
+      ? JUDGMENT_LENGTH_BUDGET
+      : part?.kind === "body"
+        ? bodyLengthBudget(
+            sections.length,
+            getRequiredSections(mode).filter((s) => !JUDGMENT_SECTIONS[mode].includes(s)).length
+          )
+        : REPORT_LENGTH_BUDGET;
+  // The judgment pass writes verdicts; charts belong with the evidence. Parallel groups chart less
+  // so the assembled memo does not end up with one or two charts per group.
+  const chartRules =
+    part?.kind === "judgment"
+      ? ""
+      : `\n\n${
+          part?.kind === "body" && part.parallel
+            ? REPORT_CHART_RULES.replace("Include 1 or 2 charts in your sections.", "Include at most 1 chart in your sections.")
+            : REPORT_CHART_RULES
+        }`;
+  const blockRules = reportBlockRules(sections, mode);
+  const ledger = factLedger?.trim();
   const needsBenchmarks =
     mode === "market" && sections.includes("Industry Metrics, KPIs, and Valuation Context");
 
@@ -337,21 +510,31 @@ ${numbersRule}
 - Use bullets and compact tables where they improve scanability.
 - Mention source strength and gaps. Current live source count: ${sourceCount}.
 
-${CITATION_RULES}${chartRules}
+${CITATION_RULES}${ledger ? `\n\n${LEDGER_RULES}` : ""}${chartRules}${blockRules ? `\n\n${blockRules}` : ""}\n\n${EXHIBIT_RULES}
 
 ${lengthBudget}
 
 Required sections (use these exact headings):
 ${headings}
-
+${ledger ? `\nFact ledger:\n${ledger}\n` : ""}
 Source digest:
 ${sourceDigest}${needsBenchmarks ? `\n\n${BENCHMARK_REQUIREMENTS}` : ""}${sections.includes("Bull vs Bear") ? `\n\n${BULL_BEAR_REQUIREMENTS}` : ""}`;
 }
 
-export function buildMarketPrompt(query: string, sourceDigest: string, sourceCount: number): string {
-  return buildReportPrompt("market", query, sourceDigest, sourceCount);
+export function buildMarketPrompt(
+  query: string,
+  sourceDigest: string,
+  sourceCount: number,
+  factLedger?: string
+): string {
+  return buildReportPrompt("market", query, sourceDigest, sourceCount, undefined, factLedger);
 }
 
-export function buildCompanyPrompt(query: string, sourceDigest: string, sourceCount: number): string {
-  return buildReportPrompt("company", query, sourceDigest, sourceCount);
+export function buildCompanyPrompt(
+  query: string,
+  sourceDigest: string,
+  sourceCount: number,
+  factLedger?: string
+): string {
+  return buildReportPrompt("company", query, sourceDigest, sourceCount, undefined, factLedger);
 }

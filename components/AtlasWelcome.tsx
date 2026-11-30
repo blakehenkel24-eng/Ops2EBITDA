@@ -1,50 +1,61 @@
 "use client";
 
-import { useState } from "react";
-import { Landmark, Building2, ArrowRight, X, ChevronDown } from "@/components/icons";
+import { useState, type ReactNode } from "react";
+import { Landmark, Building2, ArrowRight, X, ChevronDown, BridgeMark } from "@/components/icons";
+import { FirstRunCards } from "@/components/FirstRunCards";
+import { HistoryMeta, useNow } from "@/components/HistoryList";
+import { continueCandidates, type HistoryItem } from "@/lib/atlas/history";
+
+export type DeskMode = "ask" | "market" | "company";
 
 interface AtlasWelcomeProps {
+  /** Desk home. When `onStart` is given the welcome renders the desk. */
+  onStart?: (mode: DeskMode, text: string) => void;
+  continueItems?: HistoryItem[];
+  onOpen?: (item: HistoryItem) => void;
+  /** The real composer, rendered right under the greeting. */
+  composer?: ReactNode;
+  /** Legacy props, kept until the chat switches over. */
   minimal?: boolean;
-  onStartResearch: (mode: string, query: string) => void;
-  onSuggestion: (text: string) => void;
+  onStartResearch?: (mode: string, query: string) => void;
+  onSuggestion?: (text: string) => void;
 }
 
-export function AtlasWelcome({ onStartResearch, minimal = false }: AtlasWelcomeProps) {
+const GREETING = "What are we looking at today?";
+
+export function AtlasWelcome({
+  onStart,
+  continueItems,
+  onOpen,
+  composer,
+  minimal = false,
+  onStartResearch,
+}: AtlasWelcomeProps) {
   const [expanded, setExpanded] = useState<"market" | "company" | null>(null);
+
+  if (onStart) {
+    return <DeskHome continueItems={continueItems} onOpen={onOpen} composer={composer} />;
+  }
 
   if (minimal) {
     return (
       <div className="atlas-welcome-stage atlas-welcome-stage--minimal">
         <div className="atlas-welcome-stage__inner">
-          <h1 className="atlas-welcome__heading">Good questions.<br className="atlas-mobile-break" /> <span className="atlas-welcome__accent">Better conviction.</span></h1>
-          <p className="atlas-welcome__sub"><strong>Your private equity research desk.</strong> Research a market, understand a business, pressure-test your thesis.</p>
+          <BridgeMark size={18} className="desk-home__mark" aria-hidden="true" />
+          <h1 className="atlas-welcome__heading">{GREETING}</h1>
         </div>
       </div>
     );
   }
 
-  if (expanded === "market") {
+  if (expanded === "market" || expanded === "company") {
+    const Form = expanded === "market" ? MarketReportForm : CompanyReportForm;
     return (
       <div className="atlas-welcome-stage">
         <div className="atlas-welcome-stage__inner atlas-welcome-stage__inner--form">
-          <MarketReportForm
+          <Form
             onSubmit={(query) => {
-              onStartResearch("market", query);
-              setExpanded(null);
-            }}
-            onCancel={() => setExpanded(null)}
-          />
-        </div>
-      </div>
-    );
-  }
-  if (expanded === "company") {
-    return (
-      <div className="atlas-welcome-stage">
-        <div className="atlas-welcome-stage__inner atlas-welcome-stage__inner--form">
-          <CompanyReportForm
-            onSubmit={(query) => {
-              onStartResearch("company", query);
+              onStartResearch?.(expanded, query);
               setExpanded(null);
             }}
             onCancel={() => setExpanded(null)}
@@ -57,44 +68,72 @@ export function AtlasWelcome({ onStartResearch, minimal = false }: AtlasWelcomeP
   return (
     <div className="atlas-welcome-stage atlas-welcome-stage--minimal">
       <div className="atlas-welcome-stage__inner">
-        <div className="atlas-welcome-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M16 3L3 9.5l13 6.5 13-6.5L16 3z" />
-            <path d="M3 22.5l13 6.5 13-6.5" />
-            <path d="M3 16l13 6.5L29 16" />
-          </svg>
-        </div>
-        <h1 className="atlas-welcome__heading">
-          What can Atlas <span className="atlas-welcome__accent">evaluate</span>?
-        </h1>
-        <p className="atlas-welcome__sub">
-          Research markets, profile targets, pressure-test theses.
-        </p>
+        <BridgeMark size={18} className="desk-home__mark" aria-hidden="true" />
+        <h1 className="atlas-welcome__heading">{GREETING}</h1>
+        <p className="atlas-welcome__sub">Ask a question, or start a market or company report.</p>
 
         <div className="atlas-welcome__modes">
-          <button
-            type="button"
-            onClick={() => setExpanded("market")}
-            className="atlas-welcome__mode"
-          >
+          <button type="button" onClick={() => setExpanded("market")} className="atlas-welcome__mode">
             <span className="atlas-welcome__mode-icon">
               <Landmark size={14} strokeWidth={1.7} />
             </span>
-            <span className="atlas-welcome__mode-title">Market Report</span>
+            <span className="atlas-welcome__mode-title">Market report</span>
             <ArrowRight size={12} strokeWidth={1.7} className="atlas-welcome__mode-arrow" />
           </button>
-          <button
-            type="button"
-            onClick={() => setExpanded("company")}
-            className="atlas-welcome__mode"
-          >
+          <button type="button" onClick={() => setExpanded("company")} className="atlas-welcome__mode">
             <span className="atlas-welcome__mode-icon">
               <Building2 size={14} strokeWidth={1.7} />
             </span>
-            <span className="atlas-welcome__mode-title">Company Report</span>
+            <span className="atlas-welcome__mode-title">Company report</span>
             <ArrowRight size={12} strokeWidth={1.7} className="atlas-welcome__mode-arrow" />
           </button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/* -- Desk home -------------------------------------------------------- */
+
+function DeskHome({
+  continueItems,
+  onOpen,
+  composer,
+}: {
+  continueItems?: HistoryItem[];
+  onOpen?: (item: HistoryItem) => void;
+  composer?: ReactNode;
+}) {
+  const now = useNow();
+  const recent = continueCandidates(continueItems ?? [], 3);
+
+  return (
+    <div className="desk-home">
+      <div className="desk-home__inner">
+        <BridgeMark size={18} className="desk-home__mark" aria-hidden="true" />
+        <h1 className="desk-home__greeting">{GREETING}</h1>
+        {composer && <div className="desk-home__composer">{composer}</div>}
+
+        <FirstRunCards />
+
+        {recent.length > 0 && (
+          <section className="desk-section" aria-labelledby="desk-continue">
+            <h2 id="desk-continue" className="desk-section__title">
+              Continue
+            </h2>
+            <ul className="desk-continue">
+              {recent.map((item) => (
+                <li key={item.id}>
+                  <button type="button" className="desk-continue__item" onClick={() => onOpen?.(item)}>
+                    <span className="desk-continue__title">{item.title || "Untitled"}</span>
+                    <HistoryMeta item={item} now={now} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
       </div>
     </div>
   );
@@ -390,64 +429,5 @@ function CompanyReportForm({
         </div>
       </div>
     </form>
-  );
-}
-
-/* -- Report buttons (below input, non-fullPage only) --------------- */
-
-export function AtlasReportButtons({
-  onStartResearch,
-}: {
-  onStartResearch: (mode: string, query: string) => void;
-}) {
-  const [expanded, setExpanded] = useState<"market" | "company" | null>(null);
-
-  if (expanded === "market") {
-    return (
-      <div className="px-4 md:px-8 pb-2 max-w-3xl mx-auto">
-        <MarketReportForm
-          onSubmit={(query) => {
-            onStartResearch("market", query);
-            setExpanded(null);
-          }}
-          onCancel={() => setExpanded(null)}
-        />
-      </div>
-    );
-  }
-
-  if (expanded === "company") {
-    return (
-      <div className="px-4 md:px-8 pb-2 max-w-3xl mx-auto">
-        <CompanyReportForm
-          onSubmit={(query) => {
-            onStartResearch("company", query);
-            setExpanded(null);
-          }}
-          onCancel={() => setExpanded(null)}
-        />
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex items-center gap-2 px-4 md:px-8 pb-2 max-w-3xl mx-auto">
-      <button
-        type="button"
-        onClick={() => setExpanded("market")}
-        className="flex items-center gap-1.5 rounded-full border border-line/40 px-3 py-1.5 text-xs font-geist text-stone/60 hover:border-accent/30 hover:text-accent hover:bg-accent/4 transition-colors"
-      >
-        <Landmark size={11} strokeWidth={1.5} />
-        Market Report
-      </button>
-      <button
-        type="button"
-        onClick={() => setExpanded("company")}
-        className="flex items-center gap-1.5 rounded-full border border-line/40 px-3 py-1.5 text-xs font-geist text-stone/60 hover:border-accent/30 hover:text-accent hover:bg-accent/4 transition-colors"
-      >
-        <Building2 size={11} strokeWidth={1.5} />
-        Company Report
-      </button>
-    </div>
   );
 }

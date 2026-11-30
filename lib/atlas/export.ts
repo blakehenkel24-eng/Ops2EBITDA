@@ -9,6 +9,7 @@ import {
   BorderStyle,
   Footer,
   Header,
+  ImageRun,
   PageNumber,
   Table,
   TableRow,
@@ -18,21 +19,87 @@ import {
 } from "docx";
 import type { ResearchMemo } from "./types";
 import { replaceChartBlocksWithTables } from "./chart-spec";
-import { PRODUCT_NAME } from "@/lib/product";
+import { replaceReportBlocksWithTables } from "./report-blocks";
+import { PRODUCT_ENDORSED, PRODUCT_NAME } from "@/lib/product";
+import { receiptCount } from "@/lib/brand";
 
 const DOC_FONT = "Cambria";
+const DOC_SANS = "Franklin Gothic Book";
 const PDF_SERIF = "times";
+const PDF_SANS = "helvetica";
+
+/** Brand Vol. 02 colours: cobalt for marks and numerals, navy for structure, ochre only inside data. */
+const BRAND_HEX = {
+  cobalt: "115BCD",
+  navy: "1B345E",
+  ink: "0B1422",
+  stone: "58616D",
+  ochre: "B98935",
+  line: "D3D9E0",
+  headFill: "EEF2F7",
+} as const;
 
 const PDF = {
-  ink: [31, 42, 55] as const,
-  stone: [95, 111, 130] as const,
-  muted: [128, 140, 154] as const,
-  line: [205, 214, 224] as const,
-  paper: [248, 251, 253] as const,
-  accent: [19, 78, 130] as const,
-  accentSoft: [231, 241, 250] as const,
+  ink: [11, 20, 34] as const,
+  navy: [27, 52, 94] as const,
+  stone: [88, 97, 109] as const,
+  muted: [128, 136, 146] as const,
+  line: [211, 217, 224] as const,
+  paper: [248, 250, 252] as const,
+  accent: [17, 91, 205] as const,
+  ochre: [185, 137, 53] as const,
+  accentSoft: [238, 242, 247] as const,
   white: [255, 255, 255] as const,
 };
+
+/** A drag in a figures table ("-$0.8M", "-1.5 pts"): ochre is the brand colour for data deltas. */
+function isNegativeFigure(text: string): boolean {
+  return /^-\s?\$?\d[\d.,]*\s?(M|bn|pts|%)?$/.test(stripMarkdown(text));
+}
+
+/**
+ * What the cover needs beyond the markdown. Sent by the chat client from the run's report meta so
+ * the memo number matches the one on screen; without it the cover falls back to the query and the
+ * export date.
+ */
+export interface MemoCover {
+  subject?: string;
+  /** Run creation time (ms). Seeds the memo number. */
+  createdAt?: number;
+  /** Receipts behind the memo: verified facts, else cited sources. */
+  receipts?: number;
+}
+
+export type ExportMemo = ResearchMemo & { cover?: MemoCover };
+
+/** Product, date and receipt count for the cover line. */
+export function memoCoverLine(memo: ExportMemo): string {
+  const cover = memo.cover ?? {};
+  const date =
+    cover.createdAt !== undefined && Number.isFinite(cover.createdAt)
+      ? new Date(cover.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" })
+      : memo.createdAt;
+  const receipts = cover.receipts ?? (memo.sources?.length || 0);
+  return [
+    PRODUCT_ENDORSED,
+    date,
+    receipts > 0 ? receiptCount(receipts) : "",
+  ]
+    .filter(Boolean)
+    .join("  ·  ");
+}
+
+/** The four-step bridge glyph (components/icons.tsx BridgeMark), 24-unit viewBox, as rects. */
+const BRIDGE_GLYPH_RECTS = [
+  [2.5, 13, 4, 8.5],
+  [7.5, 9, 4, 4],
+  [12.5, 5.5, 4, 3.5],
+  [17.5, 3, 4, 18.5],
+] as const;
+
+/** The same glyph in cobalt as a 96px PNG, for Word section dividers (docx cannot draw shapes). */
+const BRIDGE_GLYPH_PNG_BASE64 =
+  "iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAAs0lEQVR42u3ZQREAIAhFQSqYz8xkwhBedP6+GQLI3rBKkiRJkiRJCm/tnpuxQQAABACAAAAQAAAC8NfCAAAAAAAAAAAAAAAAAAAAAAAAAAAAACDj3AsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkAqT9EAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwXkmSJEmSHuwA2JckHq2gDm8AAAAASUVORK5CYII=";
 
 type PdfFontStyle = "normal" | "bold" | "italic" | "bolditalic";
 type PdfInlineRun = {
@@ -123,7 +190,14 @@ function drawPdfWordmark(doc: jsPDF, x: number, y: number, size: number) {
   doc.text("EBITDA", x + opsWidth + twoWidth + 2.4, y);
 }
 
-export function generateMemoPdf(memo: ResearchMemo): ArrayBuffer {
+/** Draw the bridge glyph with its baseline at `y`, `size` points square. */
+function drawPdfBridgeGlyph(doc: jsPDF, x: number, y: number, size: number) {
+  const s = size / 24;
+  setPdfFill(doc, PDF.accent);
+  for (const [rx, ry, rw, rh] of BRIDGE_GLYPH_RECTS) doc.rect(x + rx * s, y - size + ry * s, rw * s, rh * s, "F");
+}
+
+export function generateMemoPdf(memo: ExportMemo): ArrayBuffer {
   const doc = new jsPDF({ unit: "pt", format: "letter" });
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
@@ -149,7 +223,8 @@ export function generateMemoPdf(memo: ResearchMemo): ArrayBuffer {
     const total = doc.getNumberOfPages();
     for (let i = 1; i <= total; i++) {
       doc.setPage(i);
-      drawPageHeader();
+      // The cover carries the full wordmark; running heads start on page 2.
+      if (i > 1) drawPageHeader();
       setPdfDraw(doc, PDF.line);
       doc.setLineWidth(0.5);
       doc.line(margin, pageHeight - 34, pageWidth - margin, pageHeight - 34);
@@ -189,7 +264,7 @@ export function generateMemoPdf(memo: ResearchMemo): ArrayBuffer {
     const drawWord = (word: string, run: PdfInlineRun, suffix = "") => {
       const token = `${word}${suffix}`;
       const style = run.style === "normal" ? defaultStyle : run.style;
-      doc.setFont(run.code ? "courier" : PDF_SERIF, style);
+      doc.setFont(run.code ? PDF_SANS : PDF_SERIF, style);
       doc.setFontSize(run.code ? fontSize - 0.5 : fontSize);
       setPdfColor(doc, run.code ? PDF.accent : color);
       const width = doc.getTextWidth(token);
@@ -229,10 +304,26 @@ export function generateMemoPdf(memo: ResearchMemo): ArrayBuffer {
     }) + 2;
   };
 
+  let sectionCount = 0;
+  /** A small bridge-glyph rule between top-level sections. */
+  const renderSectionDivider = () => {
+    ensureSpace(34 + 24);
+    const glyph = 8;
+    const cx = pageWidth / 2;
+    y += 8;
+    setPdfDraw(doc, PDF.line);
+    doc.setLineWidth(0.5);
+    doc.line(cx - glyph / 2 - 34, y - glyph / 2, cx - glyph / 2 - 8, y - glyph / 2);
+    doc.line(cx + glyph / 2 + 8, y - glyph / 2, cx + glyph / 2 + 34, y - glyph / 2);
+    drawPdfBridgeGlyph(doc, cx - glyph / 2, y, glyph);
+    y += 10;
+  };
+
   const renderHeading = (text: string, level: 1 | 2 | 3 | 4) => {
     const clean = stripMarkdown(text);
     const sizes = { 1: 16, 2: 13.5, 3: 11.5, 4: 10 };
     const spaces = { 1: 42, 2: 34, 3: 27, 4: 22 };
+    if (level === 2 && sectionCount++ > 0) renderSectionDivider();
     ensureSpace(spaces[level]);
     y += level <= 2 ? 7 : 4;
     doc.setFont(PDF_SERIF, level <= 2 ? "bold" : "bold");
@@ -319,8 +410,8 @@ export function generateMemoPdf(memo: ResearchMemo): ArrayBuffer {
         }
         doc.setFont(PDF_SERIF, header ? "bold" : "normal");
         doc.setFontSize(header ? 8.1 : 8.7);
-        setPdfColor(doc, header ? PDF.accent : PDF.ink);
         const text = stripMarkdown(row[i] ?? "");
+        setPdfColor(doc, header ? PDF.navy : isNegativeFigure(text) ? PDF.ochre : PDF.ink);
         const lines = doc.splitTextToSize(text, colWidth - cellPadX * 2);
         lines.forEach((line: string, idx: number) => {
           doc.text(line, x + cellPadX, y + cellPadY + 8 + idx * (header ? 10 : 11.5));
@@ -338,8 +429,17 @@ export function generateMemoPdf(memo: ResearchMemo): ArrayBuffer {
 
   setPdfFill(doc, PDF.white);
   doc.rect(0, 0, pageWidth, pageHeight, "F");
-  drawPageHeader();
-  y = 90;
+
+  // Cover: wordmark, cover line in the sans, then the title over a navy rule.
+  y = 76;
+  drawPdfWordmark(doc, margin, y, 22);
+  drawPdfBridgeGlyph(doc, pageWidth - margin - 16, y, 16);
+  y += 24;
+  doc.setFont(PDF_SANS, "normal");
+  doc.setFontSize(8.5);
+  setPdfColor(doc, PDF.stone);
+  doc.text(memoCoverLine(memo), margin, y);
+  y += 38;
 
   doc.setFont(PDF_SERIF, "bold");
   doc.setFontSize(24);
@@ -350,14 +450,15 @@ export function generateMemoPdf(memo: ResearchMemo): ArrayBuffer {
     y += 29;
   }
 
-  y += 8;
-  setPdfDraw(doc, PDF.line);
+  y -= 15;
+  setPdfDraw(doc, PDF.navy);
   doc.setLineWidth(0.7);
   doc.line(margin, y, pageWidth - margin, y);
   y += 24;
 
-  // Exports cannot draw Vega charts, so each chart becomes its titled data table.
-  const lines = replaceChartBlocksWithTables(memo.markdown).split("\n").map(cleanPdfLine);
+  // Exports cannot draw Vega charts or report blocks: charts become titled data tables; KPI, bull/bear,
+  // risk and EBITDA bridge blocks become tables (the bridge as lever, value, running total).
+  const lines = replaceReportBlocksWithTables(replaceChartBlocksWithTables(memo.markdown)).split("\n").map(cleanPdfLine);
   for (let i = 0; i < lines.length; i++) {
     const rawLine = lines[i];
     const trimmed = rawLine.trim();
@@ -453,20 +554,24 @@ function parseTableBlock(lines: string[], startIdx: number): { table: Table; end
         children: headers.map(h => new TableCell({
           width: { size: Math.floor(9360 / headers.length), type: WidthType.DXA },
           margins: { top: 120, bottom: 120, left: 140, right: 140 },
-          shading: { fill: "F2F6FA" },
+          shading: { fill: BRAND_HEX.headFill },
           children: [new Paragraph({
-            children: [new TextRun({ text: h, bold: true, size: 18, font: DOC_FONT, color: "134E82" })],
+            children: [new TextRun({ text: h, bold: true, size: 18, font: DOC_FONT, color: BRAND_HEX.navy })],
             spacing: { before: 0, after: 0, line: 260 },
           })],
-          borders: { bottom: { style: BorderStyle.SINGLE, size: 1, color: "C7D2DE" } },
+          borders: { bottom: { style: BorderStyle.SINGLE, size: 1, color: BRAND_HEX.line } },
         })),
       }),
       ...rows.map(row => new TableRow({
         children: row.map(cell => new TableCell({
           width: { size: Math.floor(9360 / headers.length), type: WidthType.DXA },
           margins: { top: 130, bottom: 130, left: 140, right: 140 },
-          children: [new Paragraph({ children: parseInlineRuns(cell, 18) })],
-          borders: { bottom: { style: BorderStyle.SINGLE, size: 1, color: "D6DEE7" } },
+          children: [new Paragraph({
+            children: isNegativeFigure(cell)
+              ? [new TextRun({ text: stripMarkdown(cell), size: 18, font: DOC_FONT, color: BRAND_HEX.ochre })]
+              : parseInlineRuns(cell, 18),
+          })],
+          borders: { bottom: { style: BorderStyle.SINGLE, size: 1, color: BRAND_HEX.line } },
         })),
       })),
     ],
@@ -486,7 +591,7 @@ function parseInlineRuns(text: string, size = 20): TextRun[] {
       return new TextRun({ text: part.slice(1, -1), italics: true, size, font: DOC_FONT });
     }
     if (part.startsWith("`") && part.endsWith("`")) {
-      return new TextRun({ text: part.slice(1, -1), size: Math.max(size - 1, 16), font: "Courier New", color: "134E82" });
+      return new TextRun({ text: part.slice(1, -1), size: Math.max(size - 1, 16), font: DOC_SANS, color: BRAND_HEX.cobalt });
     }
     return new TextRun({ text: stripMarkdownInline(part), size, font: DOC_FONT });
   });
@@ -494,24 +599,54 @@ function parseInlineRuns(text: string, size = 20): TextRun[] {
 
 function ops2EbitdaWordmarkRuns(size = 21): TextRun[] {
   return [
-    new TextRun({ text: "Ops", size, font: DOC_FONT, bold: true, color: "1F2A37" }),
-    new TextRun({ text: "2", size: size + 1, font: DOC_FONT, bold: true, italics: true, color: "2D63A8" }),
-    new TextRun({ text: "EBITDA", size, font: DOC_FONT, bold: true, color: "1F2A37" }),
+    new TextRun({ text: "Ops", size, font: DOC_FONT, bold: true, color: BRAND_HEX.ink }),
+    new TextRun({ text: "2", size: size + 1, font: DOC_FONT, bold: true, italics: true, color: BRAND_HEX.cobalt }),
+    new TextRun({ text: "EBITDA", size, font: DOC_FONT, bold: true, color: BRAND_HEX.ink }),
   ];
 }
 
-export async function generateMemoDocx(memo: ResearchMemo): Promise<ArrayBuffer> {
+function pageNumberFooter(): Footer {
+  return new Footer({
+    children: [new Paragraph({
+      children: [new TextRun({ children: [PageNumber.CURRENT], size: 16, font: DOC_FONT, color: BRAND_HEX.stone })],
+      alignment: AlignmentType.RIGHT,
+    })],
+  });
+}
+
+function bridgeGlyphRun(px: number): ImageRun {
+  return new ImageRun({
+    type: "png",
+    data: Buffer.from(BRIDGE_GLYPH_PNG_BASE64, "base64"),
+    transformation: { width: px, height: px },
+    altText: { name: "Bridge mark", title: "Bridge mark", description: "Section divider" },
+  });
+}
+
+/** A small centred bridge glyph between top-level sections. */
+function sectionDividerParagraph(): Paragraph {
+  return new Paragraph({ children: [bridgeGlyphRun(11)], alignment: AlignmentType.CENTER, spacing: { before: 200, after: 0 } });
+}
+
+export async function generateMemoDocx(memo: ExportMemo): Promise<ArrayBuffer> {
   const children: (Paragraph | Table)[] = [];
   const title = getMemoTitle(memo);
 
+  // Cover: wordmark, cover line in the sans, then the title over a navy rule.
+  children.push(new Paragraph({ children: ops2EbitdaWordmarkRuns(40), spacing: { before: 0, after: 60 } }));
   children.push(new Paragraph({
-    children: [new TextRun({ text: title, size: 34, bold: true, font: DOC_FONT, color: "1F2A37" })],
-    heading: HeadingLevel.HEADING_1,
-    spacing: { before: 260, after: 180, line: 280 },
-    border: { bottom: { style: BorderStyle.SINGLE, size: 1, color: "C7D2DE", space: 8 } },
+    children: [new TextRun({ text: memoCoverLine(memo), size: 17, font: DOC_SANS, color: BRAND_HEX.stone })],
+    spacing: { before: 0, after: 240 },
   }));
+  children.push(new Paragraph({
+    children: [new TextRun({ text: title, size: 34, bold: true, font: DOC_FONT, color: BRAND_HEX.ink })],
+    heading: HeadingLevel.HEADING_1,
+    spacing: { before: 0, after: 200, line: 280 },
+    border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: BRAND_HEX.navy, space: 8 } },
+  }));
+  let sectionCount = 0;
 
-  const lines = replaceChartBlocksWithTables(memo.markdown).split("\n");
+  const lines = replaceReportBlocksWithTables(replaceChartBlocksWithTables(memo.markdown)).split("\n");
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const trimmed = line.trim();
@@ -542,32 +677,33 @@ export async function generateMemoDocx(memo: ResearchMemo): Promise<ArrayBuffer>
     // Headings
     if (trimmed.startsWith("#### ")) {
       children.push(new Paragraph({
-        children: [new TextRun({ text: stripMarkdown(trimmed.slice(5)), size: 20, bold: true, color: "4B5563", font: DOC_FONT })],
+        children: [new TextRun({ text: stripMarkdown(trimmed.slice(5)), size: 20, bold: true, color: BRAND_HEX.stone, font: DOC_FONT })],
         spacing: { before: 140, after: 60, line: 260 },
       }));
       continue;
     }
     if (trimmed.startsWith("### ")) {
       children.push(new Paragraph({
-        children: [new TextRun({ text: stripMarkdown(trimmed.slice(4)), size: 22, bold: true, font: DOC_FONT, color: "1F2A37" })],
+        children: [new TextRun({ text: stripMarkdown(trimmed.slice(4)), size: 22, bold: true, font: DOC_FONT, color: BRAND_HEX.ink })],
         heading: HeadingLevel.HEADING_3,
         spacing: { before: 180, after: 70, line: 260 },
       }));
       continue;
     }
     if (trimmed.startsWith("## ")) {
+      if (sectionCount++ > 0) children.push(sectionDividerParagraph());
       children.push(new Paragraph({
-        children: [new TextRun({ text: stripMarkdown(trimmed.slice(3)), size: 26, bold: true, font: DOC_FONT, color: "1F2A37" })],
+        children: [new TextRun({ text: stripMarkdown(trimmed.slice(3)), size: 26, bold: true, font: DOC_FONT, color: BRAND_HEX.ink })],
         heading: HeadingLevel.HEADING_2,
         spacing: { before: 240, after: 90, line: 270 },
-        border: { bottom: { style: BorderStyle.SINGLE, size: 1, color: "D6DEE7", space: 4 } },
+        border: { bottom: { style: BorderStyle.SINGLE, size: 1, color: BRAND_HEX.line, space: 4 } },
       }));
       continue;
     }
     if (trimmed.startsWith("# ")) {
       if (stripMarkdown(trimmed.slice(2)) === title) continue;
       children.push(new Paragraph({
-        children: [new TextRun({ text: stripMarkdown(trimmed.slice(2)), size: 30, bold: true, font: DOC_FONT, color: "1F2A37" })],
+        children: [new TextRun({ text: stripMarkdown(trimmed.slice(2)), size: 30, bold: true, font: DOC_FONT, color: BRAND_HEX.ink })],
         heading: HeadingLevel.HEADING_1,
         spacing: { before: 260, after: 100, line: 280 },
       }));
@@ -612,24 +748,23 @@ export async function generateMemoDocx(memo: ResearchMemo): Promise<ArrayBuffer>
     },
     sections: [{
       properties: {
+        // The cover carries the full wordmark; running heads start on page 2.
+        titlePage: true,
         page: { margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 } },
       },
       headers: {
+        first: new Header({ children: [new Paragraph({ children: [] })] }),
         default: new Header({
           children: [new Paragraph({
-            children: [...ops2EbitdaWordmarkRuns(20), new TextRun({ text: `    ${PRODUCT_NAME}`, size: 18, font: DOC_FONT, color: "64748B" })],
+            children: [...ops2EbitdaWordmarkRuns(20), new TextRun({ text: `    ${PRODUCT_NAME}`, size: 18, font: DOC_FONT, color: BRAND_HEX.stone })],
             spacing: { after: 80 },
-            border: { bottom: { style: BorderStyle.SINGLE, size: 1, color: "D6DEE7", space: 6 } },
+            border: { bottom: { style: BorderStyle.SINGLE, size: 1, color: BRAND_HEX.line, space: 6 } },
           })],
         }),
       },
       footers: {
-        default: new Footer({
-          children: [new Paragraph({
-            children: [new TextRun({ children: [PageNumber.CURRENT], size: 16, font: DOC_FONT, color: "64748B" })],
-            alignment: AlignmentType.RIGHT,
-          })],
-        }),
+        default: pageNumberFooter(),
+        first: pageNumberFooter(),
       },
       children,
     }],

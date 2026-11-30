@@ -1,4 +1,5 @@
-import type { ResearchMemo, ResearchMode } from "./types";
+import type { ResearchMode } from "./types";
+import type { ExportMemo, MemoCover } from "./export";
 import { PRODUCT_NAME, PRODUCT_SLUG } from "@/lib/product";
 
 export type AtlasExportFormat = "pdf" | "docx";
@@ -7,17 +8,29 @@ export interface ExportTarget {
   mode: ResearchMode;
   query: string;
   markdown: string;
+  /** Present for finished report runs: seeds the memo number and receipt count on the cover. */
+  cover?: MemoCover;
+}
+
+/** The report meta a finished run carries (subset of ReportMeta in answer-view.ts). */
+export interface ExportReportMeta {
+  subject: string;
+  createdAt: number;
+  sourceCount?: number;
+  factCount?: number;
 }
 
 export interface ExportMessage {
   role: string;
   text: string;
+  reportMeta?: ExportReportMeta;
 }
 
 const REPORT_PREFIX_RE = /^\[mode:(market|company)]\s*/;
 
-export function buildExportMemo(target: ExportTarget): ResearchMemo {
+export function buildExportMemo(target: ExportTarget): ExportMemo {
   return {
+    ...(target.cover ? { cover: target.cover } : {}),
     mode: target.mode,
     query: target.query,
     markdown: target.markdown,
@@ -53,6 +66,7 @@ export function getLastAssistantExportTarget(messages: ExportMessage[]): ExportT
         mode: reportMatch[1] as "market" | "company",
         query: userText.slice(reportMatch[0].length).trim() || `${PRODUCT_NAME} report`,
         markdown: message.text,
+        ...(message.reportMeta ? { cover: coverFromMeta(message.reportMeta) } : {}),
       };
     }
 
@@ -83,6 +97,12 @@ export async function downloadAtlasExport(target: ExportTarget, format: AtlasExp
   link.download = `${PRODUCT_SLUG}-${target.mode}-export.${format}`;
   link.click();
   URL.revokeObjectURL(url);
+}
+
+/** Receipts follow the on-screen cover: verified facts, else cited sources. */
+function coverFromMeta(meta: ExportReportMeta): MemoCover {
+  const receipts = meta.factCount ?? meta.sourceCount;
+  return { subject: meta.subject, createdAt: meta.createdAt, ...(receipts !== undefined ? { receipts } : {}) };
 }
 
 function findPreviousUserMessage(messages: ExportMessage[], beforeIndex: number) {

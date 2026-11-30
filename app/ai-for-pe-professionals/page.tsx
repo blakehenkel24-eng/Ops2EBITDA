@@ -8,7 +8,7 @@ import { differences, projectExample, skillExamples } from "@/lib/aiForPE";
 export const metadata: Metadata = {
   title: "AI for PE Professionals",
   description:
-    "A practical starting point for AI projects, AI skills, skill.md files, and AI workflows for private equity professionals.",
+    "What AI projects, AI skills and skill.md files are, and why reusable AI workflows beat a blank chat for private equity work.",
 };
 
 export default function AIForPEProfessionalsPage() {
@@ -16,8 +16,8 @@ export default function AIForPEProfessionalsPage() {
     <div className="wrap pb-[var(--section-gap-s)]">
       <PageHeader
         eyebrow="AI for PE Professionals"
-        title="Start here."
-        summary="A practical orientation to custom AI projects, AI skills, and why reusable AI workflows matter for private equity work."
+        title="A blank chat is the wrong tool for work that repeats."
+        summary="What projects and skills are, and why a reusable workflow beats a fresh prompt on deal and portfolio work."
       />
 
       <AIPillarNav />
@@ -26,8 +26,8 @@ export default function AIForPEProfessionalsPage() {
         <div className="split">
           <div>
             <h2>
-              The best AI workflows combine context, instructions, examples,
-              and a repeatable output standard.
+              Good AI workflows fix the context, the instructions, the examples
+              and the output standard.
             </h2>
           </div>
           <div className="prose">
@@ -39,9 +39,9 @@ export default function AIForPEProfessionalsPage() {
               instructions matter.
             </p>
             <p>
-              The goal is not to make AI sound impressive. The goal is to make a
-              recurring professional workflow easier to run: same inputs, same
-              standards, better first draft, faster review cycle.
+              The goal is not to make AI sound impressive. It is to make work
+              that repeats easier to run: same inputs, same standard, a better
+              first draft, a shorter review.
             </p>
           </div>
         </div>
@@ -126,7 +126,7 @@ export default function AIForPEProfessionalsPage() {
 
       <section className="prose-row">
         <h2>
-          Examples of AI skills a PE professional might use.
+          Skills pay back on the work you do every quarter.
         </h2>
         <div className="mt-8 grid gap-4 md:grid-cols-2">
           {skillExamples.map((skill) => (
@@ -148,8 +148,8 @@ export default function AIForPEProfessionalsPage() {
       <section className="next-band" aria-label="Next">
         <p>
           <strong className="font-medium">Next. </strong>
-          Once the terms are clear, the next question is where PE
-          professionals are actually using AI today.
+          With the terms clear, the next question is where PE teams use AI
+          today and where it pays.
         </p>
         <Link href="/ai-for-pe-professionals/use-cases" className="btn btn--primary">
           Top use cases

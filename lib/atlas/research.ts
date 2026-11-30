@@ -15,7 +15,7 @@ export async function searchDuckDuckGo(
       signal: AbortSignal.timeout(10_000),
       headers: {
         "User-Agent":
-          "Mozilla/5.0 (compatible; BridgeIQ/1.0; research-bot)",
+          "Mozilla/5.0 (compatible; Bridge/1.0; research-bot)",
       },
     });
     if (!res.ok) return [];

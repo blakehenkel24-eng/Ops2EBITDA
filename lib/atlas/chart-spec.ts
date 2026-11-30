@@ -11,28 +11,35 @@ const MIN_HEIGHT = 220;
 const MAX_HEIGHT = 340;
 const DEFAULT_HEIGHT = 280;
 
-/** Brand tokens from app/globals.css, as hex so PNG export (canvas) renders them too. */
+/**
+ * Brand Vol. 02 chart tokens, as hex so PNG export (canvas) renders them too. Derived from the
+ * oklch tokens in app/globals.css. Cobalt leads (the operator "2"), navy is the second series,
+ * ochre is kept for deltas and lines (the one warm note), then lighter cobalt and slate.
+ */
 export const ATLAS_CHART_COLORS = {
-  ink: "#0b1219",
-  stone: "#62717c",
-  line: "#aeb9c2",
-  grid: "#dde4ea",
-  accent: "#00386c",
-  teal: "#006a6c",
-  plum: "#623b6e",
+  ink: "#0b1422",
+  stone: "#58616d",
+  line: "#d2d8df",
+  grid: "#e4e8ec",
+  accent: "#115bcd",
+  navy: "#1b345e",
   amber: "#b98935",
-  accentSoft: "#cfe4f8",
+  accentLight: "#689bdb",
+  slate: "#8b96a3",
+  teal: "#3f7f80",
+  plum: "#7a5a86",
+  accentSoft: "#e6f1ff",
 };
 
 const CATEGORY_RANGE = [
   ATLAS_CHART_COLORS.accent,
-  ATLAS_CHART_COLORS.teal,
+  ATLAS_CHART_COLORS.navy,
   ATLAS_CHART_COLORS.amber,
+  ATLAS_CHART_COLORS.accentLight,
+  ATLAS_CHART_COLORS.slate,
+  ATLAS_CHART_COLORS.teal,
   ATLAS_CHART_COLORS.plum,
   ATLAS_CHART_COLORS.stone,
-  "#4f7fa8",
-  "#7aa7a3",
-  "#a58bb0",
 ];
 
 const FONT = 'Cambria, Georgia, "Times New Roman", serif';
@@ -45,7 +52,7 @@ export const ATLAS_VEGA_CONFIG = {
   title: {
     font: FONT,
     fontSize: 14,
-    fontWeight: 600,
+    fontWeight: 700,
     color: ATLAS_CHART_COLORS.ink,
     anchor: "start",
     offset: 12,
@@ -78,7 +85,7 @@ export const ATLAS_VEGA_CONFIG = {
   range: { category: CATEGORY_RANGE, ramp: [ATLAS_CHART_COLORS.accentSoft, ATLAS_CHART_COLORS.accent] },
   mark: { color: ATLAS_CHART_COLORS.accent },
   bar: { color: ATLAS_CHART_COLORS.accent, cornerRadiusEnd: 2 },
-  // Lines default to amber so a line layered on navy bars (revenue + margin) stays readable.
+  // Lines default to ochre so a line layered on cobalt bars (revenue + margin) stays readable.
   line: { color: ATLAS_CHART_COLORS.amber, strokeWidth: 2.5 },
   area: { color: ATLAS_CHART_COLORS.accent, opacity: 0.85 },
   point: { color: ATLAS_CHART_COLORS.amber, filled: true, size: 40 },

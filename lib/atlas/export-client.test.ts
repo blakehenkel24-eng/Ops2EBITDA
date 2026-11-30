@@ -5,7 +5,7 @@ import {
   getLastAssistantExportTarget,
 } from "./export-client";
 
-describe("BridgeIQ export client helpers", () => {
+describe("Bridge export client helpers", () => {
   it("builds a report export memo with the requested format metadata", () => {
     const memo = buildExportMemo({
       mode: "market",
@@ -57,5 +57,26 @@ describe("BridgeIQ export client helpers", () => {
       query: "Explain EBITDA margin expansion",
       markdown: "Margin expansion comes from price, mix, and cost control.",
     });
+  });
+});
+
+describe("export covers from report meta", () => {
+  it("carries the run's subject, creation time and receipts so the memo number matches the screen", () => {
+    const target = getLastAssistantExportTarget([
+      { role: "user", text: "[mode:market] Pest control" },
+      {
+        role: "assistant",
+        text: "## Executive Read\nView.",
+        reportMeta: { subject: "Pest control", createdAt: 1764000000000, sourceCount: 40, factCount: 277 },
+      },
+    ]);
+    expect(target?.cover).toEqual({ subject: "Pest control", createdAt: 1764000000000, receipts: 277 });
+    expect(buildExportMemo(target!).cover).toEqual(target!.cover);
+
+    const sourcesOnly = getLastAssistantExportTarget([
+      { role: "user", text: "[mode:company] Acme" },
+      { role: "assistant", text: "Memo", reportMeta: { subject: "Acme", createdAt: 1, sourceCount: 12 } },
+    ]);
+    expect(sourcesOnly?.cover?.receipts).toBe(12);
   });
 });

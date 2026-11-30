@@ -20,6 +20,29 @@ type AtlasTextOptions = {
   reasoningEffort?: AtlasReasoningEffort;
 };
 
+/**
+ * Reasoning for short JSON utility calls (planning, extraction, gap queries). DeepSeek's "minimal"
+ * still spends 700+ thinking tokens and can exhaust the output cap, returning empty text, so the
+ * default is off. Override with ATLAS_UTILITY_REASONING.
+ */
+export function utilityReasoning(): AtlasReasoningEffort {
+  return (process.env.ATLAS_UTILITY_REASONING as AtlasReasoningEffort) || "off";
+}
+
+/**
+ * Chat replies answer a person who is waiting. Reasoning models spend 5-15s thinking before the
+ * first visible word, so chat runs with reasoning off unless ATLAS_CHAT_REASONING says otherwise.
+ */
+export function chatReasoning(): AtlasReasoningEffort {
+  const level = process.env.ATLAS_CHAT_REASONING;
+  return level && REASONING_EFFORTS.includes(level) ? (level as AtlasReasoningEffort) : "off";
+}
+
+/** Optional faster model for chat replies; undefined keeps OPENROUTER_MODEL. */
+export function chatModel(): string | undefined {
+  return process.env.ATLAS_CHAT_MODEL || undefined;
+}
+
 export const TRUNCATION_NOTICE =
   "\n\n*This response hit the model's output limit and was cut off. Re-run it, or raise ATLAS_REPORT_MAX_TOKENS.*";
 
@@ -52,6 +75,7 @@ export async function generateAtlasText({
   maxOutputTokens,
   model,
   signal,
+  jsonMode,
   reasoningEffort,
 }: AtlasTextOptions) {
   const apiKey = process.env.OPENROUTER_API_KEY;
@@ -71,12 +95,17 @@ export async function generateAtlasText({
       maxOutputTokens: requestedTokens,
       model,
       signal,
+      jsonMode,
       reasoningEffort,
     });
 
     if (response.ok) {
-      const message = body?.choices?.[0]?.message;
-      return extractTextContent(message?.content);
+      const choice = body?.choices?.[0];
+      const text = extractTextContent(choice?.message?.content);
+      if (!text && choice?.finish_reason === "length") {
+        console.warn(`[atlas] ${model || "default model"} hit max_tokens (${requestedTokens}) before writing any text`);
+      }
+      return text;
     }
 
     const providerMessage = body?.error?.message || `OpenRouter returned ${response.status}`;
@@ -173,6 +202,7 @@ async function requestOpenRouterText({
   maxOutputTokens,
   model,
   signal,
+  jsonMode,
   reasoningEffort,
 }: AtlasTextOptions & { apiKey: string }) {
   const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -182,14 +212,14 @@ async function requestOpenRouterText({
       "Content-Type": "application/json",
     },
     body: JSON.stringify(
-      buildOpenRouterRequest({ system, messages, temperature, maxOutputTokens, model, reasoningEffort })
+      buildOpenRouterRequest({ system, messages, temperature, maxOutputTokens, model, jsonMode, reasoningEffort })
     ),
     signal,
   });
 
   const body = (await response.json().catch(() => null)) as
     | {
-        choices?: { message?: { content?: unknown; reasoning?: unknown } }[];
+        choices?: { message?: { content?: unknown; reasoning?: unknown }; finish_reason?: string }[];
         error?: { message?: string };
       }
     | null;

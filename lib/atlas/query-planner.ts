@@ -1,4 +1,4 @@
-import { generateAtlasText } from "./llm";
+import { generateAtlasText, utilityReasoning } from "./llm";
 import { getCompanyQueries, getMarketQueries } from "./research";
 
 const MIN_PLANNED_QUERIES = 8;
@@ -62,7 +62,7 @@ Use the terms practitioners and trade press actually use, include relevant sub-s
       ],
       temperature: 0.4,
       maxOutputTokens: 2500,
-      reasoningEffort: "minimal",
+      reasoningEffort: utilityReasoning(),
       model: process.env.OPENROUTER_PLANNER_MODEL || process.env.OPENROUTER_MODEL,
       signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(20_000)]) : AbortSignal.timeout(20_000),
     });

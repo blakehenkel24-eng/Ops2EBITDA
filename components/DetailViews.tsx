@@ -21,8 +21,20 @@ function fallbackSections(item: AnyContent): ArticleSection[] {
   ];
 }
 
+const PULL_QUOTE_MAX_CHARS = 240;
+
+/**
+ * The operator pull-quote: the first section callout short enough to set large. Callouts are the
+ * briefing's own authored lines, so nothing is invented; the chosen one is not repeated in place.
+ */
+export function pullQuoteOf(sections: ArticleSection[]): { text: string; sectionIndex: number } | null {
+  const index = sections.findIndex((s) => s.callout && s.callout.trim().length <= PULL_QUOTE_MAX_CHARS);
+  return index === -1 ? null : { text: sections[index].callout!.trim(), sectionIndex: index };
+}
+
 function ArticlePage({ item }: { item: AnyContent }) {
   const sections = item.articleSections?.length ? item.articleSections : fallbackSections(item);
+  const pullQuote = pullQuoteOf(sections);
   const diagrams = item.diagrams ?? [];
   const chapterId = (title: string, index: number) => `${slugify(title)}-${index + 1}`;
 
@@ -40,6 +52,14 @@ function ArticlePage({ item }: { item: AnyContent }) {
       </nav>
 
       <div className="reader__body">
+        {pullQuote ? (
+          <figure className="pull-quote">
+            <blockquote>
+              <p>{pullQuote.text}</p>
+            </blockquote>
+            <figcaption>Operator&apos;s view · {sections[pullQuote.sectionIndex].title}</figcaption>
+          </figure>
+        ) : null}
         {sections.map((section, index) => (
           <section
             key={`${section.title}-${index}`}
@@ -52,7 +72,7 @@ function ArticlePage({ item }: { item: AnyContent }) {
                 <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
-            {section.callout ? (
+            {section.callout && index !== pullQuote?.sectionIndex ? (
               <p className="chapter__callout">{section.callout}</p>
             ) : null}
           </section>

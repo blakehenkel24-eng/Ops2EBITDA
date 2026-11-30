@@ -14,9 +14,22 @@ type Status = "loading" | "ready" | "error";
 export function AtlasChartPending() {
   return (
     <figure className="atlas-chart-card atlas-chart-card--pending" aria-live="polite">
-      <div className="atlas-chart-skeleton">Drawing chart…</div>
+      <figcaption className="atlas-chart-head">
+        <span className="atlas-chart-title atlas-chart-title--pending">Drawing chart…</span>
+      </figcaption>
+      <div className="atlas-chart-stage" style={{ minHeight: stageHeight() }}>
+        <div className="atlas-chart-skeleton" />
+      </div>
     </figure>
   );
+}
+
+/** Rendered chart height: the spec's plot height plus room for the axes. */
+const AXIS_ROOM = 44;
+const DEFAULT_PLOT_HEIGHT = 280;
+function stageHeight(spec?: Record<string, unknown>): number {
+  const plot = typeof spec?.height === "number" ? spec.height : DEFAULT_PLOT_HEIGHT;
+  return plot + AXIS_ROOM;
 }
 
 /** Renders one model-written Vega-Lite spec as a branded chart card. */
@@ -97,15 +110,20 @@ export function AtlasChart({
         <span className="atlas-chart-title">{renderTitle(title)}</span>
       </figcaption>
 
-      {status === "loading" && <div className="atlas-chart-skeleton">Loading chart…</div>}
-      {status === "error" && <p className="atlas-chart-error">Couldn’t draw this chart: {error}</p>}
+      {status === "error" && <p className="atlas-chart-error">Could not draw this chart: {error.replace(/\.$/, "")}.{rows.length > 0 ? " Show data has the figures." : ""}</p>}
       <div
-        ref={containerRef}
-        className="atlas-chart-body"
+        className="atlas-chart-stage"
         hidden={status === "error"}
-        aria-label={title.replace(/\s*(\[\d+\])+\s*$/, "")}
-        role="img"
-      />
+        style={status === "loading" ? { minHeight: stageHeight(parsed.ok ? parsed.spec : undefined) } : undefined}
+      >
+        {status === "loading" && <div className="atlas-chart-skeleton" aria-hidden="true" />}
+        <div
+          ref={containerRef}
+          className={status === "ready" ? "atlas-chart-body is-ready" : "atlas-chart-body"}
+          aria-label={title.replace(/\s*(\[\d+\])+\s*$/, "")}
+          role="img"
+        />
+      </div>
 
       {rows.length > 0 && (
         <div className="atlas-chart-foot">

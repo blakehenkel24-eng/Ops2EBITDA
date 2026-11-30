@@ -12,17 +12,15 @@ import {
   getPlaybooks,
 } from "@/lib/content";
 import { SearchPanel } from "@/components/SearchPanel";
-import { ArrowRight, Check, ResearchMark, ReportMark } from "@/components/icons";
+import { ArrowRight, BridgeMark, ReportMark } from "@/components/icons";
 import { PRODUCT_CHAT_PATH, PRODUCT_NAME } from "@/lib/product";
+import { BRAND_THESIS, RECEIPT } from "@/lib/brand";
 
 const homeDescription =
-  "A private equity operations field guide for value creation, KPI logic, industry dynamics, portfolio company playbooks, and AI-enabled operating assets.";
+  "Operating research for private equity: value creation playbooks, KPI logic, industry briefings, and Bridge research memos with a receipt for every claim.";
 
-const heroProofPoints = [
-  "Source-backed research",
-  "PE workflow logic",
-  "Board-ready outputs",
-];
+const SAMPLES_PATH = "/samples" as Route;
+const METHOD_PATH = "/method" as Route;
 
 export const metadata: Metadata = pageMetadata({
   title: "Private Equity Operations Field Guide",
@@ -87,27 +85,20 @@ export default function Home() {
 
       <section className="hero">
         <div className="wrap hero__inner">
-          <h1>Private equity operations, from thesis to exit.</h1>
+          <h1>{BRAND_THESIS}</h1>
           <p className="lead">
-            {PRODUCT_NAME} researches markets and companies, grounded in PE operating briefings.
+            {PRODUCT_NAME} researches the market or company you name and writes the memo, with a
+            receipt behind every figure.
           </p>
           <div className="actions">
             <Link href={PRODUCT_CHAT_PATH} className="btn btn--primary">
-              Try {PRODUCT_NAME}
+              Ask {PRODUCT_NAME}
               <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
             </Link>
-            <Link href="/fundamentals" className="btn btn--ghost">
-              Explore the Knowledge Base
+            <Link href={SAMPLES_PATH} className="btn btn--ghost">
+              Read a sample memo
             </Link>
           </div>
-          <ul className="hero__proof" aria-label="Platform strengths">
-            {heroProofPoints.map((point) => (
-              <li key={point}>
-                <Check size={14} strokeWidth={2.2} aria-hidden="true" />
-                {point}
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 
@@ -116,30 +107,23 @@ export default function Home() {
           <div className="split__text">
             <div className="section-head">
               <p className="product-mark">
-                <ResearchMark size={18} strokeWidth={1.8} aria-hidden="true" />
+                <BridgeMark size={18} aria-hidden="true" />
                 {PRODUCT_NAME}
               </p>
-              <h2 id="atlas-heading" className="mt-5">AI-powered PE research, grounded in real sources.</h2>
+              <h2 id="atlas-heading" className="mt-5">A memo you can take to IC, receipts attached.</h2>
               <p className="lead">
-                {PRODUCT_NAME} delivers consulting-grade market landscape analysis and company
-                deep-dives. Every claim is sourced. Export to PDF or Word when you need
-                the deliverable, not the conversation.
+                Ask about a market or a company. {PRODUCT_NAME} plans the research, reads the
+                filings and data, checks each figure against its quote, and writes the memo.
+                Export it to PDF or Word for the deck.
               </p>
             </div>
-            <ol className="feature-list">
-              {[
-                "Market landscape research with competitive positioning",
-                "Company deep-dives across financials, operations, and strategy",
-                "Source-verified analysis with confidence scoring",
-                "PDF and Word export for board packs and memos",
-              ].map((text) => (
-                <li key={text}>{text}</li>
-              ))}
-            </ol>
             <div className="actions">
               <Link href={PRODUCT_CHAT_PATH} className="btn btn--on-navy">
-                Try {PRODUCT_NAME}
+                Ask {PRODUCT_NAME}
                 <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
+              </Link>
+              <Link href={METHOD_PATH} className="home-navy-link">
+                How a memo is built
               </Link>
             </div>
           </div>
@@ -149,14 +133,14 @@ export default function Home() {
               <div className="answer__bar">
                 <span className="answer__mode">
                   <ReportMark size={14} strokeWidth={1.8} aria-hidden="true" />
-                  Market Mode
+                  Market report
                 </span>
                 <span>{PRODUCT_NAME}</span>
               </div>
               <p className="answer__query">Landscape: tech-enabled HCM platforms, mid-market</p>
               <div className="answer__body">
                 <div className="answer__block">
-                  <h3>Executive Summary</h3>
+                  <h3>Executive summary</h3>
                   <p>
                     A fragmented field where payroll-led suites are moving into benefits and
                     compliance. Consolidation favours platforms whose workflows are embedded in
@@ -164,7 +148,7 @@ export default function Home() {
                   </p>
                 </div>
                 <div className="answer__block">
-                  <h3>Competitive Map</h3>
+                  <h3>Competitive map</h3>
                   <table className="answer__table">
                     <thead>
                       <tr>
@@ -193,20 +177,20 @@ export default function Home() {
                   </table>
                 </div>
                 <div className="answer__block">
-                  <h3>Operating Levers</h3>
+                  <h3>Operating levers</h3>
                   <ul className="answer__levers">
                     <li><ArrowRight size={13} strokeWidth={2} aria-hidden="true" />Attach benefits administration to the payroll base</li>
                     <li><ArrowRight size={13} strokeWidth={2} aria-hidden="true" />Price on modules, not seats</li>
                   </ul>
                 </div>
-                <div className="answer__sources" aria-label="Sources">
-                  <span className="source-tag">SEC 10-K</span>
-                  <span className="source-tag">Gartner</span>
-                  <span className="source-tag">S&amp;P Cap IQ</span>
+                <div className="answer__sources" aria-label={RECEIPT.title}>
+                  <span className="source-tag">sec.gov · 10-K</span>
+                  <span className="source-tag">bls.gov · QCEW</span>
+                  <span className="source-tag">advocacy.sba.gov</span>
                 </div>
               </div>
             </div>
-            <figcaption className="answer-caption">An example answer, shortened. Your questions get the full report with every source linked.</figcaption>
+            <figcaption className="answer-caption">An example memo, shortened. A full memo links a receipt to every figure.</figcaption>
           </figure>
         </div>
       </section>
@@ -221,26 +205,26 @@ export default function Home() {
         <div className="wrap split">
           <div className="split__text split__text--sticky">
             <div className="section-head">
-              <h2 id="agenda-heading">Operating agendas, not modules.</h2>
+              <h2 id="agenda-heading">Most value creation plans stall on ownership, not ideas.</h2>
               <p className="lead">
-                <strong>{stats.fundamentals} fundamentals, {stats.playbooks} playbooks, and {stats.industries} industry briefings</strong> on PE operations.
+                <strong>{stats.fundamentals} fundamentals, {stats.playbooks} playbooks and {stats.industries} industry briefings</strong>, written for the people who own the plan.
               </p>
             </div>
             <ul className="index">
               {[
                 {
                   title: "Underwrite the value creation agenda",
-                  detail: "Start with sources of return, diligence, thesis quality, and the first 100 days.",
+                  detail: "Sources of return, diligence, thesis quality and the first 100 days.",
                   href: "/fundamentals/value-creation-planning" as Route,
                 },
                 {
                   title: "Pressure-test operating levers",
-                  detail: "Move from problem diagnosis to action, KPI movement, EBITDA logic, and buyer narrative.",
+                  detail: "From diagnosis to action, the KPI that moves, the EBITDA logic and the buyer story.",
                   href: "/playbooks" as Route,
                 },
                 {
                   title: "Read industries like an operator",
-                  detail: "Understand business model quality, cost structure, operating issues, and exit readiness.",
+                  detail: "Business model quality, cost structure, the usual operating problems and exit readiness.",
                   href: "/industries" as Route,
                 },
               ].map((agenda) => (
@@ -260,7 +244,7 @@ export default function Home() {
           <div>
             <div className="index-group">
               <div className="index-group__head">
-                <h3>Featured briefings</h3>
+                <h3>Playbooks</h3>
                 <Link href="/playbooks" className="text-link">View all</Link>
               </div>
               <ContentIndex columns={2}>
@@ -271,7 +255,7 @@ export default function Home() {
             </div>
             <div className="index-group">
               <div className="index-group__head">
-                <h3>Industry intelligence</h3>
+                <h3>Industry briefings</h3>
                 <Link href="/industries" className="text-link">View all</Link>
               </div>
               <ContentIndex columns={2}>
@@ -288,21 +272,20 @@ export default function Home() {
         <div className="wrap split">
           <div className="split__text split__text--sticky">
             <div className="section-head">
-              <h2 id="cycle-heading">From operating issue to exit narrative.</h2>
+              <h2 id="cycle-heading">A fix is worth what the next buyer will pay for it.</h2>
               <p className="lead">
-                Built around the actual PE operating cycle: diagnose the issue,
-                understand the lever, generate the work product, and connect the
-                output to EBITDA, cash, or exit value.
+                Every briefing follows the same cycle: find the leak, find the cause,
+                run the play, measure it in EBITDA and cash, then sell it at exit.
               </p>
             </div>
           </div>
           <ol className="steps">
             {[
-              { label: "Identify Leakage", desc: "Pinpoint margin degradation or trapped working capital." },
-              { label: "Root Cause", desc: "Isolate the operational friction or data gap." },
-              { label: "Execute Playbook", desc: "Deploy standard operating procedures and tech." },
-              { label: "Track Impact", desc: "Measure EBITDA lift and cash conversion." },
-              { label: "Exit Narrative", desc: "Frame the fix as a de-risked, scalable capability." },
+              { label: "Find the leak", desc: "Margin erosion, or cash trapped in working capital." },
+              { label: "Find the cause", desc: "The process, data gap or incentive behind it." },
+              { label: "Run the play", desc: "One owner, a weekly cadence, a re-baseline at day 60." },
+              { label: "Measure it", desc: "EBITDA lift and cash conversion against the entry baseline." },
+              { label: "Sell it", desc: "Show the fix as a repeatable capability a buyer will underwrite." },
             ].map((step) => (
               <li key={step.label}>
                 <h3>{step.label}</h3>
@@ -317,10 +300,10 @@ export default function Home() {
         <div className="wrap split split--even">
           <div className="split__text">
             <div className="section-head">
-              <h2 id="close-heading">Start building your operating edge.</h2>
+              <h2 id="close-heading">Bring a market or a company. Leave with a memo.</h2>
               <p className="lead">
-                Explore the knowledge base for free, or ask {PRODUCT_NAME} to research a
-                market or company for you.
+                The knowledge base is free to read. {PRODUCT_NAME} researches the market or
+                company you name and shows its receipts.
               </p>
             </div>
             <div className="actions">
@@ -328,16 +311,17 @@ export default function Home() {
                 Ask {PRODUCT_NAME}
                 <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
               </Link>
-              <Link href="/fundamentals" className="text-link">
-                Explore Knowledge Base
+              <Link href={SAMPLES_PATH} className="text-link">
+                Read a sample memo
               </Link>
             </div>
           </div>
           <ul className="quick-links">
             {([
-              ["KPI Reference", "/kpis" as Route],
-              ["AI Opportunity Lens", "/playbooks/ai-opportunity-identification" as Route],
-              ["100-Day Plan", "/playbooks/100-day-value-creation-plan" as Route],
+              ["How a memo is built", METHOD_PATH],
+              ["KPI reference", "/kpis" as Route],
+              ["The 100-day plan", "/playbooks/100-day-value-creation-plan" as Route],
+              ["Where AI moves EBITDA", "/playbooks/ai-opportunity-identification" as Route],
             ] as const).map(([label, href]) => (
               <li key={label}>
                 <Link href={href}>

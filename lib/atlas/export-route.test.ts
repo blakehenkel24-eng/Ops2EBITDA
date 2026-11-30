@@ -13,7 +13,7 @@ const memo: ResearchMemo = {
   scores: {},
 };
 
-describe("BridgeIQ export route", () => {
+describe("Bridge export route", () => {
   it.each([
     {
       format: "pdf",

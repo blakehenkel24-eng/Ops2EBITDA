@@ -14,8 +14,8 @@ export default function AIGuardrailsPage() {
     <div className="wrap pb-[var(--section-gap-s)]">
       <PageHeader
         eyebrow="AI for PE Professionals"
-        title="Guardrails and data security."
-        summary="How PE teams can use enterprise AI confidently: rely on provider privacy and retention controls, configure admin settings, use basic data hygiene, and cover AI use in legal language."
+        title="Enterprise AI is safe for deal work once the admin settings are right."
+        summary="Rely on the provider's privacy and retention controls, set the admin settings, keep basic data hygiene, and cover AI use in your legal language."
       />
 
       <AIPillarNav />

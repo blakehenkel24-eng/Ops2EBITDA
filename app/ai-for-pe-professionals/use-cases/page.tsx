@@ -14,8 +14,8 @@ export default function AIUseCasesPage() {
     <div className="wrap pb-[var(--section-gap-s)]">
       <PageHeader
         eyebrow="AI for PE Professionals"
-        title="Top use-case themes."
-        summary="Where AI is actually useful for PE professionals today: compressing diligence, improving judgment support, turning portfolio reporting into signal, and reusing firm knowledge."
+        title="AI pays where the judgment already exists."
+        summary="Where AI pays for PE teams today: faster diligence, better judgment support, portfolio reporting that shows signal, and firm knowledge that gets reused."
       />
 
       <AIPillarNav />

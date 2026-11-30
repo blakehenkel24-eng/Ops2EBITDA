@@ -4,7 +4,7 @@
  * structural metrics, and (optionally) judges pairwise against a baseline run.
  *
  * node --env-file=.env.local scripts/eval-live.mjs [--tag x] [--baseline path.json]
- *   [--cases market|company|all] [--limit n]
+ *   [--cases market|company|all] [--limit n] [--from earlier-run.json]
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { resolve, dirname } from "node:path";
@@ -17,7 +17,7 @@ import {
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const BASE_URL = (process.env.EVAL_BASE_URL || "http://localhost:3000").replace(/\/$/, "");
 const CONCURRENCY = 2;
-const CASE_TIMEOUT_MS = 330_000;
+const CASE_TIMEOUT_MS = Number(process.env.EVAL_CASE_TIMEOUT_MS) || 600_000; // durable runs have no 300s cap; GLM judgment runs ~4-6 min
 
 function arg(name, fallback = "") {
   const i = process.argv.indexOf(`--${name}`);
@@ -28,6 +28,8 @@ function arg(name, fallback = "") {
 
 const TAG = arg("tag", "run").replace(/[^a-zA-Z0-9_-]/g, "-");
 const BASELINE = arg("baseline");
+// --from <run.json>: judge an earlier run against --baseline without re-running reports.
+const FROM = arg("from");
 const WHICH = arg("cases", "all");
 const LIMIT = Number(arg("limit", "0")) || 0;
 
@@ -194,14 +196,16 @@ function renderMd(run) {
 
 // ── Main ─────────────────────────────────────────────────────────────────────
 async function main() {
-  const cases = selectCases();
-  if (!cases.length) throw new Error("No cases selected");
-  console.log(`Running ${cases.length} case(s) against ${BASE_URL} (concurrency ${CONCURRENCY})`);
+  const cases = FROM ? [] : selectCases();
+  if (!FROM && !cases.length) throw new Error("No cases selected");
+  if (!FROM) console.log(`Running ${cases.length} case(s) against ${BASE_URL} (concurrency ${CONCURRENCY})`);
 
   let baseline = null;
   if (BASELINE) baseline = JSON.parse(readFileSync(resolve(process.cwd(), BASELINE), "utf8"));
 
-  const results = await pool(cases, CONCURRENCY, runCase);
+  const results = FROM
+    ? JSON.parse(readFileSync(resolve(process.cwd(), FROM), "utf8")).results
+    : await pool(cases, CONCURRENCY, runCase);
 
   let judgeTally = null;
   if (baseline) {

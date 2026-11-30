@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { X, Maximize2 } from "@/components/icons";
+import { BridgeMark, X, Maximize2 } from "@/components/icons";
 import { AtlasChat } from "./AtlasChat";
 import { PRODUCT_CHAT_PATH, PRODUCT_NAME, PRODUCT_PATH } from "@/lib/product";
 
@@ -16,15 +16,15 @@ export function AtlasSidebar() {
 
   return (
     <>
-      {/* Floating button */}
+      {/* Launcher: a quiet text control with the bridge mark, not a floating AI bubble */}
       {!open && (
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="fixed bottom-5 right-5 z-50 w-12 h-12 bg-accent text-[oklch(98%_0.004_240)] rounded-xl flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow"
-          aria-label={`Open ${PRODUCT_NAME}`}
+          className="fixed bottom-5 right-5 z-50 inline-flex h-10 items-center gap-2 rounded-lg border border-line bg-paper px-3.5 text-[0.875rem] text-ink transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none"
         >
-          <span className="font-newsreader text-sm font-semibold">IQ</span>
+          <BridgeMark size={15} className="text-accent" aria-hidden="true" />
+          Ask {PRODUCT_NAME}
         </button>
       )}
 
@@ -38,15 +38,15 @@ export function AtlasSidebar() {
 
       {/* Slide-out panel */}
       <div
-        className={`fixed top-0 right-0 z-50 h-full w-full max-w-md bg-bone border-l border-line/70 shadow-2xl transition-transform duration-300 ${
+        className={`fixed top-0 right-0 z-50 h-full w-full max-w-md bg-paper-2 text-ink border-l border-line transition-transform duration-200 motion-reduce:transition-none ${
           open ? "translate-x-0" : "translate-x-full"
         }`}
         aria-hidden={!open}
         inert={!open}
       >
         {/* Panel header */}
-        <div className="flex items-center justify-between px-4 h-12 border-b border-line/70">
-          <span className="font-mono-label text-accent">{PRODUCT_NAME}</span>
+        <div className="flex items-center justify-between px-4 h-12 border-b border-rule">
+          <span className="font-mono-label text-ink border-l-2 border-accent pl-2">{PRODUCT_NAME}</span>
           <div className="flex items-center gap-2">
             <Link
               href={PRODUCT_CHAT_PATH}

@@ -8,6 +8,7 @@
  * carries the stroke.
  */
 import type { ComponentType } from "react";
+import type React from "react";
 import type { IconProps as PhosphorProps, IconWeight } from "@phosphor-icons/react";
 import {
   ArrowCounterClockwise,
@@ -27,8 +28,8 @@ import {
   CloudArrowUp,
   Compass,
   Copy as PhCopy,
-  Crosshair,
   Database as PhDatabase,
+  DotsThree,
   Factory as PhFactory,
   FileArrowDown,
   FileMagnifyingGlass,
@@ -38,10 +39,14 @@ import {
   MagnifyingGlass,
   NotePencil,
   Path,
+  PencilSimple,
+  PushPin,
   Pulse,
   SealCheck,
   ShieldCheck as PhShieldCheck,
   SidebarSimple,
+  ThumbsDown as PhThumbsDown,
+  ThumbsUp as PhThumbsUp,
   Trash,
   UploadSimple,
   WarningCircle,
@@ -81,10 +86,15 @@ export const LoaderCircle = light(CircleNotch);
 
 // Files and actions
 export const Copy = light(PhCopy);
+export const ThumbsUp = light(PhThumbsUp);
+export const ThumbsDown = light(PhThumbsDown);
 export const FileCheck2 = light(SealCheck);
 export const FileDown = light(FileArrowDown);
 export const FileText = light(PhFileText);
 export const Trash2 = light(Trash);
+export const MoreHorizontal = light(DotsThree);
+export const Pencil = light(PencilSimple);
+export const Pin = light(PushPin);
 export const Upload = light(UploadSimple);
 export const UploadCloud = light(CloudArrowUp);
 
@@ -107,8 +117,24 @@ export const ShieldCheck = light(PhShieldCheck);
 export const Waypoints = light(Path);
 
 // Product marks. These replace the AI tells (sparkles, a circuit brain, a stack of layers).
-/** The research product's mark: a crosshair, for precision rather than magic. */
-export const ResearchMark = light(Crosshair);
+/**
+ * Bridge's mark: an EBITDA bridge in four steps (start, two lifts, the result). PE's most familiar
+ * chart, drawn as a shape so it reads at 12px. Brand asset #2 beside the operator "2"; see DESIGN.md.
+ */
+export function BridgeMark({ size = 16, weight, strokeWidth, color = "currentColor", ...props }: IconProps) {
+  void weight;
+  void strokeWidth;
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill={color} focusable="false" {...(props as React.SVGProps<SVGSVGElement>)}>
+      <rect x="2.5" y="13" width="4" height="8.5" rx="0.6" />
+      <rect x="7.5" y="9" width="4" height="4" rx="0.6" />
+      <rect x="12.5" y="5.5" width="4" height="3.5" rx="0.6" />
+      <rect x="17.5" y="3" width="4" height="18.5" rx="0.6" />
+    </svg>
+  );
+}
+/** Kept for existing imports: the product mark is the bridge. */
+export const ResearchMark = BridgeMark;
 /** A research report or answer. */
 export const ReportMark = light(FileMagnifyingGlass);
 /** AI for PE is framed as orientation. */
